@@ -8,7 +8,7 @@ Może służyć jako materiał do rozdziałów „Projekt systemu” i „Implem
 ```mermaid
 flowchart LR
   U[Użytkownik<br/>przeglądarka] -->|czat, HTTP| W[web<br/>Next.js 16 + React]
-  W -->|streamText + tools| L[(LLM<br/>Ollama lokalnie)]
+  W -->|streamText + tools| L[(LLM<br/>Groq / Ollama)]
   L -->|tool call: searchCars / getPriceStats| W
   W -->|MCP: searchCars / getPriceStats| A[api<br/>NestJS + MCP]
   A -->|SQL parametryzowany| D[(PostgreSQL)]
@@ -21,7 +21,8 @@ flowchart LR
 | `apps/web` | Next.js 16, React 19, TypeScript, AI SDK, TanStack Query, Tailwind | interfejs czatu, karty pojazdów, BFF (server actions), pętla tool calling |
 | `apps/api` | NestJS 11, `pg` (bez ORM) | REST API: wyszukiwanie, statystyki cen, sesje, czaty, metryki, cron |
 | `apps/api/src/mcp/` | MCP SDK | dwa narzędzia tylko do odczytu, klucz dostępu, sprawdzenie parametrów, log wywołań |
-| Ollama | Qwen3 4B Instruct | lokalny model językowy bez limitu zapytań dostawcy |
+| Groq | gpt-oss-120b (rezerwa: gpt-oss-20b) | główny model czatu, darmowy klucz |
+| Ollama | Qwen3 4B Instruct | lokalny model do porównania, bez limitu zapytań dostawcy |
 | `packages/shared` | zod | wspólne schematy DTO, katalog marek/modeli, mapowanie parametrów LLM → filtr SQL |
 | PostgreSQL 17 | — | ogłoszenia, użytkownicy (w tym goście), czaty, wiadomości, dziennik zapytań AI |
 | Docker Compose | — | `postgres` → `api-seed` (jednorazowo) → `api` → `web`; profil `local-ai` uruchamia Ollama |
@@ -32,7 +33,7 @@ flowchart LR
 sequenceDiagram
   participant U as Użytkownik
   participant W as web (Next.js)
-  participant M as LLM (Ollama)
+  participant M as LLM (Groq)
   participant S as MCP (w API)
   participant DB as PostgreSQL
   U->>W: „Szukam kombi diesel do 40 tys. zł”
@@ -61,7 +62,7 @@ Kluczowe decyzje:
 3. **Samokorekta.** Przy `totalDocs = 0` model łagodzi najmniej istotne kryterium i wyszukuje
    ponownie (maks. 4 kroki), informując użytkownika, co zmienił.
 4. **Język odpowiedzi** pochodzi z wybranego języka interfejsu i jest wstrzykiwany do promptu.
-5. **Lokalny model.** `AI_PROVIDER=ollama` uruchamia Qwen3 na komputerze użytkownika. Groq, OpenAI i Mistral pozostały opcjonalne do porównań.
+5. **Model.** Domyślnie `AI_PROVIDER=groq`. `AI_PROVIDER=ollama` uruchamia Qwen3 lokalnie — używany do porównania modeli (`pnpm --filter web eval`). OpenAI i Mistral są opcjonalne.
 6. **Kontrola MCP.** Serwer sprawdza parametry i poprawia wyraźnie podany kolor lub budżet, gdy mały model się pomyli. Wynik zawiera `appliedParams`, więc karty, dalsze strony i zapisany filtr używają tych samych warunków.
 
 ## 3. Model danych

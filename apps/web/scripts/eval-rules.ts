@@ -9,7 +9,7 @@
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'fs'
 import path from 'path'
-import { applyQueryRules, caseErrors, readTextFacts, type EvalCase } from '@car/shared'
+import { applyQueryRules, caseErrors, earlierText, readTextFacts, type EvalCase } from '@car/shared'
 
 const ROOT = path.resolve(process.cwd(), '../..')
 const CASES: EvalCase[] = JSON.parse(readFileSync(path.join(ROOT, 'eval/queries.json'), 'utf8'))
@@ -31,7 +31,7 @@ const slang = rows.filter((r) => r.c.kind === 'slang')
 
 // типичные ошибки моделей (badGuess в наборе): исправляют ли их правила
 const guesses = CASES.filter((c) => c.badGuess)
-const fixed = guesses.filter((c) => !caseErrors(c, applyQueryRules(c.badGuess!, c.prompt, { firstTurn: true }).params, Object.keys(c.badGuess!)).length)
+const fixed = guesses.filter((c) => !caseErrors(c, applyQueryRules(c.badGuess!, c.prompt, { earlier: earlierText(c) }).params, Object.keys(c.badGuess!)).length)
 const brokenBefore = guesses.filter((c) => caseErrors(c, c.badGuess, Object.keys(c.badGuess!)).length)
 
 const date = new Date().toISOString().slice(0, 10)
@@ -59,7 +59,7 @@ ${rows.map((r) => `| ${r.c.id} | ${r.c.prompt} | ${r.before ? '✅' : '❌'} | $
 
 | id | Запрос | Ошибка модели | После правил |
 | --- | --- | --- | --- |
-${guesses.map((c) => `| ${c.id} | ${c.prompt} | \`${JSON.stringify(c.badGuess)}\` | \`${JSON.stringify(applyQueryRules(c.badGuess!, c.prompt, { firstTurn: true }).params)}\` |`).join('\n')}
+${guesses.map((c) => `| ${c.id} | ${c.prompt} | \`${JSON.stringify(c.badGuess)}\` | \`${JSON.stringify(applyQueryRules(c.badGuess!, c.prompt, { earlier: earlierText(c) }).params)}\` |`).join('\n')}
 `
 mkdirSync(path.join(ROOT, 'docs/eval'), { recursive: true })
 const file = path.join(ROOT, 'docs/eval', `${date}-rules.md`)

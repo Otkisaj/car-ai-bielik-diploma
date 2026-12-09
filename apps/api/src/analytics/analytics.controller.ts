@@ -21,6 +21,12 @@ export class AnalyticsController {
     return { ok: true }
   }
 
+  @Get('mcp-log')
+  @UseGuards(AdminGuard)
+  mcpLog() {
+    return this.repo.mcpLog(30)
+  }
+
   @Get('summary')
   @UseGuards(AdminGuard)
   summary(@Query('days', new ParseIntPipe({ optional: true })) days?: number) {

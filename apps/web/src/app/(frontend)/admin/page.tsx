@@ -4,7 +4,7 @@ import { cookies } from 'next/headers'
 import { CircleCheck, Lock, Search, TriangleAlert } from 'lucide-react'
 import { bodyIllustration, isLocalCarImage, priceDropPercent } from '@car/shared'
 import { getCurrentUser } from '@/actions/auth'
-import { getAdminCars, getAdminStats, getAdminUsers, getDataQuality } from '@/actions/admin'
+import { getAdminCars, getAdminStats, getAdminUsers, getDataQuality, getMcpLog } from '@/actions/admin'
 import { CarActions, OverviewActions, UserActions } from '@/components/admin/admin-actions'
 import { CreateCarForm } from '@/components/admin/create-car-form'
 import { PageShell } from '@/components/page-shell'
@@ -13,7 +13,7 @@ import { formatKm, formatPrice } from '@/lib/car-format'
 import { LOCALE_COOKIE, parseLocale, translate, translateCarTerm, type TranslationKey } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 
-type Tab = 'overview' | 'cars' | 'users' | 'quality'
+type Tab = 'overview' | 'cars' | 'users' | 'quality' | 'mcp'
 type SP = Record<string, string | undefined>
 
 /** Panel administratora: przegląd systemu, zarządzanie ogłoszeniami i użytkownikami. */
@@ -22,7 +22,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
   const tr = (key: TranslationKey, values?: Record<string, string | number>) => translate(locale, key, values)
   const user = await getCurrentUser()
   const sp = await searchParams
-  const tab: Tab = sp.tab === 'cars' || sp.tab === 'users' || sp.tab === 'quality' ? sp.tab : 'overview'
+  const tab: Tab = (['cars', 'users', 'quality', 'mcp'] as const).find((t) => t === sp.tab) ?? 'overview'
 
   if (user?.role !== 'admin') {
     return (
@@ -56,6 +56,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
               ['cars', 'listingsTab'],
               ['users', 'usersTab'],
               ['quality', 'qualityTab'],
+              ['mcp', 'mcpTab'],
             ] as const
           ).map(([key, label]) => (
             <Link key={key} href={`/admin?tab=${key}`} className={cn('admin-tab', tab === key && 'admin-tab-active')}>
@@ -72,6 +73,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
       {tab === 'cars' && <Cars sp={sp} tr={tr} locale={locale} href={href} />}
       {tab === 'users' && <Users sp={sp} tr={tr} locale={locale} href={href} selfId={user.id} />}
       {tab === 'quality' && <DataQuality tr={tr} locale={locale} />}
+      {tab === 'mcp' && <McpLog tr={tr} locale={locale} />}
     </PageShell>
   )
 }
@@ -412,6 +414,83 @@ async function DataQuality({ tr, locale }: { tr: Tr; locale: Locale }) {
         ))}
       </div>
     </>
+  )
+}
+
+/**
+ * Что ИИ отправляет на сервер MCP. Для каждого вызова видно четыре шага:
+ * параметры от модели → что сервер поправил → что выполнено → условие SQL и сколько машин нашлось.
+ */
+async function McpLog({ tr, locale }: { tr: Tr; locale: Locale }) {
+  const log = await getMcpLog()
+  if (!log.length) {
+    return <Card className="text-muted-foreground p-6 text-sm">{tr('mcpEmpty')}</Card>
+  }
+  return (
+    <>
+      <p className="text-muted-foreground mb-4 text-sm">{tr('mcpIntro')}</p>
+      <div className="space-y-3">
+        {log.map((entry) => (
+          <Card key={entry.id} className="gap-3 p-4">
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <p className="font-medium">«{entry.userMessage}»</p>
+              <span className="text-muted-foreground text-xs">
+                {new Date(entry.createdAt).toLocaleString(locale, { dateStyle: 'short', timeStyle: 'short' })} · {entry.model}
+              </span>
+            </div>
+            {entry.tools.map((call, i) => (
+              <details key={i} className="border-border rounded-md border text-xs">
+                <summary className="flex cursor-pointer flex-wrap gap-x-3 px-3 py-2 font-mono">
+                  <span className="text-brand">{call.tool}</span>
+                  <span>{call.totalDocs ?? 'err'} {tr('mcpCars')}</span>
+                  {!!call.changes?.length && <span className="text-amber-400">{tr('mcpFixed', { n: call.changes.length })}</span>}
+                  <span className="text-muted-foreground">{call.ms} ms</span>
+                </summary>
+                <div className="border-border grid gap-3 border-t p-3 md:grid-cols-2">
+                  <McpBlock title={tr('mcpModelSent')} value={call.input} />
+                  <McpBlock title={tr('mcpServerRan')} value={call.applied ?? call.input} />
+                  <div>
+                    <p className="text-muted-foreground mb-1">{tr('mcpFixes')}</p>
+                    {call.changes?.length ? (
+                      <ul className="space-y-1">
+                        {call.changes.map((c, j) => (
+                          <li key={j} className="font-mono">
+                            {c.field}: {JSON.stringify(c.from)} → {JSON.stringify(c.to)}
+                            <span className="text-muted-foreground font-sans"> — {c.rule}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <p>—</p>
+                    )}
+                  </div>
+                  <div>
+                    <p className="text-muted-foreground mb-1">{tr('mcpSql')}</p>
+                    {call.sql ? (
+                      <pre className="bg-muted overflow-x-auto rounded p-2 whitespace-pre-wrap">
+                        {`SELECT … FROM cars\nWHERE ${call.sql.where || 'TRUE'}\n-- ${JSON.stringify(call.sql.params)}`}
+                      </pre>
+                    ) : (
+                      <p>—</p>
+                    )}
+                  </div>
+                  {call.error && <p className="text-destructive md:col-span-2">{call.error}</p>}
+                </div>
+              </details>
+            ))}
+          </Card>
+        ))}
+      </div>
+    </>
+  )
+}
+
+function McpBlock({ title, value }: { title: string; value: unknown }) {
+  return (
+    <div>
+      <p className="text-muted-foreground mb-1">{title}</p>
+      <pre className="bg-muted overflow-x-auto rounded p-2">{JSON.stringify(value, null, 2)}</pre>
+    </div>
   )
 }
 

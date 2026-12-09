@@ -40,6 +40,34 @@ export async function getAdminStats() {
   return apiFetch('/admin/stats', AdminStatsSchema)
 }
 
+/** Один вызов инструмента MCP из чата: что прислала модель и что выполнил сервер. */
+const McpCallSchema = z.object({
+  tool: z.string(),
+  input: z.record(z.string(), z.unknown()).nullable(),
+  applied: z.record(z.string(), z.unknown()).optional(),
+  changes: z.array(z.object({ field: z.string(), from: z.unknown(), to: z.unknown(), rule: z.string() })).optional(),
+  sql: z.object({ where: z.string(), params: z.array(z.unknown()) }).optional(),
+  totalDocs: z.number().nullable(),
+  ms: z.number(),
+  error: z.string().nullable().optional(),
+})
+
+const McpLogSchema = z.array(
+  z.object({
+    id: z.number(),
+    createdAt: z.string(),
+    model: z.string(),
+    userMessage: z.string().nullable(),
+    tools: z.array(McpCallSchema),
+  }),
+)
+export type McpLogEntry = z.infer<typeof McpLogSchema>[number]
+
+/** Последние 30 ответов ассистента с вызовами MCP (вкладка «ИИ → MCP»). */
+export async function getMcpLog() {
+  return apiFetch('/analytics/mcp-log', McpLogSchema)
+}
+
 export async function getDataQuality() {
   return apiFetch('/admin/data-quality', DataQualityReportSchema)
 }

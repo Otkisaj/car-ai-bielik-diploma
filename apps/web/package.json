@@ -12,7 +12,6 @@
     "start": "cross-env NODE_OPTIONS=--no-deprecation next start",
     "eval": "dotenv -e .env -- tsx --tsconfig tsconfig.json scripts/eval-llm.ts",
     "eval:rules": "tsx --tsconfig tsconfig.json scripts/eval-rules.ts",
-    "demo:mcp": "dotenv -e .env -- node scripts/demo-mcp.mjs",
     "demo:flow": "dotenv -e .env -- tsx --tsconfig tsconfig.json scripts/demo-flow.ts",
     "check:security": "dotenv -e .env -- node scripts/security-check.mjs"
   },

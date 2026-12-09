@@ -5,6 +5,10 @@ import { z } from 'zod'
 export const AiToolTraceSchema = z.object({
   tool: z.string().max(64),
   input: z.record(z.string(), z.unknown()).nullable(),
+  // что сервер MCP выполнил после проверки, что поправил и какой получился SQL
+  applied: z.record(z.string(), z.unknown()).optional(),
+  changes: z.array(z.object({ field: z.string(), from: z.unknown(), to: z.unknown(), rule: z.string() })).max(20).optional(),
+  sql: z.object({ where: z.string().max(4000), params: z.array(z.unknown()).max(50) }).optional(),
   totalDocs: z.number().nullable(),
   ms: z.number(),
   error: z.string().max(500).nullable().optional(),

@@ -7,7 +7,14 @@ const BASE = process.env.API_URL ?? 'http://localhost:3001'
 
 export interface ToolTrace {
   tool: string
+  /** что прислала модель */
   input: Record<string, unknown> | null
+  /** что сервер MCP реально выполнил после проверки */
+  applied?: Record<string, unknown>
+  /** что сервер поправил и по какому правилу */
+  changes?: { field: string; from: unknown; to: unknown; rule: string }[]
+  /** условие WHERE и его параметры — так выглядит запрос в PostgreSQL */
+  sql?: { where: string; params: unknown[] }
   totalDocs: number | null
   ms: number
   error?: string | null

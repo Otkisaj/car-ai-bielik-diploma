@@ -1,13 +1,16 @@
 /**
  * Сравнение моделей на проверочном наборе (eval/queries.json).
  *
- * Для каждого запроса смотрим, какие параметры предложила модель, и считаем:
- *   «без проверки» — параметры как есть, сразу в SQL;
+ * Для каждого запроса записываем: какие фильтры выбрала модель, что исправил сервер,
+ * какие машины нашлись. И считаем:
+ *   «без проверки» — параметры модели как есть, сразу в SQL;
  *   «с MCP»        — те же параметры после правил сервера (applyQueryRules, как в apps/api/src/mcp).
- * Плюс выбор инструмента и время ответа. База не нужна: инструменты возвращают заглушку.
  *
  *   pnpm --filter web eval                                   # провайдер из apps/web/.env
  *   EVAL_PROVIDERS=ollama,groq pnpm --filter web eval         # несколько моделей подряд
+ *   EVAL_MCP=1 pnpm --filter web eval                        # настоящий MCP и база (нужен docker compose up)
+ *
+ * Без EVAL_MCP база не нужна: правила те же, а вместо машин — заглушка.
  *
  * Отчёт: docs/eval/<дата>-models.md
  */
@@ -19,35 +22,70 @@ import {
   DATA_LIMITS,
   applyQueryRules,
   caseErrors,
+  earlierText,
   type CarSearchParams,
   type EvalCase,
 } from '@car/shared'
 import { getChatModel } from '../src/lib/ai-model'
 import { localSystemPrompt, systemPrompt } from '../src/lib/chat-prompt'
+import { searchCarsViaMcp, type ChatText } from '../src/lib/car-mcp'
 
 const ROOT = path.resolve(process.cwd(), '../..')
 const CASES: EvalCase[] = JSON.parse(readFileSync(path.join(ROOT, 'eval/queries.json'), 'utf8'))
 const LANGUAGE = { ru: 'Russian', pl: 'Polish', en: 'English' } as const
 
+const REAL_MCP = process.env.EVAL_MCP === '1'
+
 interface ToolCall {
   tool: string
   input: CarSearchParams
+  /** что сервер поправил: «поле: было → стало (правило)» */
+  fixes: string[]
+  /** сколько машин нашлось и первые три */
+  found: { total: number; names: string[] } | null
 }
 
 interface CaseResult {
   c: EvalCase
   tool: string | null
   raw: CarSearchParams | null
+  fixes: string[]
+  found: ToolCall['found']
   rawErrors: string[]
   checkedErrors: string[]
   ms: number
   error?: string
 }
 
-/** Инструменты-заглушки. Модель видит то же, что и в чате: проверенные фильтры и ограничения данных. */
-function fakeTools(calls: ToolCall[], userText: string, firstTurn: boolean) {
-  const answer = (input: CarSearchParams) => {
-    const checked = applyQueryRules(input, userText, { firstTurn })
+/**
+ * Инструменты для прогона. Модель видит то же, что и в чате: проверенные фильтры и ограничения данных.
+ * С EVAL_MCP=1 поиск идёт через настоящий сервер MCP, иначе — те же правила локально и заглушка вместо машин.
+ */
+function evalTools(calls: ToolCall[], text: ChatText) {
+  const search = async (input: CarSearchParams) => {
+    if (REAL_MCP) {
+      const reply = await searchCarsViaMcp(input, text)
+      calls.push({
+        tool: 'searchCars',
+        input,
+        fixes: reply.notes.changes.map((c) => `${c.field}: ${JSON.stringify(c.from)} → ${JSON.stringify(c.to)} (${c.rule})`),
+        found: { total: reply.totalDocs, names: reply.docs.slice(0, 3).map((car) => `${car.name}, ${car.price_zl} zł`) },
+      })
+      return {
+        totalDocs: reply.totalDocs,
+        filtersUsed: reply.appliedParams,
+        dataLimits: reply.notes.dataLimits.map((d) => d.text.en),
+        brandsNotInDatabase: reply.notes.missingBrands,
+        cars: reply.docs.map((car) => `${car.name}, ${car.price_zl} zł, ${car.mileage_km} km, ${car.city}`),
+      }
+    }
+    const checked = applyQueryRules(input, text.userText, { earlier: text.earlier })
+    calls.push({
+      tool: 'searchCars',
+      input,
+      fixes: checked.changes.map((c) => `${c.field}: ${JSON.stringify(c.from)} → ${JSON.stringify(c.to)} (${c.rule})`),
+      found: null,
+    })
     return {
       totalDocs: checked.missingBrands.length ? 0 : 24,
       filtersUsed: checked.params,
@@ -60,16 +98,13 @@ function fakeTools(calls: ToolCall[], userText: string, firstTurn: boolean) {
     searchCars: tool({
       description: 'Search the used-car listings database. All parameters are optional filters combined with AND.',
       inputSchema: CarSearchParamsSchema,
-      execute: async (input) => {
-        calls.push({ tool: 'searchCars', input })
-        return answer(input)
-      },
+      execute: search,
     }),
     getPriceStats: tool({
       description: 'Market price statistics for cars matching the filters. Use it to judge whether a price is good.',
       inputSchema: CarSearchParamsSchema.omit({ sort: true, limit: true }),
       execute: async (input) => {
-        calls.push({ tool: 'getPriceStats', input })
+        calls.push({ tool: 'getPriceStats', input, fixes: [], found: null })
         return { count: 31, medianPrice: 40500, minPrice: 29000, maxPrice: 56000 }
       },
     }),
@@ -82,28 +117,39 @@ async function runCase(c: EvalCase): Promise<CaseResult> {
   const system = local ? localSystemPrompt(LANGUAGE[c.lang]) : systemPrompt(LANGUAGE[c.lang])
   const settings = { model, providerOptions, system, temperature: 0.3, stopWhen: stepCountIs(4) }
 
-  // уточнение: сначала «прошлое» сообщение с настоящим вызовом инструмента, потом новое
+  // уточнение: сначала «прошлые» сообщения с настоящим ответом модели, потом новое
   const messages: ModelMessage[] = []
+  const spoken: string[] = []
   for (const previous of c.history ?? []) {
     messages.push({ role: 'user', content: previous })
-    const first = await generateText({ ...settings, tools: fakeTools([], previous, true), messages })
+    const first = await generateText({ ...settings, tools: evalTools([], { userText: previous, earlier: spoken.join('\n') }), messages })
     messages.push(...first.response.messages)
+    spoken.push(previous, first.text)
+  }
+  // «давай»: перед ним ассистент что-то предложил — это предложение задано в наборе
+  if (c.offer) {
+    messages.push({ role: 'assistant', content: c.offer })
+    spoken.push(c.offer)
   }
   messages.push({ role: 'user', content: c.prompt })
 
   const calls: ToolCall[] = []
-  const firstTurn = !c.history?.length
+  const text = { userText: c.prompt, earlier: spoken.filter(Boolean).join('\n') }
   const started = Date.now()
   try {
-    await generateText({ ...settings, tools: fakeTools(calls, c.prompt, firstTurn), messages })
+    await generateText({ ...settings, tools: evalTools(calls, text), messages })
   } catch (e) {
-    return { c, tool: null, raw: null, rawErrors: ['error'], checkedErrors: ['error'], ms: Date.now() - started, error: (e as Error).message.slice(0, 100) }
+    return { c, tool: null, raw: null, fixes: [], found: null, rawErrors: ['error'], checkedErrors: ['error'], ms: Date.now() - started, error: (e as Error).message.slice(0, 100) }
   }
   const ms = Date.now() - started
   const first = calls[0]
   const raw = first?.input ?? null
-  const checked = raw ? applyQueryRules(raw, c.prompt, { firstTurn }).params : null
-  return { c, tool: first?.tool ?? null, raw, rawErrors: caseErrors(c, raw), checkedErrors: caseErrors(c, checked), ms }
+  // оценку считаем по тем же правилам; earlierText — только сообщения из набора, чтобы результат не зависел от ответов модели
+  const checked = raw ? applyQueryRules(raw, c.prompt, { earlier: [earlierText(c), text.earlier].join('\n') }).params : null
+  return {
+    c, tool: first?.tool ?? null, raw, fixes: first?.fixes ?? [], found: first?.found ?? null,
+    rawErrors: caseErrors(c, raw), checkedErrors: caseErrors(c, checked), ms,
+  }
 }
 
 const pct = (a: number, b: number) => (b ? `${Math.round((100 * a) / b)}%` : '—')
@@ -153,13 +199,15 @@ async function main() {
   const details = all.map(({ label, results }) => [
     `### ${label}`,
     '',
-    '| | id | Запрос | Инструмент | Параметры модели | Без проверки | С MCP | Время |',
-    '| --- | --- | --- | --- | --- | --- | --- | --- |',
+    '| | id | Запрос | Инструмент | Фильтры модели | Что исправил сервер | Найдено | Без проверки | С MCP | Время |',
+    '| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |',
     ...results.map((r) => {
       const mark = r.error ? '💥' : r.tool !== r.c.tool ? '❌' : r.checkedErrors.length ? '🟡' : '✅'
       const params = r.raw ? `\`${JSON.stringify(Object.fromEntries(Object.entries(r.raw).filter(([, v]) => v != null)))}\`` : '—'
       const show = (e: string[]) => (e.length ? e.join('; ').replace(/\|/g, '/') : 'ok')
-      return `| ${mark} | ${r.c.id} | ${r.c.prompt} | ${r.tool ?? '—'} | ${params} | ${r.c.tool ? show(r.rawErrors) : '—'} | ${r.c.tool ? show(r.checkedErrors) : '—'} | ${sec(r.ms)}${r.error ? ` ${r.error}` : ''} |`
+      const fixes = r.fixes.length ? r.fixes.join('<br>').replace(/\|/g, '/') : '—'
+      const found = r.found ? `${r.found.total}${r.found.names.length ? ': ' + r.found.names.join('; ') : ''}` : '—'
+      return `| ${mark} | ${r.c.id} | ${r.c.prompt} | ${r.tool ?? '—'} | ${params} | ${fixes} | ${found} | ${r.c.tool ? show(r.rawErrors) : '—'} | ${r.c.tool ? show(r.checkedErrors) : '—'} | ${sec(r.ms)}${r.error ? ` ${r.error}` : ''} |`
     }),
   ].join('\n')).join('\n\n')
 
@@ -167,6 +215,7 @@ async function main() {
   const md = `# Сравнение моделей на проверочном наборе — ${date}
 
 Набор: \`eval/queries.json\`, ${CASES.length} запросов (ru/pl/en: обычные, уточнения, хитрые, сленг, безопасность).
+Источник машин: ${REAL_MCP ? 'настоящий сервер MCP и PostgreSQL' : 'заглушка (без базы); правила MCP те же'}.
 «Без проверки» — параметры модели как есть. «С MCP» — после правил сервера (\`packages/shared/src/query-check\`).
 Запрос считается верным, если выбран нужный инструмент и все ожидаемые поля совпали, а запрещённых значений нет.
 

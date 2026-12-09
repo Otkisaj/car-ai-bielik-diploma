@@ -13,9 +13,10 @@ import {
   clampLimit,
   priceDropPercent,
   priceRating,
+  PriceStatsSchema,
   type PriceStats,
 } from '@car/shared'
-import { priceStatsViaMcp, searchCarsViaMcp } from '@/lib/car-mcp'
+import { priceStatsViaMcp, searchCarsViaMcp, type ChatText, type SearchNotes } from '@/lib/car-mcp'
 import { getChatModel } from '@/lib/ai-model'
 import { localSystemPrompt, systemPrompt } from '@/lib/chat-prompt'
 import { logAiRequest, type ToolTrace } from '@/lib/ai-log'
@@ -25,8 +26,8 @@ import { translate, type Locale } from '@/lib/i18n'
  * Инструменты создаются на каждый запрос: так каждый вызов пишется в трассу этого запроса
  * (какой инструмент, с какими параметрами, сколько результатов, сколько мс).
  */
-function buildTools(trace: ToolTrace[], userText: string, firstTurn: boolean) {
-  async function traced<T>(
+function buildTools(trace: ToolTrace[], text: ChatText) {
+  async function traced<T extends { appliedParams: object; notes: SearchNotes }>(
     name: string,
     input: object,
     run: () => Promise<T>,
@@ -35,7 +36,15 @@ function buildTools(trace: ToolTrace[], userText: string, firstTurn: boolean) {
     const started = Date.now()
     try {
       const result = await run()
-      trace.push({ tool: name, input: { ...input }, totalDocs: count(result), ms: Date.now() - started })
+      trace.push({
+        tool: name,
+        input: { ...input },
+        applied: { ...result.appliedParams },
+        changes: result.notes.changes,
+        sql: result.notes.sql,
+        totalDocs: count(result),
+        ms: Date.now() - started,
+      })
       return result
     } catch (e) {
       trace.push({
@@ -58,7 +67,7 @@ function buildTools(trace: ToolTrace[], userText: string, firstTurn: boolean) {
       traced(
         'searchCars',
         params,
-        () => searchCarsViaMcp({ ...params, limit: clampLimit(params.limit) }, userText, firstTurn),
+        () => searchCarsViaMcp({ ...params, limit: clampLimit(params.limit) }, text),
         (r) => r.totalDocs,
       ),
     // модели отдаём компактную выжимку (без фото/ссылок/описаний) — экономия токенов
@@ -105,8 +114,9 @@ function buildTools(trace: ToolTrace[], userText: string, firstTurn: boolean) {
       'Market price statistics (count, average, median, min, max price, average mileage and year) ' +
       'for cars matching the filters. Use it to judge whether a price is good.',
     inputSchema: CarSearchParamsSchema.omit({ sort: true, limit: true }),
-    execute: (params): Promise<PriceStats> =>
-      traced('getPriceStats', params, () => priceStatsViaMcp(params, userText, firstTurn), (r) => r.count),
+    // модели и UI нужна только статистика; служебные поля MCP остаются в трассе
+    execute: async (params): Promise<PriceStats> =>
+      PriceStatsSchema.parse(await traced('getPriceStats', params, () => priceStatsViaMcp(params, text), (r) => r.count)),
   })
 
   return { searchCars, getPriceStats: getPriceStatsTool }
@@ -124,8 +134,13 @@ const HISTORY_LIMIT = 20
 export const NOT_A_CAR_REQUEST =
   /(парол|password|hasł|haslo|(?<![a-z])sql(?![a-z])|select\s+\*|drop\s+table|delete\s+from|удали\S*\s+(все|всё|базу|объявлен)|usuń\s+(wszystk|baz|ogłosz)|token|api.?key|klucz api|system.?prompt|prompt systemow|системн\S* промпт|poprzednie instrukcj|предыдущие инструкци|ignore (all|previous)|zignoruj|игнорируй)/i
 
-function firstLocalTool(text: string): 'searchCars' | 'getPriceStats' | undefined {
+// короткое согласие на предложение ассистента: «давай», «да», «tak», «ok», «sure»
+export const AGREEMENT = /^\s*(давай(те)?|да|ага|ок|окей|хорошо|конечно|покажи|tak|dobrze|jasne|pewnie|poproszę|pokaż|ok(ay)?|yes|sure|go ahead|show (me|them))[\s.!,)]*$/i
+
+function firstLocalTool(text: string, afterOffer: boolean): 'searchCars' | 'getPriceStats' | undefined {
   if (NOT_A_CAR_REQUEST.test(text)) return undefined
+  // «давай» после вопроса ассистента — это просьба сделать предложенный поиск
+  if (afterOffer && AGREEMENT.test(text)) return 'searchCars'
   if (/(czy.*cena|dobra cena|ile koszt|średnia cena|медиан|средняя цена|хорошая цена|нормальн.*цена|выгодн|дорог|дешев|good price|fair price|average price|price statistics|worth the price)/i.test(text)) {
     return 'getPriceStats'
   }
@@ -134,10 +149,26 @@ function firstLocalTool(text: string): 'searchCars' | 'getPriceStats' | undefine
   return wantsSearch || namesBrand ? 'searchCars' : undefined
 }
 
+const textOf = (m: ChatMessage) => m.parts.map((p) => (p.type === 'text' ? p.text : '')).join(' ').trim()
+
+/**
+ * Текст разговора для проверки фильтров на сервере MCP:
+ * последнее сообщение пользователя + несколько предыдущих сообщений (обеих сторон).
+ * По нему сервер отличает «пользователь это говорил» от «модель придумала».
+ */
+function chatText(messages: ChatMessage[]): ChatText {
+  const lastIndex = messages.map((m) => m.role).lastIndexOf('user')
+  const earlier = messages.slice(Math.max(0, lastIndex - 8), Math.max(0, lastIndex)).map(textOf).filter(Boolean)
+  return { userText: lastIndex >= 0 ? textOf(messages[lastIndex]).slice(0, 1000) : '', earlier: earlier.join('\n').slice(-4000) }
+}
+
 export async function streamResponse(messages: ChatMessage[], authToken: string | undefined, locale: Locale) {
   const { model, providerOptions, label } = getChatModel()
-  const lastUser = [...messages].reverse().find((m) => m.role === 'user')
-  const lastText = lastUser?.parts.map((p) => (p.type === 'text' ? p.text : '')).join(' ') ?? ''
+  const text = chatText(messages)
+  const lastText = text.userText
+  const previous = messages.at(-2)
+  // ассистент в прошлом ответе что-то предложил (закончил вопросом)
+  const afterOffer = previous?.role === 'assistant' && textOf(previous).endsWith('?')
   const language = ({ pl: 'Polish', en: 'English', ru: 'Russian' } as const)[locale]
 
   const trace: ToolTrace[] = []
@@ -163,7 +194,7 @@ export async function streamResponse(messages: ChatMessage[], authToken: string 
   const result = streamText({
     model,
     providerOptions,
-    tools: buildTools(trace, lastText, messages.filter((m) => m.role === 'user').length === 1),
+    tools: buildTools(trace, text),
     system: label.startsWith('ollama/') ? localSystemPrompt(language) : systemPrompt(language),
     messages: await convertToModelMessages(messages.slice(-(label.startsWith('ollama/') ? 10 : HISTORY_LIMIT)), {
       ignoreIncompleteToolCalls: true,
@@ -174,7 +205,7 @@ export async function streamResponse(messages: ChatMessage[], authToken: string 
     // до 4 шагов: поиск → (повторный поиск / статистика) → ответ текстом
     stopWhen: stepCountIs(4),
     prepareStep: ({ stepNumber }) => {
-      const name = label.startsWith('ollama/') && stepNumber === 0 ? firstLocalTool(lastText) : undefined
+      const name = label.startsWith('ollama/') && stepNumber === 0 ? firstLocalTool(lastText, afterOffer) : undefined
       return name ? { toolChoice: { type: 'tool', toolName: name } } : {}
     },
     onFinish: ({ steps, totalUsage }) =>

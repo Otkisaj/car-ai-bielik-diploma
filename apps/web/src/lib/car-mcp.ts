@@ -20,7 +20,7 @@ async function callCarTool(name: 'searchCars' | 'getPriceStats', params: Record<
   }
 }
 
-/** Что сервер дополнительно сообщает о поиске (см. apps/api/src/mcp.ts). */
+/** Что сервер дополнительно сообщает о поиске (см. apps/api/src/mcp/mcp-server.ts). */
 export const SearchNotesSchema = z.object({
   changes: z.array(z.object({ field: z.string(), from: z.unknown(), to: z.unknown(), rule: z.string() })).default([]),
   dataLimits: z.array(z.object({ key: z.string(), text: z.object({ en: z.string(), pl: z.string(), ru: z.string() }) })).default([]),
@@ -30,8 +30,16 @@ export const SearchNotesSchema = z.object({
 })
 export type SearchNotes = z.infer<typeof SearchNotesSchema>
 
-export async function searchCarsViaMcp(params: CarSearchParams, userText: string, firstTurn: boolean) {
-  const reply = await callCarTool('searchCars', { ...params, userText, firstTurn })
+/** Текст разговора, по которому сервер проверяет фильтры модели. */
+export interface ChatText {
+  /** последнее сообщение пользователя */
+  userText: string
+  /** предыдущие сообщения (пусто для первого сообщения) */
+  earlier: string
+}
+
+export async function searchCarsViaMcp(params: CarSearchParams, text: ChatText) {
+  const reply = await callCarTool('searchCars', { ...params, ...text })
   return {
     ...PaginatedCarsSchema.parse(reply?.result),
     appliedParams: CarSearchParamsSchema.parse(reply?.appliedParams),
@@ -39,7 +47,11 @@ export async function searchCarsViaMcp(params: CarSearchParams, userText: string
   }
 }
 
-export async function priceStatsViaMcp(params: Omit<CarSearchParams, 'sort' | 'limit'>, userText: string, firstTurn: boolean) {
-  const reply = await callCarTool('getPriceStats', { ...params, userText, firstTurn })
-  return PriceStatsSchema.parse(reply?.result)
+export async function priceStatsViaMcp(params: Omit<CarSearchParams, 'sort' | 'limit'>, text: ChatText) {
+  const reply = await callCarTool('getPriceStats', { ...params, ...text })
+  return {
+    ...PriceStatsSchema.parse(reply?.result),
+    appliedParams: CarSearchParamsSchema.parse(reply?.appliedParams),
+    notes: SearchNotesSchema.parse(reply ?? {}),
+  }
 }

@@ -59,12 +59,14 @@ export function createCarMcpServer(cars: CarsService) {
     annotations: { readOnlyHint: true },
   }, async (raw) => {
     const start = Date.now()
-    const { params: p, changes } = checkParams(raw)
-    const result = await cars.stats({ where: toCarWhere(p) })
+    const { params: p, changes, modelParams } = checkParams(raw)
+    const where = toCarWhere(p)
+    const sql = buildWhere(where)
+    const result = await cars.stats({ where })
     console.log(`[mcp] getPriceStats checked=${JSON.stringify(p)} fixes=${changes.length} -> ${result.count} cars (${Date.now() - start} ms)`)
     return {
       content: [{ type: 'text', text: `${result.count} cars in statistics` }],
-      structuredContent: { result, appliedParams: p, changes },
+      structuredContent: { result, appliedParams: p, modelParams, changes, sql: { where: sql.sql, params: sql.params } },
     }
   })
 

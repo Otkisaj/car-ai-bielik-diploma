@@ -34,6 +34,17 @@ export class AnalyticsRepository {
     )
   }
 
+  /** Последние ответы ассистента, где модель вызывала MCP: для вкладки «Запросы ИИ → MCP». */
+  async mcpLog(limit: number) {
+    const { rows } = await this.pool.query(
+      `SELECT id, created_at AS "createdAt", model, user_message AS "userMessage", tools
+       FROM ai_requests WHERE jsonb_array_length(tools) > 0
+       ORDER BY id DESC LIMIT $1`,
+      [limit],
+    )
+    return rows
+  }
+
   private rows<T extends object>(sql: string, days: number): Promise<T[]> {
     return this.pool.query<T>(sql, [days]).then((r) => r.rows)
   }

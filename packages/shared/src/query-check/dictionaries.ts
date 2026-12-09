@@ -83,6 +83,21 @@ export const CITY_RU: Record<string, string[]> = {
   Koszalin: ['кошалин'], Słupsk: ['слупск'],
 }
 
+/** Как пользователи называют кузов. Ищем с начала слова, окончание любое («универсалы», «kombiaki»). */
+export const BODY_WORDS: Record<BodyType, string[]> = {
+  sedan: ['седан', 'sedan', 'limuzyn'],
+  kombi: ['kombi', 'универсал', 'estate', 'wagon', 'touring'],
+  suv: ['suv', 'внедорожник', 'кроссовер', 'джип', 'crossover', 'terenow'],
+  hatchback: ['hatchback', 'хэтчбек', 'хетчбек', 'хечбек', 'hatch'],
+  coupe: ['coupe', 'coupé', 'купе'],
+  kabriolet: ['kabriolet', 'кабриолет', 'convertible', 'cabrio', 'roadster', 'родстер'],
+  minivan: ['minivan', 'минивэн', 'минивен', 'mpv'],
+  dostawczy: ['dostawcz', 'фургон', 'грузов', 'cargo van', 'delivery van', 'бус'],
+}
+
+/** Для семьи без числа людей подходят эти кузова — один минивэн навязывать нельзя. */
+export const FAMILY_BODIES: BodyType[] = ['kombi', 'suv', 'minivan']
+
 /** Сколько мест реально бывает у кузова (по максимуму). */
 export const MAX_SEATS: Record<BodyType, number> = {
   kabriolet: 4, coupe: 4, hatchback: 5, sedan: 5, kombi: 7, suv: 7, minivan: 9, dostawczy: 9,

@@ -1,6 +1,6 @@
 import { readFileSync } from 'fs'
 import path from 'path'
-import { applyQueryRules, caseErrors, readTextFacts, type EvalCase } from '@car/shared'
+import { applyQueryRules, caseErrors, earlierText, readTextFacts, type CarSearchParams, type EvalCase } from '@car/shared'
 
 /**
  * Прогоняем набор проверочных запросов (eval/queries.json) через правила MCP — без модели и БД.
@@ -12,7 +12,7 @@ import { applyQueryRules, caseErrors, readTextFacts, type EvalCase } from '@car/
 const cases: EvalCase[] = JSON.parse(readFileSync(path.resolve(__dirname, '../../../../eval/queries.json'), 'utf8'))
 
 // поля, которые правила умеют находить сами (тип топлива и коробку оставляем модели)
-const RULE_FIELDS = ['brands', 'model', 'colors', 'city', 'priceMin', 'priceMax', 'mileageMax', 'yearMin', 'yearMax', 'horsepowerMin']
+const RULE_FIELDS = ['brands', 'model', 'colors', 'city', 'bodyTypes', 'priceMin', 'priceMax', 'mileageMax', 'yearMin', 'yearMax', 'horsepowerMin']
 
 describe('правила MCP на проверочном наборе', () => {
   it('в наборе 30–50 запросов на трёх языках', () => {
@@ -21,12 +21,13 @@ describe('правила MCP на проверочном наборе', () => {
     expect(new Set(cases.map((c) => c.lang))).toEqual(new Set(['ru', 'pl', 'en']))
   })
 
-  for (const c of cases.filter((x) => !x.history)) {
+  for (const c of cases) {
     it(`${c.id}: ${c.prompt}`, () => {
-      const checked = applyQueryRules(c.badGuess ?? {}, c.prompt, { firstTurn: true })
-      const seats = readTextFacts(c.prompt).seats ?? 0
-      const fields = seats > 5 ? [...RULE_FIELDS, 'bodyTypes'] : RULE_FIELDS
-      expect(caseErrors(c, checked.params, fields)).toEqual([])
+      // в уточнении модель обычно переносит прошлые фильтры — без badGuess берём правильный ответ
+      // и проверяем, что правила его не испортили
+      const modelParams = c.badGuess ?? (c.history ? (c.expect as CarSearchParams) : {})
+      const checked = applyQueryRules(modelParams, c.prompt, { earlier: earlierText(c) })
+      expect(caseErrors(c, checked.params, RULE_FIELDS)).toEqual([])
       expect([...checked.limits].sort()).toEqual([...(c.limits ?? [])].sort())
       expect(checked.missingBrands).toEqual(c.missing ?? [])
     })
@@ -34,15 +35,43 @@ describe('правила MCP на проверочном наборе', () => {
 })
 
 describe('уточнения после первого поиска', () => {
+  const earlier = 'Ищу Шкоду Октавию до 60 тысяч'
+
   it('не стирают прошлые фильтры, если в новом сообщении их нет', () => {
     const before = { brands: ['skoda'], model: 'octavia', priceMax: 60000 }
-    const { params } = applyQueryRules({ ...before, transmission: 'Automatic' }, 'А теперь только с автоматом', { firstTurn: false })
+    const { params } = applyQueryRules({ ...before, transmission: 'Automatic' }, 'А теперь только с автоматом', { earlier })
     expect(params).toMatchObject({ ...before, transmission: 'Automatic' })
   })
 
   it('новый бюджет заменяет старый', () => {
-    const { params } = applyQueryRules({ brands: ['bmw'], model: 'x5', priceMax: 120000 }, 'A tańsze, do 90 tysięcy?', { firstTurn: false })
+    const { params } = applyQueryRules({ brands: ['bmw'], model: 'x5', priceMax: 120000 }, 'A tańsze, do 90 tysięcy?', { earlier: 'BMW X5 do 120 tys. zł' })
     expect(params.priceMax).toBe(90000)
+  })
+
+  it('город, которого не было ни в одном сообщении, убирается и в уточнении', () => {
+    const { params } = applyQueryRules({ brands: ['skoda'], city: 'Kraków' }, 'А подешевле?', { earlier })
+    expect(params.city).toBeNull()
+  })
+})
+
+describe('кузов', () => {
+  it('«BMW для семьи» — не только минивэн, а все семейные кузова', () => {
+    const { params, changes } = applyQueryRules({ brands: ['bmw'], bodyTypes: ['minivan'] }, 'Нужна BMW для семьи')
+    expect(params.bodyTypes).toEqual(['kombi', 'suv', 'minivan'])
+    expect(changes[0].rule).toMatch(/семьи/)
+  })
+
+  it('кузов, названный словом, важнее догадки модели', () => {
+    expect(applyQueryRules({ bodyTypes: ['suv'] }, 'Универсал для семьи').params.bodyTypes).toEqual(['kombi'])
+  })
+
+  it('кузов, который никто не называл, убирается', () => {
+    expect(applyQueryRules({ bodyTypes: ['coupe'] }, 'Toyota do 40 tysięcy').params.bodyTypes).toBeNull()
+  })
+
+  it('на «давай» остаётся кузов, который предложил ассистент', () => {
+    const earlier = 'Audi do 60 tys.\nZnalazłem 40 aut. Pokazać tylko kombi?'
+    expect(applyQueryRules({ brands: ['audi'], bodyTypes: ['kombi'] }, 'tak', { earlier }).params.bodyTypes).toEqual(['kombi'])
   })
 })
 

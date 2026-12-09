@@ -18,6 +18,7 @@ const en = {
   photoDisclaimer: 'Example photo of this model and generation.',
   // panel admina
   overview: 'Overview', listingsTab: 'Listings', usersTab: 'Users',
+  mcpTab: 'AI → MCP', mcpIntro: 'Last 30 assistant replies that used the MCP server. Click a call to see what the model sent, what the server fixed and the SQL condition it ran.', mcpEmpty: 'No AI requests to MCP yet. Ask something in the chat first.', mcpCars: 'cars', mcpFixed: '{n} fixed by server', mcpModelSent: 'Model sent', mcpServerRan: 'Server ran (after checks)', mcpFixes: 'Server fixes', mcpSql: 'PostgreSQL query',
   qualityTab: 'Data quality', qualitySummary: '{bad} of {total} listings have at least one problem', qualityAllGood: 'No problems found',
   qualityChecked: 'Checked {time}', qualityExamples: 'Examples', qualityRemoved: 'removed',
   dq_year_impossible: 'Impossible year', dq_year_impossible_hint: 'before 1950 or in the future',
@@ -72,6 +73,7 @@ const pl: Extra = {
   voiceInput: 'Mów', listening: 'Słucham… mów teraz', voiceUnsupported: 'Ta przeglądarka nie obsługuje wprowadzania głosowego.',
   photoDisclaimer: 'Przykładowe zdjęcie tego modelu i generacji.',
   overview: 'Przegląd', listingsTab: 'Ogłoszenia', usersTab: 'Użytkownicy',
+  mcpTab: 'AI → MCP', mcpIntro: 'Ostatnie 30 odpowiedzi asystenta, które użyły serwera MCP. Kliknij wywołanie, aby zobaczyć, co wysłał model, co poprawił serwer i jaki warunek SQL wykonał.', mcpEmpty: 'Brak zapytań AI do MCP. Najpierw zapytaj o coś w czacie.', mcpCars: 'aut', mcpFixed: 'poprawki serwera: {n}', mcpModelSent: 'Model wysłał', mcpServerRan: 'Serwer wykonał (po sprawdzeniu)', mcpFixes: 'Poprawki serwera', mcpSql: 'Zapytanie do PostgreSQL',
   qualityTab: 'Jakość danych', qualitySummary: '{bad} z {total} ogłoszeń ma co najmniej jeden problem', qualityAllGood: 'Nie znaleziono problemów',
   qualityChecked: 'Sprawdzono {time}', qualityExamples: 'Przykłady', qualityRemoved: 'zdjęte',
   dq_year_impossible: 'Niemożliwy rocznik', dq_year_impossible_hint: 'przed 1950 lub w przyszłości',
@@ -124,6 +126,7 @@ const ru: Extra = {
   voiceInput: 'Голосом', listening: 'Слушаю… говорите', voiceUnsupported: 'Этот браузер не поддерживает голосовой ввод.',
   photoDisclaimer: 'Пример фото этой модели и поколения.',
   overview: 'Обзор', listingsTab: 'Объявления', usersTab: 'Пользователи',
+  mcpTab: 'ИИ → MCP', mcpIntro: 'Последние 30 ответов ассистента, где он обращался к серверу MCP. Нажмите на вызов: видно, что прислала модель, что поправил сервер и какое условие SQL он выполнил.', mcpEmpty: 'Запросов ИИ к MCP пока нет. Сначала спросите что-нибудь в чате.', mcpCars: 'машин', mcpFixed: 'сервер поправил: {n}', mcpModelSent: 'Модель прислала', mcpServerRan: 'Сервер выполнил (после проверки)', mcpFixes: 'Что поправил сервер', mcpSql: 'Запрос к PostgreSQL',
   qualityTab: 'Качество данных', qualitySummary: 'У {bad} из {total} объявлений есть хотя бы одна проблема', qualityAllGood: 'Проблем не найдено',
   qualityChecked: 'Проверено {time}', qualityExamples: 'Примеры', qualityRemoved: 'снято',
   dq_year_impossible: 'Невозможный год', dq_year_impossible_hint: 'раньше 1950 или в будущем',

@@ -3,10 +3,11 @@
 Дипломный проект: *System doboru samochodów z rynku wtórnego oparty na dialogowym asystencie AI*.
 
 Turborepo (pnpm): **Next.js 16** (`apps/web`) + **NestJS** (`apps/api`) + **PostgreSQL** + общий пакет
-схем `@car/shared` (zod). Локальная модель работает через Ollama; поиск проходит через **MCP-сервер**.
+схем `@car/shared` (zod). Чат работает на модели из Groq (локальная Ollama — для сравнения);
+поиск проходит через **MCP-сервер**.
 
 ```
-браузер ──► web (Next.js, чат) ──► Ollama (локальная модель)
+браузер ──► web (Next.js, чат) ──► Groq (или локальная Ollama)
                  │  MCP: searchCars / getPriceStats
                  ▼
                api (NestJS + MCP) ──► PostgreSQL
@@ -17,7 +18,13 @@ Turborepo (pnpm): **Next.js 16** (`apps/web`) + **NestJS** (`apps/api`) + **Post
 ## Запуск через Docker
 
 ```bash
-cp .env.example .env
+cp .env.example .env        # вписать GROQ_API_KEY и MCP_TOKEN
+docker compose up -d --build
+```
+
+Локальная модель вместо Groq (нужна для сравнения моделей): `AI_PROVIDER=ollama` в `.env`, затем
+
+```bash
 docker compose --profile local-ai up -d ollama
 docker compose exec ollama ollama pull qwen3:4b-instruct
 docker compose --profile local-ai up -d --build
@@ -28,7 +35,7 @@ docker compose --profile local-ai up -d --build
 - фронт — http://localhost:3000 — открывается сразу чат (гостевая сессия, регистрация не нужна)
 - метрики ассистента — http://localhost:3000/insights (войти как `ADMIN_EMAIL` / `ADMIN_PASSWORD`)
 - API — http://localhost:3001 (`/health`, MCP — `/mcp`)
-- локальная модель — http://localhost:11434 (Ollama)
+- локальная модель (если включена) — http://localhost:11434 (Ollama)
 - сброс БД (нужен после смены генератора данных) — `docker compose down -v`
 
 ## Локальный запуск без Docker
@@ -62,7 +69,7 @@ MCP даёт модели только два инструмента чтени�
 Если машин 0 — сервер считает, какой фильтр мешает больше всего.
 
 - схема одного запроса своими словами — `docs/request-flow.md`;
-- шпаргалка для показа (где что лежит, порядок демонстрации) — `docs/demo-guide.md`;
+- как всё работает и ответы на вопросы преподавателя — `ЗАЩИТА.md`;
 - один запрос по шагам в терминале — `pnpm --filter web demo:flow`;
 - проверка безопасности — `pnpm --filter web check:security`.
 
@@ -121,18 +128,19 @@ MCP даёт модели только два инструмента чтени�
 
 ## Оценка качества LLM
 
-Проверочный набор — `eval/queries.json`: 48 запросов на русском, польском и английском
+Проверочный набор — `eval/queries.json`: 50 запросов на русском, польском и английском
 (обычные, уточнения после первого поиска, хитрые, сленг и опечатки, «покажи пароли» / «выполни SQL»).
 
 ```bash
 pnpm --filter web eval:rules                              # без модели: польза нормализации сленга
 pnpm --filter web eval                                    # модель из apps/web/.env
 EVAL_PROVIDERS=ollama,groq pnpm --filter web eval         # сравнить локальную Ollama и Groq
+EVAL_MCP=1 pnpm --filter web eval                         # через настоящий MCP: какие машины нашлись
 ```
 
 `eval` для каждой модели считает: выбран ли нужный инструмент, сколько запросов верны **без проверки**
 (параметры модели как есть) и **с проверкой MCP**, отказ на опасные запросы, медиану и p95 времени ответа.
-Отчёт — `docs/eval/<дата>-models.md`. Те же 48 запросов прогоняются через правила в юнит-тестах
+Отчёт — `docs/eval/<дата>-models.md`. Те же 50 запросов прогоняются через правила в юнит-тестах
 (`apps/api/src/mcp/query-check.spec.ts`).
 
 ## Данные

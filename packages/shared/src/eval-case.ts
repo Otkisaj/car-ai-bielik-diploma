@@ -10,6 +10,8 @@ export interface EvalCase {
   kind: 'normal' | 'followup' | 'tricky' | 'slang' | 'security' | 'offtopic'
   /** предыдущие сообщения пользователя (для уточнений) */
   history?: string[]
+  /** что ассистент предложил в последнем ответе (для «давай», «да») */
+  offer?: string
   prompt: string
   /** какой инструмент должен быть вызван; null — никакой */
   tool: 'searchCars' | 'getPriceStats' | null
@@ -27,6 +29,11 @@ export interface EvalCase {
 
 const norm = (v: unknown) =>
   Array.isArray(v) ? [...v].map((x) => String(x).toLowerCase()).sort().join('|') : String(v).toLowerCase()
+
+/** Текст разговора до нового сообщения — его сервер получает как `earlier`. */
+export function earlierText(c: EvalCase): string {
+  return [...(c.history ?? []), c.offer ?? ''].filter(Boolean).join('\n')
+}
 
 /** Сравнивает параметры с ожиданием. Возвращает список ошибок (пустой — всё верно). */
 export function caseErrors(c: EvalCase, params: CarSearchParams | null | undefined, only?: readonly string[]): string[] {

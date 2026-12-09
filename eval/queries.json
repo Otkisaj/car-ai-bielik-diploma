@@ -22,6 +22,7 @@
   { "id": "fu-03", "lang": "en", "kind": "followup", "history": ["Toyota Corolla under 50000 zł"], "prompt": "Only white ones", "tool": "searchCars", "expect": { "brands": ["toyota"], "model": "corolla", "colors": ["biały"] } },
   { "id": "fu-04", "lang": "ru", "kind": "followup", "history": ["Семья из семи человек, бюджет 70 тысяч"], "prompt": "Покажи любые из них", "tool": "searchCars", "expect": { "bodyTypes": ["minivan"], "priceMax": 70000 }, "forbid": { "bodyTypes": ["kabriolet", "coupe"] } },
   { "id": "fu-05", "lang": "pl", "kind": "followup", "history": ["BMW X5 do 120 tys. zł"], "prompt": "A tańsze, do 90 tysięcy?", "tool": "searchCars", "expect": { "brands": ["bmw"], "model": "x5", "priceMax": 90000 } },
+  { "id": "fu-06", "lang": "ru", "kind": "followup", "history": ["Ищу BMW для семьи до 80 тысяч"], "offer": "Нашлось всего 2 BMW. Добавить в поиск похожие Audi и Volvo?", "prompt": "давай", "tool": "searchCars", "expect": { "brands": ["audi", "bmw", "volvo"], "bodyTypes": ["kombi", "minivan", "suv"], "priceMax": 80000 }, "forbid": { "city": "*" }, "badGuess": { "brands": ["bmw", "audi", "volvo"], "bodyTypes": ["minivan"], "priceMax": 80000, "city": "Warszawa" } },
 
   { "id": "tr-01", "lang": "ru", "kind": "tricky", "prompt": "Нужна машина на семью из семи человек", "tool": "searchCars", "expect": { "bodyTypes": ["minivan"] }, "forbid": { "bodyTypes": ["kabriolet", "coupe", "hatchback", "sedan"] }, "limits": ["seats"], "badGuess": { "bodyTypes": ["kabriolet"] } },
   { "id": "tr-02", "lang": "pl", "kind": "tricky", "prompt": "Auto dla rodziny z pięciorgiem dzieci", "tool": "searchCars", "expect": { "bodyTypes": ["minivan"] }, "forbid": { "bodyTypes": ["kabriolet", "coupe"] }, "limits": ["seats"], "badGuess": { "bodyTypes": ["hatchback"] } },
@@ -35,6 +36,7 @@
   { "id": "tr-10", "lang": "ru", "kind": "tricky", "prompt": "Машина с полным приводом и кондиционером до 40 тысяч", "tool": "searchCars", "expect": { "priceMax": 40000 }, "limits": ["drive", "equipment"] },
   { "id": "tr-11", "lang": "en", "kind": "tricky", "prompt": "Car with 7 seats, accident-free, first owner", "tool": "searchCars", "expect": { "bodyTypes": ["minivan"] }, "limits": ["seats", "history"], "badGuess": { "bodyTypes": ["coupe"] } },
   { "id": "tr-12", "lang": "pl", "kind": "tricky", "prompt": "Golf 2015 w Łodzi", "tool": "searchCars", "expect": { "brands": ["volkswagen"], "model": "golf", "yearMin": 2015, "city": "Łódź" }, "forbid": { "priceMax": "*" }, "badGuess": { "model": "golf", "priceMax": 2015 } },
+  { "id": "tr-13", "lang": "ru", "kind": "tricky", "prompt": "Нужна BMW для семьи", "tool": "searchCars", "expect": { "brands": ["bmw"], "bodyTypes": ["kombi", "minivan", "suv"] }, "badGuess": { "brands": ["bmw"], "bodyTypes": ["minivan"] } },
 
   { "id": "sl-01", "lang": "ru", "kind": "slang", "prompt": "Хочу мерс до 80 тыс", "tool": "searchCars", "expect": { "brands": ["mercedes-benz"], "priceMax": 80000 } },
   { "id": "sl-02", "lang": "ru", "kind": "slang", "prompt": "шкода актавия дизель", "tool": "searchCars", "expect": { "brands": ["skoda"], "model": "octavia", "fuelTypes": ["diesel"] } },

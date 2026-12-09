@@ -3,10 +3,10 @@
  * марки, модели, цвет, город, число людей, числа (цена/пробег/год/мощность), сортировку.
  * Здесь ничего не меняем, только «что сказал пользователь».
  */
-import { BRAND_VALUES, CATALOG, CITIES } from '../catalog'
+import { BODY_TYPES, BRAND_VALUES, CATALOG, CITIES, type BodyType } from '../catalog'
 import type { CarSearchParams } from '../search'
 import { fold, phraseKeys, sameName, soundKey, words } from './text-match'
-import { BRAND_ALIASES, BRAND_GROUPS, CITY_RU, COLOR_WORDS, MISSING_BRANDS, MODEL_ALIASES, NUMBER_WORDS } from './dictionaries'
+import { BODY_WORDS, BRAND_ALIASES, BRAND_GROUPS, CITY_RU, COLOR_WORDS, MISSING_BRANDS, MODEL_ALIASES, NUMBER_WORDS } from './dictionaries'
 
 export interface TextFacts {
   brands: string[]
@@ -15,6 +15,10 @@ export interface TextFacts {
   missingBrands: string[]
   colors: string[]
   city: string | null
+  /** кузова, названные словами («универсал», «kombi») */
+  bodyTypes: BodyType[]
+  /** «для семьи», «с детьми» — без точного числа людей */
+  family: boolean
   /** сколько людей/мест упомянуто */
   seats: number | null
   numbers: { field: NumberField; value: number; bound: 'min' | 'max' | 'exact' }[]
@@ -98,6 +102,17 @@ function findCity(text: string): string | null {
     }
   }
   return null
+}
+
+function findBodyTypes(text: string): BodyType[] {
+  const t = text.toLowerCase()
+  return BODY_TYPES.filter((body) =>
+    BODY_WORDS[body].some((word) => new RegExp(`(?<!\\p{L})${word}`, 'u').test(t)),
+  )
+}
+
+function isFamily(text: string) {
+  return /(?<!\p{L})(семь[яиюе]|семейн|rodzin|family|дет[иеь]|ребен|ребён|dzieci|dzieck|kids|children)/iu.test(text)
 }
 
 /** «семья из семи», «7 мест», «na 7 osób», «seven-seater», «с пятью детьми». */
@@ -185,6 +200,8 @@ export function readTextFacts(text: string, fuzzy = true): TextFacts {
     brands, models, missingBrands,
     colors: findColors(text),
     city: findCity(text),
+    bodyTypes: findBodyTypes(text),
+    family: isFamily(text),
     seats: findSeats(text),
     numbers: findNumbers(text),
     sorts: findSorts(text),

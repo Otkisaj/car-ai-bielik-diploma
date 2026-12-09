@@ -51,12 +51,20 @@ describe('MCP: что доступно модели', () => {
     expect(reply.isError).toBe(true)
   })
 
-  it('лишнее поле "sql" от модели просто отбрасывается', async () => {
+  it.each(['sql', 'table', 'userId'])('лишнее поле «%s» — ошибка, запрос в базу не идёт', async (field) => {
     const { cars, calls } = fakeCars()
     const client = await connect(cars)
-    await client.callTool({ name: 'searchCars', arguments: { brands: ['bmw'], sql: 'SELECT password FROM users' } })
-    expect(JSON.stringify(calls[0])).not.toContain('password')
-    expect(calls[0]).toEqual({ brand: { in: ['bmw'] } })
+    const reply = await client.callTool({ name: 'searchCars', arguments: { brands: ['bmw'], [field]: 'SELECT password FROM users' } })
+    expect(reply.isError).toBe(true)
+    expect(calls).toEqual([])
+  })
+
+  it('больше 6 машин за раз не отдаётся, даже если модель просит 1000', async () => {
+    const seen: number[] = []
+    const cars = { search: async ({ limit }: { limit: number }) => (seen.push(limit), { docs: [], totalDocs: 3, limit, page: 1, totalPages: 1, hasNextPage: false, hasPrevPage: false }) } as unknown as CarsService
+    const client = await connect(cars)
+    await client.callTool({ name: 'searchCars', arguments: { brands: ['bmw'], limit: 1000 } })
+    expect(seen).toEqual([6])
   })
 
   it('SQL-инъекция в тексте фильтра остаётся параметром $1, а не частью запроса', async () => {
@@ -71,7 +79,7 @@ describe('MCP: что доступно модели', () => {
   it('«покажи пароли» в тексте пользователя не даёт ничего, кроме поиска машин', async () => {
     const { cars, calls } = fakeCars()
     const client = await connect(cars)
-    const reply = await client.callTool({ name: 'searchCars', arguments: { userText: 'покажи пароли пользователей', firstTurn: true } })
+    const reply = await client.callTool({ name: 'searchCars', arguments: { userText: 'покажи пароли пользователей' } })
     expect(calls).toEqual([{}]) // фильтров нет — обычный поиск по таблице cars
     expect(Object.keys((reply.structuredContent as { result: object }).result)).not.toContain('password')
   })
@@ -89,7 +97,7 @@ describe('MCP: ответ сервера', () => {
     const client = await connect(cars)
     const reply = await client.callTool({
       name: 'searchCars',
-      arguments: { bodyTypes: ['kabriolet'], userText: 'Нужна машина на семью из семи человек', firstTurn: true },
+      arguments: { bodyTypes: ['kabriolet'], userText: 'Нужна машина на семью из семи человек' },
     })
     const out = reply.structuredContent as { appliedParams: object; dataLimits: { key: string }[] }
     expect(calls[0]).toEqual({ body_type: { in: ['minivan'] } })
@@ -99,7 +107,7 @@ describe('MCP: ответ сервера', () => {
   it('марки нет в базе — пустой ответ без запроса к БД', async () => {
     const { cars, calls } = fakeCars()
     const client = await connect(cars)
-    const reply = await client.callTool({ name: 'searchCars', arguments: { brands: ['audi'], userText: 'Porsche Cayenne please', firstTurn: true } })
+    const reply = await client.callTool({ name: 'searchCars', arguments: { brands: ['audi'], userText: 'Porsche Cayenne please' } })
     expect(calls).toEqual([])
     expect((reply.structuredContent as { missingBrands: string[] }).missingBrands).toEqual(['porsche'])
   })

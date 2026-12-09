@@ -4,13 +4,14 @@
  * Модель хорошо понимает смысл вопроса, но иногда:
  *  - добавляет то, чего пользователь не говорил (марку, город, сортировку);
  *  - путает поля (пробег «до 100 тыс. км» кладёт в цену);
- *  - выбирает невозможный кузов («семья из семи» → кабриолет).
+ *  - выбирает невозможный кузов («семья из семи» → кабриолет)
+ *    или слишком узкий («BMW для семьи» → только минивэн).
  * Каждое правило описывает тип ошибки, а не конкретную фразу.
  * Функция чистая (без БД и сети), поэтому её легко проверить тестами.
  */
 import type { CarSearchParams } from '../search'
 import { phraseKeys, sameName, soundKey } from './text-match'
-import { MAX_SEATS } from './dictionaries'
+import { FAMILY_BODIES, MAX_SEATS } from './dictionaries'
 import { readTextFacts } from './read-text'
 import { DATA_LIMITS, type DataLimit } from './data-limits'
 
@@ -30,15 +31,19 @@ export interface CheckedSearch {
 }
 
 export interface RuleOptions {
-  /** первое сообщение в чате: всё, чего нет в тексте, модель придумала сама */
-  firstTurn: boolean
+  /**
+   * Текст предыдущих сообщений (и пользователя, и ассистента).
+   * Фильтр, которого нет ни в новом сообщении, ни раньше в разговоре, модель придумала сама.
+   * Нужен для уточнений: на «давай» модель повторяет то, что предложил ассистент, — это не выдумка.
+   */
+  earlier?: string
   /** выключить нормализацию (сленг, опечатки) — для сравнения в отчёте */
   fuzzy?: boolean
 }
 
 const same = (a: unknown, b: unknown) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null)
 
-export function applyQueryRules(input: CarSearchParams, text: string, opts: RuleOptions): CheckedSearch {
+export function applyQueryRules(input: CarSearchParams, text: string, opts: RuleOptions = {}): CheckedSearch {
   const p: CarSearchParams = { ...input }
   const changes: RuleChange[] = []
   const set = <K extends keyof CarSearchParams>(field: K, value: CarSearchParams[K], rule: string) => {
@@ -46,32 +51,47 @@ export function applyQueryRules(input: CarSearchParams, text: string, opts: Rule
     changes.push({ field, from: p[field] ?? null, to: value ?? null, rule })
     p[field] = value
   }
-  const facts = readTextFacts(text, opts.fuzzy ?? true)
+  const fuzzy = opts.fuzzy ?? true
+  const facts = readTextFacts(text, fuzzy)
+  // что говорилось раньше в разговоре; для первого сообщения — пусто
+  const before = readTextFacts(opts.earlier ?? '', fuzzy)
+  const said = (list: string[], value: string) => list.includes(value)
 
   // 1. Марка и модель: названные в тексте важнее догадки модели
   if (facts.brands.length) {
     set('brands', facts.brands as CarSearchParams['brands'], 'марка из текста')
-  } else if (opts.firstTurn && p.brands?.length) {
-    set('brands', null, 'марки нет в тексте')
+  } else if (p.brands?.length && !p.brands.every((b) => said(before.brands, b))) {
+    set('brands', null, 'марку никто не называл')
   }
   const textModels = facts.models.map((id) => id.split('/')[1])
+  const modelSaid = (model: string, f: typeof facts, source: string) =>
+    f.models.some((id) => soundKey(id.split('/')[1]) === soundKey(model)) ||
+    phraseKeys(source).some((ph) => sameName(ph.key, soundKey(model)))
   if (textModels.length === 1) {
     if (!p.model || soundKey(p.model) !== soundKey(textModels[0])) set('model', textModels[0], 'модель из текста')
-  } else if (opts.firstTurn && p.model && !textModels.some((m) => soundKey(m) === soundKey(p.model!))) {
-    // модель может написать «Golf» вместо «golf» — сравниваем по ключу
-    const mentioned = phraseKeys(text).some((ph) => sameName(ph.key, soundKey(p.model!)))
-    if (!mentioned) set('model', null, 'модели нет в тексте')
+  } else if (p.model && !modelSaid(p.model, facts, text) && !modelSaid(p.model, before, opts.earlier ?? '')) {
+    set('model', null, 'модель никто не называл')
   }
 
   // 2. Цвет: только если назван
   if (facts.colors.length) set('colors', facts.colors as CarSearchParams['colors'], 'цвет из текста')
-  else if (opts.firstTurn && p.colors?.length) set('colors', null, 'цвета нет в тексте')
+  else if (p.colors?.length && !p.colors.every((c) => said(before.colors, c))) set('colors', null, 'цвет никто не называл')
 
-  // 3. Число людей → кузов. Убираем кузова, где столько мест не бывает
-  if (facts.seats && facts.seats > 5) {
-    const seats = facts.seats
+  // 3. Кузов. Порядок важен: явное слово → число людей → сказанное раньше → «для семьи» → выдумка
+  const seats = facts.seats ?? before.seats
+  if (facts.bodyTypes.length) {
+    set('bodyTypes', facts.bodyTypes, 'кузов из текста')
+  } else if (seats && seats > 5) {
+    // убираем кузова, где столько мест не бывает
     const fits = (p.bodyTypes ?? []).filter((b) => MAX_SEATS[b] >= seats && b !== 'dostawczy')
     set('bodyTypes', fits.length ? fits : ['minivan'], `${seats} человек: кузов должен вмещать столько мест`)
+  } else if (p.bodyTypes?.length && p.bodyTypes.every((b) => said(before.bodyTypes, b))) {
+    // кузов назвали раньше (или ассистент предложил, а пользователь согласился) — оставляем
+  } else if (facts.family || before.family) {
+    // «BMW для семьи» — это не обязательно минивэн: подходят универсал, кроссовер и минивэн
+    set('bodyTypes', FAMILY_BODIES, 'для семьи подходят kombi, suv и minivan')
+  } else if (p.bodyTypes?.length) {
+    set('bodyTypes', null, 'кузов никто не называл')
   }
 
   // 4. Числа: явное число из текста важнее; число не в том поле — убираем
@@ -93,10 +113,10 @@ export function applyQueryRules(input: CarSearchParams, text: string, opts: Rule
 
   // 5. Город
   if (facts.city) set('city', facts.city, 'город из текста')
-  else if (opts.firstTurn && p.city) set('city', null, 'города нет в тексте')
+  else if (p.city && p.city !== before.city) set('city', null, 'город никто не называл')
 
   // 6. Сортировка: по умолчанию «новее по году»; другую — только если просили
-  if (opts.firstTurn && p.sort && !facts.sorts.includes(p.sort)) set('sort', null, 'сортировку не просили')
+  if (p.sort && !facts.sorts.includes(p.sort) && !before.sorts.includes(p.sort)) set('sort', null, 'сортировку не просили')
 
   const limits = (Object.keys(DATA_LIMITS) as DataLimit[]).filter((key) =>
     key === 'seats' ? facts.seats != null || DATA_LIMITS.seats.words.test(text) : DATA_LIMITS[key].words.test(text),

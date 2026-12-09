@@ -31,7 +31,7 @@ async function main() {
       step(2, `Модель (${label}) выбрала инструмент searchCars с параметрами`)
       show(Object.fromEntries(Object.entries(params).filter(([, v]) => v != null)))
 
-      const reply = await searchCarsViaMcp(params, question, true)
+      const reply = await searchCarsViaMcp(params, { userText: question, earlier: '' })
 
       step(3, 'Проверка в MCP (сервер API)')
       if (!reply.notes.changes.length) console.log('Сервер ничего не исправил — параметры совпадают с текстом.')
