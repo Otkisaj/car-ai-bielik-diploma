@@ -2,7 +2,7 @@ import 'reflect-metadata'
 import { NestFactory } from '@nestjs/core'
 import { AppModule } from './app.module'
 import { AllExceptionsFilter } from './common/all-exceptions.filter'
-import { mountMcp } from './mcp'
+import { mountMcp } from './mcp/mount-mcp'
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule)

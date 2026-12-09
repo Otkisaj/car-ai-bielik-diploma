@@ -9,6 +9,7 @@ import type { CarSearchParams, PaginatedCars } from '@car/shared'
 import { markdownComponents } from '@/components/markdown'
 import { CarResults } from '@/components/chat/car-results'
 import type { ChatMessage } from '@/lib/chat'
+import type { SearchNotes } from '@/lib/car-mcp'
 import { useLanguage } from '@/components/language-provider'
 
 // упрощённый вид части сообщения: в истории могут быть и старые имена инструментов
@@ -59,6 +60,7 @@ export function AssistantMessage({
                 : undefined
             }
             modelParams={lastSearch.type === 'tool-searchCars' ? (lastSearch.input as CarSearchParams | undefined) : undefined}
+            notes={(lastSearch.output as { notes?: SearchNotes }).notes}
             canPaginate={lastSearch.type === 'tool-searchCars'}
           />
         )}

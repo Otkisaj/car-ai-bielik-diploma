@@ -5,7 +5,9 @@ const url = process.env.MCP_URL ?? 'http://localhost:3001/mcp'
 const client = new Client({ name: 'mcp-demo', version: '1.0.0' })
 
 try {
-  await client.connect(new StreamableHTTPClientTransport(new URL(url)))
+  // ключ MCP_TOKEN — тот же, что у API (apps/web/.env)
+  const headers = process.env.MCP_TOKEN ? { Authorization: `Bearer ${process.env.MCP_TOKEN}` } : {}
+  await client.connect(new StreamableHTTPClientTransport(new URL(url), { requestInit: { headers } }))
   const tools = await client.listTools()
   console.log('Dostępne narzędzia:', tools.tools.map((tool) => tool.name).join(', '))
 

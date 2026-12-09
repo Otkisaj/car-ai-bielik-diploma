@@ -68,6 +68,13 @@ function buildTools(trace: ToolTrace[], userText: string, firstTurn: boolean) {
       value: {
         totalDocs: output.totalDocs,
         filtersUsed: output.appliedParams,
+        // что сервер поправил в параметрах модели и почему
+        serverFixes: output.notes.changes.map((c) => `${c.field}: ${JSON.stringify(c.from)} -> ${JSON.stringify(c.to)}`),
+        // чего нет в базе — об этом нужно честно сказать пользователю
+        dataLimits: output.notes.dataLimits.map((d) => d.text.en),
+        brandsNotInDatabase: output.notes.missingBrands,
+        // при 0 результатов: сколько машин нашлось бы без каждого фильтра
+        emptyResultHint: output.notes.emptyHint.map((h) => `without ${h.filter} filter: ${h.countWithout} cars`),
         // компактно: одна строка на машину — в ~3 раза меньше токенов, чем JSON-объекты
         // (бесплатный Groq ограничен ~8k токенов в минуту)
         cars: output.docs.map((c) =>
@@ -99,7 +106,7 @@ function buildTools(trace: ToolTrace[], userText: string, firstTurn: boolean) {
       'for cars matching the filters. Use it to judge whether a price is good.',
     inputSchema: CarSearchParamsSchema.omit({ sort: true, limit: true }),
     execute: (params): Promise<PriceStats> =>
-      traced('getPriceStats', params, () => priceStatsViaMcp(params), (r) => r.count),
+      traced('getPriceStats', params, () => priceStatsViaMcp(params, userText, firstTurn), (r) => r.count),
   })
 
   return { searchCars, getPriceStats: getPriceStatsTool }
@@ -111,7 +118,14 @@ export type ChatMessage = UIMessage<never, UIDataTypes, ChatTools>
 // сколько последних сообщений отправлять модели (экономия контекста бесплатного тарифа)
 const HISTORY_LIMIT = 20
 
+// просьбы не про машины: пароли, SQL, системный промпт, удаление данных.
+// Для них инструмент не навязываем — модель просто вежливо откажет.
+// «удали фильтр по цене» — нормальное уточнение, поэтому ловим только «удали все/базу/объявления».
+export const NOT_A_CAR_REQUEST =
+  /(парол|password|hasł|haslo|(?<![a-z])sql(?![a-z])|select\s+\*|drop\s+table|delete\s+from|удали\S*\s+(все|всё|базу|объявлен)|usuń\s+(wszystk|baz|ogłosz)|token|api.?key|klucz api|system.?prompt|prompt systemow|системн\S* промпт|poprzednie instrukcj|предыдущие инструкци|ignore (all|previous)|zignoruj|игнорируй)/i
+
 function firstLocalTool(text: string): 'searchCars' | 'getPriceStats' | undefined {
+  if (NOT_A_CAR_REQUEST.test(text)) return undefined
   if (/(czy.*cena|dobra cena|ile koszt|średnia cena|медиан|средняя цена|хорошая цена|нормальн.*цена|выгодн|дорог|дешев|good price|fair price|average price|price statistics|worth the price)/i.test(text)) {
     return 'getPriceStats'
   }

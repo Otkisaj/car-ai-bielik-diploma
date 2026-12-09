@@ -129,3 +129,35 @@ export const AdminStatsSchema = z.object({
   savedSearches: z.number(),
 })
 export type AdminStats = z.infer<typeof AdminStatsSchema>
+
+// ---- проверка качества данных (вкладка «Качество данных» в админке) ----
+
+/** Коды проверок; тексты — в i18n веб-приложения. */
+export const DATA_QUALITY_CHECKS = [
+  'year_impossible',
+  'price_invalid',
+  'price_suspicious',
+  'mileage_invalid',
+  'horsepower_invalid',
+  'missing_fields',
+  'unknown_values',
+  'young_high_mileage',
+] as const
+export type DataQualityCheck = (typeof DATA_QUALITY_CHECKS)[number]
+
+export const DataQualityReportSchema = z.object({
+  checkedAt: z.string(),
+  totalCars: z.number(),
+  /** сколько объявлений попало хотя бы в одну проверку */
+  carsWithIssues: z.number(),
+  checks: z.array(
+    z.object({
+      code: z.enum(DATA_QUALITY_CHECKS),
+      count: z.number(),
+      examples: z.array(
+        z.object({ carId: z.string(), name: z.string(), value: z.string(), isActive: z.boolean() }),
+      ),
+    }),
+  ),
+})
+export type DataQualityReport = z.infer<typeof DataQualityReportSchema>

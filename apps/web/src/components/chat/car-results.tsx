@@ -1,6 +1,6 @@
 'use client'
 
-import { Bell, BellRing, ChevronDown, Code2, ExternalLink, Loader2, MapPin, SlidersHorizontal, TrendingDown } from 'lucide-react'
+import { Bell, BellRing, ChevronDown, Code2, ExternalLink, Info, Loader2, MapPin, SlidersHorizontal, TrendingDown } from 'lucide-react'
 import Link from 'next/link'
 import { useState } from 'react'
 import { Card } from '@/components/ui/card'
@@ -22,17 +22,21 @@ import {
 import { carSpecs, filterChips, formatPrice, listingHref } from '@/lib/car-format'
 import { cn } from '@/lib/utils'
 import { useLanguage } from '@/components/language-provider'
-import { translateCarTerm } from '@/lib/i18n'
+import { translateCarTerm, type Locale } from '@/lib/i18n'
+import type { SearchNotes } from '@/lib/car-mcp'
 
 export function CarResults({
   output,
   params,
   modelParams,
+  notes,
   canPaginate = true,
 }: {
   output: PaginatedCars
   params?: CarSearchParams
   modelParams?: CarSearchParams
+  /** предупреждения сервера: чего нет в базе, какой фильтр мешает */
+  notes?: SearchNotes
   /** false для старых сохранённых чатов, где input инструмента в другом формате */
   canPaginate?: boolean
 }) {
@@ -45,7 +49,8 @@ export function CarResults({
   const [showQuery, setShowQuery] = useState(false)
 
   const chips = filterChips(params, locale)
-  if (!docs.length) return null
+  // машин нет — показываем только объяснение, почему
+  if (!docs.length) return notes ? <SearchNotesBox notes={notes} locale={locale} /> : null
 
   const loadMore = async () => {
     if (!params) return
@@ -89,7 +94,9 @@ export function CarResults({
         )}
       </div>
 
-      {showQuery && params && <QueryInspector params={params} modelParams={modelParams} />}
+      {notes && <SearchNotesBox notes={notes} locale={locale} />}
+
+      {showQuery && params && <QueryInspector params={params} modelParams={modelParams} notes={notes} />}
 
       <div className="car-grid">
         {docs.map((car) => (
@@ -150,7 +157,7 @@ function WatchSearchButton({ params, title }: { params: CarSearchParams; title: 
 }
 
 /** Прозрачность tool calling: что модель отправила и какой фильтр из этого построил сервер. */
-function QueryInspector({ params, modelParams }: { params: CarSearchParams; modelParams?: CarSearchParams }) {
+function QueryInspector({ params, modelParams, notes }: { params: CarSearchParams; modelParams?: CarSearchParams; notes?: SearchNotes }) {
   const clean = Object.fromEntries(Object.entries(params).filter(([, v]) => v != null))
   return (
     <div className="mb-4 grid gap-3 md:grid-cols-2">
@@ -162,15 +169,61 @@ function QueryInspector({ params, modelParams }: { params: CarSearchParams; mode
         {modelParams && JSON.stringify(modelParams) !== JSON.stringify(params) && (
           <p className="text-muted-foreground mt-1 text-[11px]">Model proposed: {JSON.stringify(modelParams)}</p>
         )}
+        {notes?.changes.map((c) => (
+          <p key={c.field + c.rule} className="text-muted-foreground mt-1 text-[11px]">
+            fix <span className="text-brand">{c.field}</span>: {JSON.stringify(c.from)} → {JSON.stringify(c.to)} ({c.rule})
+          </p>
+        ))}
       </div>
       <div>
         <p className="text-muted-foreground mb-1 text-[11px] uppercase tracking-wide">
           Server → SQL filter (whitelisted)
         </p>
         <pre className="query-pre">
-          {JSON.stringify({ where: toCarWhere(params), sort: toSort(params) }, null, 2)}
+          {notes?.sql
+            ? `SELECT … FROM cars
+WHERE is_active AND ${notes.sql.where}
+
+params: ${JSON.stringify(notes.sql.params)}`
+            : JSON.stringify({ where: toCarWhere(params), sort: toSort(params) }, null, 2)}
         </pre>
       </div>
+    </div>
+  )
+}
+
+const FILTER_NAMES: Record<Locale, Record<string, string>> = {
+  en: { brand: 'brand/model', price: 'price', year: 'year', mileage: 'mileage', horsepower: 'power', fuel: 'fuel', body: 'body type', gearbox: 'gearbox', color: 'color', city: 'city' },
+  pl: { brand: 'marka/model', price: 'cena', year: 'rocznik', mileage: 'przebieg', horsepower: 'moc', fuel: 'paliwo', body: 'nadwozie', gearbox: 'skrzynia', color: 'kolor', city: 'miasto' },
+  ru: { brand: 'марка/модель', price: 'цена', year: 'год', mileage: 'пробег', horsepower: 'мощность', fuel: 'топливо', body: 'кузов', gearbox: 'коробка', color: 'цвет', city: 'город' },
+}
+
+const NOTE_TEXT = {
+  en: { missing: 'Not in our listings: {list}.', blocker: 'Most limiting filter: {filter} (without it — {count} cars).' },
+  pl: { missing: 'Brak w naszych ogłoszeniach: {list}.', blocker: 'Najbardziej ogranicza filtr: {filter} (bez niego — {count} aut).' },
+  ru: { missing: 'В наших объявлениях нет: {list}.', blocker: 'Больше всего мешает фильтр: {filter} (без него — {count} машин).' },
+}
+
+/** Честные пояснения под результатом: ограничения данных и почему пусто. */
+function SearchNotesBox({ notes, locale }: { notes: SearchNotes; locale: Locale }) {
+  const text = NOTE_TEXT[locale]
+  const lines = [
+    ...notes.dataLimits.map((d) => d.text[locale]),
+    ...(notes.missingBrands.length ? [text.missing.replace('{list}', notes.missingBrands.join(', '))] : []),
+    ...notes.emptyHint
+      .filter((h) => h.countWithout > 0)
+      .slice(0, 1)
+      .map((h) => text.blocker.replace('{filter}', FILTER_NAMES[locale][h.filter] ?? h.filter).replace('{count}', h.countWithout.toLocaleString(locale))),
+  ]
+  if (!lines.length) return null
+  return (
+    <div className="mt-3 mb-3 space-y-1 rounded-md border border-amber-500/30 bg-amber-500/5 p-3 text-xs">
+      {lines.map((line) => (
+        <p key={line} className="flex gap-2">
+          <Info className="mt-0.5 size-3.5 shrink-0 text-amber-400" />
+          <span>{line}</span>
+        </p>
+      ))}
     </div>
   )
 }

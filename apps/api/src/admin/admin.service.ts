@@ -30,6 +30,10 @@ export class AdminService {
     return this.admin.stats()
   }
 
+  dataQuality() {
+    return this.admin.dataQuality()
+  }
+
   users(q: AdminUsersQuery) {
     return this.admin.users(q)
   }

@@ -1,6 +1,17 @@
 import { Inject, Injectable } from '@nestjs/common'
 import { Pool } from 'pg'
-import { AdminStats, AdminUser, AdminUserPatch, AdminUsersPage, AdminUsersQuery } from '@car/shared'
+import {
+  AdminStats,
+  AdminUser,
+  AdminUserPatch,
+  AdminUsersPage,
+  AdminUsersQuery,
+  BODY_TYPES,
+  COLOR_VALUES,
+  FUEL_TYPES,
+  type DataQualityCheck,
+  type DataQualityReport,
+} from '@car/shared'
 import { PG_POOL } from '../database/database.constants'
 
 @Injectable()
@@ -87,5 +98,63 @@ export class AdminRepository {
          (SELECT COUNT(*)::int FROM saved_searches) AS "savedSearches"`,
     )
     return res.rows[0]
+  }
+
+  /**
+   * Проверка качества объявлений. Каждая проверка — условие WHERE и что показать в примере.
+   * Условия написаны вручную, без пользовательского ввода, поэтому их можно вставлять в SQL.
+   * Списки допустимых значений передаём параметрами $1–$3.
+   */
+  async dataQuality(examplesPerCheck = 5): Promise<DataQualityReport> {
+    const year = `EXTRACT(YEAR FROM now())::int`
+    const checks: Record<DataQualityCheck, { where: string; value: string }> = {
+      year_impossible: { where: `year < 1950 OR year > ${year} + 1`, value: `year::text` },
+      price_invalid: { where: `price_zl <= 0`, value: `price_zl::text || ' zł'` },
+      price_suspicious: { where: `price_zl BETWEEN 1 AND 999 OR price_zl > 3000000`, value: `price_zl::text || ' zł'` },
+      mileage_invalid: { where: `mileage_km < 0 OR mileage_km > 1500000`, value: `mileage_km::text || ' km'` },
+      horsepower_invalid: { where: `horsepower <= 0 OR horsepower > 1000`, value: `horsepower::text || ' KM'` },
+      missing_fields: {
+        where: `fuel_type IS NULL OR body_type IS NULL OR transmission IS NULL OR city IS NULL OR btrim(brand) = '' OR btrim(model) = ''`,
+        value: `concat_ws(', ',
+          CASE WHEN fuel_type IS NULL THEN 'fuel_type' END, CASE WHEN body_type IS NULL THEN 'body_type' END,
+          CASE WHEN transmission IS NULL THEN 'transmission' END, CASE WHEN city IS NULL THEN 'city' END,
+          CASE WHEN btrim(brand) = '' THEN 'brand' END, CASE WHEN btrim(model) = '' THEN 'model' END)`,
+      },
+      unknown_values: {
+        where: `fuel_type <> ALL($1) OR body_type <> ALL($2) OR color <> ALL($3)`,
+        value: `concat_ws(', ', fuel_type, body_type, color)`,
+      },
+      // почти новая машина с огромным пробегом — скорее всего ошибка в объявлении
+      young_high_mileage: { where: `year >= ${year} - 1 AND mileage_km > 150000`, value: `year || ', ' || mileage_km || ' km'` },
+    }
+    const lists = [[...FUEL_TYPES], [...BODY_TYPES], [...COLOR_VALUES]]
+
+    const result: DataQualityReport['checks'] = []
+    for (const [code, check] of Object.entries(checks) as [DataQualityCheck, { where: string; value: string }][]) {
+      const usesLists = check.where.includes('$1')
+      const res = await this.pool.query<{ total: number; car_id: string | null; name: string; value: string; is_active: boolean }>(
+        `SELECT COUNT(*) OVER ()::int AS total, car_id, name, ${check.value} AS value, is_active
+         FROM cars WHERE ${check.where}
+         ORDER BY is_active DESC, id DESC LIMIT ${examplesPerCheck}`,
+        usesLists ? lists : [],
+      )
+      result.push({
+        code,
+        count: res.rows[0]?.total ?? 0,
+        examples: res.rows.map((r) => ({ carId: r.car_id ?? '', name: r.name, value: r.value ?? '', isActive: r.is_active })),
+      })
+    }
+
+    const all = Object.values(checks).map((c) => `(${c.where})`).join(' OR ')
+    const totals = await this.pool.query<{ total: number; bad: number }>(
+      `SELECT COUNT(*)::int AS total, COUNT(*) FILTER (WHERE ${all})::int AS bad FROM cars`,
+      lists,
+    )
+    return {
+      checkedAt: new Date().toISOString(),
+      totalCars: totals.rows[0].total,
+      carsWithIssues: totals.rows[0].bad,
+      checks: result,
+    }
   }
 }

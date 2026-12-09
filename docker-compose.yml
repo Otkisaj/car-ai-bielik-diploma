@@ -6,8 +6,9 @@ services:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
       POSTGRES_DB: car
+    # только для этого компьютера: из локальной сети к базе не подключиться
     ports:
-      - '5432:5432'
+      - '127.0.0.1:5432:5432'
     volumes:
       - car_pgdata:/var/lib/postgresql/data
     healthcheck:
@@ -41,8 +42,10 @@ services:
       - .env
     environment:
       PORT: '3001'
+    # API (и /mcp) доступны только с этого компьютера; web ходит к api по внутренней сети compose.
+    # Дополнительно /mcp требует ключ MCP_TOKEN.
     ports:
-      - '3001:3001'
+      - '127.0.0.1:3001:3001'
     depends_on:
       postgres:
         condition: service_healthy
@@ -58,7 +61,7 @@ services:
       OLLAMA_CONTEXT_LENGTH: '8192'
     restart: unless-stopped
     ports:
-      - '11434:11434'
+      - '127.0.0.1:11434:11434'
     volumes:
       - car_ollama:/root/.ollama
 

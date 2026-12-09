@@ -20,7 +20,7 @@ flowchart LR
 | --- | --- | --- |
 | `apps/web` | Next.js 16, React 19, TypeScript, AI SDK, TanStack Query, Tailwind | interfejs czatu, karty pojazdów, BFF (server actions), pętla tool calling |
 | `apps/api` | NestJS 11, `pg` (bez ORM) | REST API: wyszukiwanie, statystyki cen, sesje, czaty, metryki, cron |
-| `apps/api/src/mcp.ts` | MCP SDK | dwa narzędzia tylko do odczytu, walidacja parametrów, log wywołań |
+| `apps/api/src/mcp/` | MCP SDK | dwa narzędzia tylko do odczytu, klucz dostępu, sprawdzenie parametrów, log wywołań |
 | Ollama | Qwen3 4B Instruct | lokalny model językowy bez limitu zapytań dostawcy |
 | `packages/shared` | zod | wspólne schematy DTO, katalog marek/modeli, mapowanie parametrów LLM → filtr SQL |
 | PostgreSQL 17 | — | ogłoszenia, użytkownicy (w tym goście), czaty, wiadomości, dziennik zapytań AI |

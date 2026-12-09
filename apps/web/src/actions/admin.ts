@@ -5,6 +5,7 @@ import {
   AdminCarsPageSchema,
   AdminStatsSchema,
   AdminUsersPageSchema,
+  DataQualityReportSchema,
   type AdminCarCreate,
   type AdminCarPatch,
   type AdminCarsQuery,
@@ -37,6 +38,10 @@ const qs = (o: Record<string, unknown>) =>
 
 export async function getAdminStats() {
   return apiFetch('/admin/stats', AdminStatsSchema)
+}
+
+export async function getDataQuality() {
+  return apiFetch('/admin/data-quality', DataQualityReportSchema)
 }
 
 export async function getAdminUsers(q: Partial<AdminUsersQuery>) {

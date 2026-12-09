@@ -1,10 +1,10 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { cookies } from 'next/headers'
-import { Lock, Search } from 'lucide-react'
+import { CircleCheck, Lock, Search, TriangleAlert } from 'lucide-react'
 import { bodyIllustration, isLocalCarImage, priceDropPercent } from '@car/shared'
 import { getCurrentUser } from '@/actions/auth'
-import { getAdminCars, getAdminStats, getAdminUsers } from '@/actions/admin'
+import { getAdminCars, getAdminStats, getAdminUsers, getDataQuality } from '@/actions/admin'
 import { CarActions, OverviewActions, UserActions } from '@/components/admin/admin-actions'
 import { CreateCarForm } from '@/components/admin/create-car-form'
 import { PageShell } from '@/components/page-shell'
@@ -13,7 +13,7 @@ import { formatKm, formatPrice } from '@/lib/car-format'
 import { LOCALE_COOKIE, parseLocale, translate, translateCarTerm, type TranslationKey } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 
-type Tab = 'overview' | 'cars' | 'users'
+type Tab = 'overview' | 'cars' | 'users' | 'quality'
 type SP = Record<string, string | undefined>
 
 /** Panel administratora: przegląd systemu, zarządzanie ogłoszeniami i użytkownikami. */
@@ -22,7 +22,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
   const tr = (key: TranslationKey, values?: Record<string, string | number>) => translate(locale, key, values)
   const user = await getCurrentUser()
   const sp = await searchParams
-  const tab: Tab = sp.tab === 'cars' || sp.tab === 'users' ? sp.tab : 'overview'
+  const tab: Tab = sp.tab === 'cars' || sp.tab === 'users' || sp.tab === 'quality' ? sp.tab : 'overview'
 
   if (user?.role !== 'admin') {
     return (
@@ -55,6 +55,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
               ['overview', 'overview'],
               ['cars', 'listingsTab'],
               ['users', 'usersTab'],
+              ['quality', 'qualityTab'],
             ] as const
           ).map(([key, label]) => (
             <Link key={key} href={`/admin?tab=${key}`} className={cn('admin-tab', tab === key && 'admin-tab-active')}>
@@ -70,6 +71,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
       {tab === 'overview' && <Overview tr={tr} locale={locale} />}
       {tab === 'cars' && <Cars sp={sp} tr={tr} locale={locale} href={href} />}
       {tab === 'users' && <Users sp={sp} tr={tr} locale={locale} href={href} selfId={user.id} />}
+      {tab === 'quality' && <DataQuality tr={tr} locale={locale} />}
     </PageShell>
   )
 }
@@ -356,6 +358,60 @@ function Pager({ page, totalPages, href, tr }: { page: number; totalPages: numbe
         </Link>
       )}
     </div>
+  )
+}
+
+/** Отчёт о качестве данных: сколько объявлений нарушает каждое правило + несколько примеров. */
+async function DataQuality({ tr, locale }: { tr: Tr; locale: Locale }) {
+  const report = await getDataQuality()
+  const time = new Date(report.checkedAt).toLocaleString(locale)
+  return (
+    <>
+      <Card className="mb-4 flex-row items-center gap-3 p-4">
+        {report.carsWithIssues ? (
+          <TriangleAlert className="size-5 shrink-0 text-amber-400" />
+        ) : (
+          <CircleCheck className="text-brand size-5 shrink-0" />
+        )}
+        <div>
+          <p className="font-medium">
+            {report.carsWithIssues
+              ? tr('qualitySummary', { bad: report.carsWithIssues.toLocaleString(locale), total: report.totalCars.toLocaleString(locale) })
+              : tr('qualityAllGood')}
+          </p>
+          <p className="text-muted-foreground text-xs">{tr('qualityChecked', { time })}</p>
+        </div>
+      </Card>
+
+      <div className="grid gap-3 md:grid-cols-2">
+        {report.checks.map((check) => (
+          <Card key={check.code} className="gap-2 p-4">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <p className="text-sm font-medium">{tr(`dq_${check.code}` as TranslationKey)}</p>
+                <p className="text-muted-foreground text-xs">{tr(`dq_${check.code}_hint` as TranslationKey)}</p>
+              </div>
+              <span className={cn('text-xl font-semibold', check.count ? 'text-amber-400' : 'text-muted-foreground')}>
+                {check.count.toLocaleString(locale)}
+              </span>
+            </div>
+            {check.examples.length > 0 && (
+              <ul className="border-border mt-1 space-y-1 border-t pt-2 text-xs">
+                {check.examples.map((ex) => (
+                  <li key={ex.carId} className="flex justify-between gap-3">
+                    <Link href={`/listing/${ex.carId}`} className="truncate hover:underline">
+                      {ex.name}
+                      {!ex.isActive && <span className="text-muted-foreground"> · {tr('qualityRemoved')}</span>}
+                    </Link>
+                    <span className="text-muted-foreground shrink-0">{ex.value}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Card>
+        ))}
+      </div>
+    </>
   )
 }
 

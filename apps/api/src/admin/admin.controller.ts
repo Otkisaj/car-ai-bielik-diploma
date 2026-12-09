@@ -39,6 +39,12 @@ export class AdminController {
     return this.admin.stats()
   }
 
+  /** Объявления с невозможным годом, неверной ценой, пропущенными полями и т. п. */
+  @Get('data-quality')
+  dataQuality() {
+    return this.admin.dataQuality()
+  }
+
   @Get('users')
   users(@Query(new ZodValidationPipe(AdminUsersQuerySchema)) q: AdminUsersQuery) {
     return this.admin.users(q)
