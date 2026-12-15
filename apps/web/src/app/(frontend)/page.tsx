@@ -46,7 +46,7 @@ export default function Page() {
             chatPromptRef={chat.chatPromptRef}
             value={chat.input}
             onChange={chat.setInput}
-            disabled={chat.status !== 'ready' || needsVerify}
+            disabled={chat.status !== 'ready' || chat.isLoadingChat || needsVerify}
             isStreaming={chat.status === 'streaming' || chat.status === 'submitted'}
             sendMessage={chat.submit}
           />

@@ -59,14 +59,18 @@ export function createCarMcpServer(cars: CarsService) {
     annotations: { readOnlyHint: true },
   }, async (raw) => {
     const start = Date.now()
-    const { params: p, changes, modelParams } = checkParams(raw)
+    const { params: p, changes, limits, missingBrands, modelParams } = checkParams(raw, true)
     const where = toCarWhere(p)
     const sql = buildWhere(where)
-    const result = await cars.stats({ where })
+    // марки нет в базе — не выдаём статистику по всем машинам за её цену
+    const result = missingBrands.length
+      ? { count: 0, avgPrice: null, minPrice: null, maxPrice: null, medianPrice: null, avgMileage: null, avgYear: null }
+      : await cars.stats({ where })
     console.log(`[mcp] getPriceStats checked=${JSON.stringify(p)} fixes=${changes.length} -> ${result.count} cars (${Date.now() - start} ms)`)
     return {
       content: [{ type: 'text', text: `${result.count} cars in statistics` }],
-      structuredContent: { result, appliedParams: p, modelParams, changes, sql: { where: sql.sql, params: sql.params } },
+      structuredContent: { result, appliedParams: p, modelParams, changes, missingBrands,
+        dataLimits: limits.map((key) => ({ key, text: DATA_LIMITS[key].text })), sql: { where: sql.sql, params: sql.params } },
     }
   })
 

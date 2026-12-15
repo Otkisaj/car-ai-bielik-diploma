@@ -36,10 +36,17 @@ export interface ChatText {
   userText: string
   /** предыдущие сообщения (пусто для первого сообщения) */
   earlier: string
+  /** фильтры прошлого поиска и вопрос ассистента (см. dialogContext) */
+  previous?: CarSearchParams
+  offer?: string
 }
 
+const textArgs = ({ userText, earlier, previous, offer }: ChatText) => ({
+  userText, earlier, ...(previous ? { previous } : {}), ...(offer ? { offer } : {}),
+})
+
 export async function searchCarsViaMcp(params: CarSearchParams, text: ChatText) {
-  const reply = await callCarTool('searchCars', { ...params, ...text })
+  const reply = await callCarTool('searchCars', { ...params, ...textArgs(text) })
   return {
     ...PaginatedCarsSchema.parse(reply?.result),
     appliedParams: CarSearchParamsSchema.parse(reply?.appliedParams),
@@ -48,7 +55,7 @@ export async function searchCarsViaMcp(params: CarSearchParams, text: ChatText) 
 }
 
 export async function priceStatsViaMcp(params: Omit<CarSearchParams, 'sort' | 'limit'>, text: ChatText) {
-  const reply = await callCarTool('getPriceStats', { ...params, ...text })
+  const reply = await callCarTool('getPriceStats', { ...params, ...textArgs(text) })
   return {
     ...PriceStatsSchema.parse(reply?.result),
     appliedParams: CarSearchParamsSchema.parse(reply?.appliedParams),

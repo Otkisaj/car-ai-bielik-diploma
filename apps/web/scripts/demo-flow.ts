@@ -2,13 +2,14 @@
  * Демонстрация одного запроса по шагам (для защиты):
  *   1) вопрос → 2) параметры от модели → 3) проверка в MCP → 4) запрос к PostgreSQL → 5) карточки и ответ.
  *
- * Нужны запущенные API (docker compose up) и модель (Ollama или ключ Groq в apps/web/.env).
+ * Нужны запущенные API (docker compose up) и модель с tool calling в apps/web/.env (Groq или Qwen3 в Ollama).
+ * С Bielik скрипт не работает: её шаги видны в чате («Показать запрос») и в eval/bielik-live.mjs.
  *   pnpm --filter web demo:flow
  *   pnpm --filter web demo:flow -- "Нужна машина на семью из семи человек"
  */
 import { generateText, stepCountIs, tool } from 'ai'
 import { CarSearchParamsSchema, type CarSearchParams } from '@car/shared'
-import { getChatModel } from '../src/lib/ai-model'
+import { getChatModel, isBielik } from '../src/lib/ai-model'
 import { detectLanguage, systemPrompt } from '../src/lib/chat-prompt'
 import { searchCarsViaMcp } from '../src/lib/car-mcp'
 
@@ -17,6 +18,7 @@ const step = (n: number, title: string) => console.log(`\n\x1b[36m${n}. ${title}
 const show = (value: unknown) => console.log(JSON.stringify(value, null, 2))
 
 async function main() {
+  if (isBielik()) throw new Error('Bielik не поддерживает tool calling. Запусти node eval/bielik-live.mjs или выбери другую модель в .env')
   const { model, providerOptions, label } = getChatModel()
 
   step(1, 'Вопрос пользователя')

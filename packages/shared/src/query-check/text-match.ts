@@ -68,7 +68,7 @@ export function words(text: string): string[] {
 }
 
 // частые слова, которые случайно похожи на марки («можно» ≈ «mazda»). Их не исправляем.
-const COMMON_WORDS = new Set(['mazna', 'magu', 'mage', 'moze', 'mozet', 'nada', 'hanta', 'kanda', 'palas', 'tata', 'kars']) // уже в виде ключей soundKey
+const COMMON_WORDS = new Set(['mazna', 'magu', 'mage', 'moze', 'mozet', 'nada', 'hanta', 'kanda', 'palas', 'tata', 'kars', 'seni', 'kambi']) // уже в виде ключей soundKey
 
 // окончания падежей после перевода в ключ: тойоту, шкоду, мерседесом, форда, октавию…
 const ENDINGS = /^(a|u|e|i|am|ai|ei|ami|ah|av|iu|em|ie|iem)?$/

@@ -11,13 +11,18 @@ type ProviderOptions = Parameters<typeof streamText>[0]['providerOptions']
 /**
  * Выбор LLM-провайдера через env — код чата от провайдера не зависит.
  *
- *  AI_PROVIDER=groq    (по умолчанию, бесплатно)  GROQ_API_KEY, GROQ_MODEL
- *  AI_PROVIDER=openai  (целевой по ТЗ)            OPENAI_API_KEY, OPENAI_MODEL
- *  AI_PROVIDER=mistral (старый вариант)           MISTRAL_API_KEY, MISTRAL_MODEL
+ *  AI_PROVIDER=ollama  (в .env.example, локально)  OLLAMA_MODEL, OLLAMA_URL
+ *  AI_PROVIDER=groq    (если переменной нет)       GROQ_API_KEY, GROQ_MODEL
+ *  AI_PROVIDER=openai                              OPENAI_API_KEY, OPENAI_MODEL
+ *  AI_PROVIDER=mistral                             MISTRAL_API_KEY, MISTRAL_MODEL
  *
- * Переход на OpenAI = поменять две переменные в .env, без правок кода.
+ * Bielik сюда не попадает: она не умеет tool calling, и чат ведёт bielik-chat.ts.
  */
 export type AiProvider = 'groq' | 'openai' | 'mistral' | 'ollama'
+
+/** Bielik не поддерживает tool calling, поэтому скрипты на generateText с ней не работают. */
+export const isBielik = () =>
+  process.env.AI_PROVIDER === 'ollama' && (process.env.OLLAMA_MODEL ?? '').toLowerCase().includes('bielik')
 
 export function getChatModel(): {
   model: LanguageModel

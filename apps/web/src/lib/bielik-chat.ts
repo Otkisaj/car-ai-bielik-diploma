@@ -4,13 +4,17 @@ import {
   BRAND_VALUES,
   CarSearchParamsSchema,
   type CarSearchParams,
-  clampLimit,
   COLOR_VALUES,
   FUEL_TYPES,
-  isPriceFilterRemoval,
+  decideTool,
+  dialogContext,
+  isNewSearch,
+  type DialogContext,
+  type SearchTool,
   TRANSMISSIONS,
 } from '@car/shared'
-import { searchCarsViaMcp, priceStatsViaMcp, type ChatText } from '@/lib/car-mcp'
+import { searchCarsViaMcp, priceStatsViaMcp, type SearchNotes } from '@/lib/car-mcp'
+import { filterChips } from '@/lib/car-format'
 import { logAiRequest, type ToolTrace } from '@/lib/ai-log'
 import { NOT_A_CAR_REQUEST, type ChatMessage } from '@/lib/chat'
 import type { Locale } from '@/lib/i18n'
@@ -23,29 +27,32 @@ const replies = {
 }
 
 /** Короткая сводка только по фильтрам, которые реально выполнил MCP. */
-function filterSummary(params: CarSearchParams, locale: Locale): string {
-  const parts: string[] = []
-  if (params.brands?.length) parts.push(params.brands.map((brand) => brand.toUpperCase()).join('/') )
-  if (params.model) parts.push(params.model)
-  if (params.bodyTypes?.length) parts.push(params.bodyTypes.join('/'))
-  if (params.fuelTypes?.length) parts.push(params.fuelTypes.join('/'))
-  if (params.transmission) parts.push(params.transmission)
-  if (params.colors?.length) parts.push(params.colors.join('/'))
-  if (params.city) parts.push(params.city)
-  if (params.priceMax != null) parts.push(`${locale === 'en' ? 'up to' : locale === 'pl' ? 'do' : 'до'} ${Math.round(params.priceMax).toLocaleString(locale === 'ru' ? 'ru-RU' : locale === 'pl' ? 'pl-PL' : 'en-US')} zł`)
-  return parts.join(', ')
-}
+const filterSummary = (params: CarSearchParams, locale: Locale) => filterChips(params, locale).join(', ')
 
-function messageText(message: ChatMessage) {
-  return message.parts.filter((part) => part.type === 'text').map((part) => part.text).join(' ').trim()
-}
-
-function recentText(messages: ChatMessage[]): ChatText {
-  const last = messages.map((message) => message.role).lastIndexOf('user')
-  return {
-    userText: last < 0 ? '' : messageText(messages[last]).slice(0, 1000),
-    earlier: messages.slice(Math.max(0, last - 8), last).map(messageText).filter(Boolean).join('\n').slice(-4000),
+/** Ответ, когда машин нет: марка не из базы или фильтр, который мешает больше всего. */
+function emptyAnswer(notes: SearchNotes, params: CarSearchParams, locale: Locale): string {
+  if (notes.missingBrands.length) {
+    const brands = notes.missingBrands.join(', ')
+    return { pl: `Tej marki nie ma w bazie: ${brands}.`, en: `This make is not in the database: ${brands}.`, ru: `Этой марки нет в базе: ${brands}.` }[locale]
   }
+  const none = replies[locale].none(filterSummary(params, locale))
+  const hint = notes.emptyHint.find((h) => h.countWithout > 0)
+  const label = hint && FILTER_LABELS[hint.filter]?.[locale]
+  if (!hint || !label) return none
+  // вопрос в конце — предложение: на «да» правила снимут этот фильтр
+  return {
+    pl: `${none} Bez jednego filtra ofert byłoby ${hint.countWithout}. Usunąć filtr ${label}?`,
+    en: `${none} Without one filter there would be ${hint.countWithout}. Remove the ${label} filter?`,
+    ru: `${none} Без одного фильтра нашлось бы ${hint.countWithout}. Убрать фильтр ${label}?`,
+  }[locale]
+}
+
+const FILTER_LABELS: Record<string, Record<Locale, string>> = {
+  brand: { pl: 'marki', en: 'brand', ru: 'марки' }, price: { pl: 'ceny', en: 'price', ru: 'цены' },
+  year: { pl: 'rocznika', en: 'year', ru: 'года' }, mileage: { pl: 'przebiegu', en: 'mileage', ru: 'пробега' },
+  horsepower: { pl: 'mocy', en: 'power', ru: 'мощности' }, fuel: { pl: 'paliwa', en: 'fuel', ru: 'топлива' },
+  body: { pl: 'nadwozia', en: 'body', ru: 'кузова' }, gearbox: { pl: 'skrzyni', en: 'gearbox', ru: 'коробки' },
+  color: { pl: 'koloru', en: 'color', ru: 'цвета' }, city: { pl: 'miasta', en: 'city', ru: 'города' },
 }
 
 /** Вопрос о текущем дне не должен наследовать автомобильные фильтры из истории. */
@@ -73,10 +80,11 @@ function passwordRecoveryAnswer(question: string, locale: Locale): string | null
 
 /** Bielik 4.5B не объявляет tool calling в Ollama. Она возвращает JSON,
  * а наш сервер выполняет только два разрешённых MCP-инструмента. */
-async function chooseAction(text: ChatText, model: string) {
+async function chooseAction(text: DialogContext, model: string) {
   const prompt = `Przekształć prośbę użytkownika o używane auto w JSON. Jeśli są kryteria auta, tool=searchCars. Jeśli pyta o cenę rynkową, tool=getPriceStats. Jeśli brak prośby o auta, tool=none. Użyj arguments tylko dla podanych kryteriów; 30 tys. zł = 30000. Nie twórz SQL.
 Przykład: Pokaż czerwone BMW do 40000 zł w Warszawie => {"tool":"searchCars","arguments":{"brands":["bmw"],"colors":["czerwony"],"priceMax":40000,"city":"Warszawa"}}.
-Poprzednia rozmowa: ${text.earlier || '(brak)'}
+Obecne filtry: ${JSON.stringify(Object.fromEntries(Object.entries(text.previous ?? {}).filter(([key, value]) => value != null && key !== 'limit')))}
+Poprzednia rozmowa: ${text.earlier.slice(-600) || '(brak)'}
 Użytkownik: ${text.userText}
 Zwróć JSON.`
   const stringArray = (values: readonly string[]) => ({ type: 'array', items: { type: 'string', enum: values } })
@@ -101,15 +109,19 @@ Zwróć JSON.`
     const response = await fetch((process.env.OLLAMA_URL ?? 'http://localhost:11434/v1').replace(/\/v1\/?$/, '/api/generate'), {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ model, stream: false, format, prompt, options: { temperature: 0, num_predict: 120, num_ctx: 2048 } }),
+      body: JSON.stringify({ model, stream: false, format, prompt, options: { temperature: 0, num_predict: 256, num_ctx: 2048 } }),
       signal: controller.signal,
     })
     if (!response.ok) throw new Error(`Ollama HTTP ${response.status}: ${(await response.text()).slice(0, 150)}`)
     const data = await response.json() as { response?: string; prompt_eval_count?: number; eval_count?: number }
-    const parsed: unknown = JSON.parse(data.response ?? '')
-    if (!parsed || typeof parsed !== 'object') throw new Error('Bielik did not return an object')
-    const action = parsed as { tool?: unknown; arguments?: unknown }
-    const tool = action.tool === 'getPriceStats' || action.tool === 'searchCars' ? action.tool : 'none'
+    // обрезанный JSON не должен ломать ответ: явные фильтры правила найдут в тексте
+    let action: { tool?: unknown; arguments?: unknown } = {}
+    try {
+      action = (JSON.parse(data.response ?? '') as typeof action | null) ?? {}
+    } catch {
+      console.warn('[bielik] model returned invalid JSON')
+    }
+    const tool: SearchTool | 'none' = action.tool === 'getPriceStats' || action.tool === 'searchCars' ? action.tool : 'none'
     const safe = CarSearchParamsSchema.safeParse(action.arguments ?? {})
     // Некорректные поля модели не пропускаем. MCP восстановит явно названные
     // пользователем параметры из текста и запишет исправления в журнал.
@@ -121,7 +133,7 @@ Zwróć JSON.`
 }
 
 export function bielikResponse(messages: ChatMessage[], authToken: string | undefined, locale: Locale): Response {
-  const text = recentText(messages)
+  const text = dialogContext(messages)
   const model = process.env.OLLAMA_MODEL ?? MODEL
   const started = Date.now()
   const trace: ToolTrace[] = []
@@ -151,16 +163,21 @@ export function bielikResponse(messages: ChatMessage[], authToken: string | unde
           say(recoveryAnswer)
           return
         }
-        if (NOT_A_CAR_REQUEST.test(text.userText)) {
+        const newSearch = isNewSearch(text.userText)
+        if (!newSearch && NOT_A_CAR_REQUEST.test(text.userText)) {
           say(replies[locale].deny)
           return
         }
         const action = await chooseAction(text, model)
         inputTokens = action.inputTokens
         outputTokens = action.outputTokens
-        const toolName = isPriceFilterRemoval(text.userText) ? 'searchCars' : action.tool
+        const toolName = decideTool(text.userText, action.tool, {
+          hasSearch: Boolean(text.previous || text.earlier) && !newSearch,
+          offer: text.offer,
+          lastTool: text.lastTool,
+        })
         const toolCorrection = toolName !== action.tool
-          ? [{ field: 'tool', from: action.tool, to: toolName, rule: 'удаление ценового фильтра означает новый поиск' }]
+          ? [{ field: 'tool', from: action.tool, to: toolName, rule: 'инструмент определён по тексту сообщения' }]
           : []
         if (toolName === 'none') {
           say(replies[locale].ask)
@@ -174,19 +191,20 @@ export function bielikResponse(messages: ChatMessage[], authToken: string | unde
         const toolStarted = Date.now()
         try {
           if (toolName === 'searchCars') {
-            const result = await searchCarsViaMcp({ ...params, limit: clampLimit(action.params.limit) }, text)
+            const result = await searchCarsViaMcp({ ...params, limit: 6 }, text)
             result.notes.changes.unshift(...toolCorrection)
             writer.write({ type: 'tool-output-available', toolCallId, output: result })
             trace.push({ tool: toolName, input: { ...params, ...(toolCorrection.length ? { _modelTool: action.tool } : {}) }, applied: result.appliedParams, changes: result.notes.changes, sql: result.notes.sql, totalDocs: result.totalDocs, ms: Date.now() - toolStarted })
             const filters = filterSummary(result.appliedParams, locale)
-            const summary = result.totalDocs ? replies[locale].found(result.totalDocs, filters) : replies[locale].none(filters)
+            const summary = result.totalDocs ? replies[locale].found(result.totalDocs, filters) : emptyAnswer(result.notes, result.appliedParams, locale)
             const limits = result.notes.dataLimits.map((limit) => limit.text[locale]).join(' ')
-            say(`${summary}${limits ? ` ${limits}` : ''}`)
+            // предложение снять фильтр должно остаться последним: по нему понимаем «да»
+            say(limits ? `${limits} ${summary}` : summary)
           } else {
             const result = await priceStatsViaMcp(params, text)
             writer.write({ type: 'tool-output-available', toolCallId, output: result })
             trace.push({ tool: toolName, input: params, applied: result.appliedParams, changes: result.notes.changes, sql: result.notes.sql, totalDocs: result.count, ms: Date.now() - toolStarted })
-            say(result.count && result.medianPrice != null ? replies[locale].stats(result.count, result.medianPrice) : replies[locale].none(filterSummary(result.appliedParams, locale)))
+            say(result.count && result.medianPrice != null ? replies[locale].stats(result.count, result.medianPrice) : emptyAnswer(result.notes, result.appliedParams, locale))
           }
         } catch (e) {
           writer.write({ type: 'tool-output-error', toolCallId, errorText: replies[locale].error })
