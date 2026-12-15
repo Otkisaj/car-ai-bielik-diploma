@@ -5,7 +5,7 @@ import { AUTH_COOKIE } from '@/lib/api'
 import { LOCALE_COOKIE, parseLocale } from '@/lib/i18n'
 
 // reasoning-модели + несколько шагов tool calling могут занять дольше 30 с
-export const maxDuration = 60
+export const maxDuration = 180
 
 export async function POST(req: Request) {
   // модель доступна только с сессией (гостевой или аккаунтом; email — если включено)

@@ -3,7 +3,7 @@
  * марки, модели, цвет, город, число людей, числа (цена/пробег/год/мощность), сортировку.
  * Здесь ничего не меняем, только «что сказал пользователь».
  */
-import { BODY_TYPES, BRAND_VALUES, CATALOG, CITIES, type BodyType } from '../catalog'
+import { BODY_TYPES, BRAND_VALUES, CATALOG, CITIES, type BodyType, type FuelType } from '../catalog'
 import type { CarSearchParams } from '../search'
 import { fold, phraseKeys, sameName, soundKey, words } from './text-match'
 import { BODY_WORDS, BRAND_ALIASES, BRAND_GROUPS, CITY_RU, COLOR_WORDS, MISSING_BRANDS, MODEL_ALIASES, NUMBER_WORDS } from './dictionaries'
@@ -17,6 +17,7 @@ export interface TextFacts {
   city: string | null
   /** кузова, названные словами («универсал», «kombi») */
   bodyTypes: BodyType[]
+  fuelTypes: FuelType[]
   /** «для семьи», «с детьми» — без точного числа людей */
   family: boolean
   /** сколько людей/мест упомянуто */
@@ -111,6 +112,20 @@ function findBodyTypes(text: string): BodyType[] {
   )
 }
 
+function findFuelTypes(text: string): FuelType[] {
+  const list = words(text)
+  const found = new Set<FuelType>()
+  list.forEach((word, i) => {
+    if (['не', 'без', 'nie', 'bez', 'not', 'no'].includes(list[i - 1] ?? '')) return
+    if (/^(diesel|дизел)/u.test(word)) found.add('diesel')
+    if (/^(benzyn|бензин|petrol|gasoline)/u.test(word)) found.add('benzyna')
+    if (/^(hybryd|гибрид|hybrid)/u.test(word)) found.add('hybryda')
+    if (/^(elektry|электр|electric)/u.test(word)) found.add('elektryczny')
+    if (word === 'lpg') found.add('lpg')
+  })
+  return [...found]
+}
+
 function isFamily(text: string) {
   return /(?<!\p{L})(семь[яиюе]|семейн|rodzin|family|дет[иеь]|ребен|ребён|dzieci|dzieck|kids|children)/iu.test(text)
 }
@@ -201,6 +216,7 @@ export function readTextFacts(text: string, fuzzy = true): TextFacts {
     colors: findColors(text),
     city: findCity(text),
     bodyTypes: findBodyTypes(text),
+    fuelTypes: findFuelTypes(text),
     family: isFamily(text),
     seats: findSeats(text),
     numbers: findNumbers(text),

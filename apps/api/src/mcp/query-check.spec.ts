@@ -48,10 +48,45 @@ describe('уточнения после первого поиска', () => {
     expect(params.priceMax).toBe(90000)
   })
 
+  it('убирает выдуманный пробег из уточнения, но сохраняет прошлый бюджет', () => {
+    const { params } = applyQueryRules(
+      { brands: ['toyota'], priceMax: 40000, mileageMax: 100000 },
+      'А теперь только дизель',
+      { earlier: 'Ищу Toyota до 40000 злотых' },
+    )
+    expect(params.priceMax).toBe(40000)
+    expect(params.mileageMax).toBeNull()
+    expect(params.fuelTypes).toEqual(['diesel'])
+  })
+
+  it('восстанавливает прошлый бюджет, если модель опустила его в уточнении', () => {
+    const { params } = applyQueryRules({ brands: ['toyota'], fuelTypes: ['diesel'] }, 'А теперь только дизель', {
+      earlier: 'Ищу Toyota до 40000 злотых',
+    })
+    expect(params.brands).toEqual(['toyota'])
+    expect(params.priceMax).toBe(40000)
+    expect(params.fuelTypes).toEqual(['diesel'])
+  })
+
+  it('удаляет прошлый бюджет по прямой просьбе пользователя', () => {
+    const { params } = applyQueryRules({ brands: ['toyota'], priceMax: 40000 }, 'Убери ограничение по цене', {
+      earlier: 'Ищу Toyota до 40000 злотых',
+    })
+    expect(params.brands).toEqual(['toyota'])
+    expect(params.priceMax).toBeNull()
+  })
+
   it('город, которого не было ни в одном сообщении, убирается и в уточнении', () => {
     const { params } = applyQueryRules({ brands: ['skoda'], city: 'Kraków' }, 'А подешевле?', { earlier })
     expect(params.city).toBeNull()
   })
+})
+
+it('не принимает название марки за модель автомобиля', () => {
+  const { params } = applyQueryRules({ model: 'BMW' }, 'Jaka jest średnia cena BMW w Warszawie?')
+  expect(params.brands).toEqual(['bmw'])
+  expect(params.model).toBeNull()
+  expect(params.city).toBe('Warszawa')
 })
 
 describe('кузов', () => {
@@ -72,6 +107,12 @@ describe('кузов', () => {
   it('на «давай» остаётся кузов, который предложил ассистент', () => {
     const earlier = 'Audi do 60 tys.\nZnalazłem 40 aut. Pokazać tylko kombi?'
     expect(applyQueryRules({ brands: ['audi'], bodyTypes: ['kombi'] }, 'tak', { earlier }).params.bodyTypes).toEqual(['kombi'])
+  })
+
+  it('на «давай» добавляет предложенный кузов, если модель его пропустила', () => {
+    const earlier = 'Ищу Toyota до 40000 злотых\nПоказать только универсалы?'
+    const { params } = applyQueryRules({ brands: ['toyota'], priceMax: 40000 }, 'давай', { earlier })
+    expect(params.bodyTypes).toEqual(['kombi'])
   })
 })
 
@@ -97,5 +138,10 @@ describe('сленг и опечатки', () => {
     for (const text of ['Хочу красивую модель, можно серую', 'A car to drive to the audit office', 'Нужна машина для поездок на дачу', 'Car for a man who likes driving']) {
       expect(readTextFacts(text).brands).toEqual([])
     }
+  })
+
+  it('английское cars не превращается в Opel Corsa', () => {
+    expect(readTextFacts('Show me automatic Toyota cars under 40000 zł').brands).toEqual(['toyota'])
+    expect(readTextFacts('Show me automatic Toyota cars under 40000 zł').models).toEqual([])
   })
 })

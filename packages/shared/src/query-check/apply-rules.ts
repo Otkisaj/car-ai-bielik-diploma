@@ -43,6 +43,10 @@ export interface RuleOptions {
 
 const same = (a: unknown, b: unknown) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null)
 
+/** Явная просьба удалить ограничение цены из предыдущего поиска. */
+export const isPriceFilterRemoval = (text: string) =>
+  /(?:убери|убрать|сними|снять|без|usuń|usun|bez|remove|without).*(?:цен\p{L}*|бюджет\p{L}*|cen\p{L}*|price|budget)/iu.test(text)
+
 export function applyQueryRules(input: CarSearchParams, text: string, opts: RuleOptions = {}): CheckedSearch {
   const p: CarSearchParams = { ...input }
   const changes: RuleChange[] = []
@@ -53,6 +57,7 @@ export function applyQueryRules(input: CarSearchParams, text: string, opts: Rule
   }
   const fuzzy = opts.fuzzy ?? true
   const facts = readTextFacts(text, fuzzy)
+  const removePrice = isPriceFilterRemoval(text)
   // что говорилось раньше в разговоре; для первого сообщения — пусто
   const before = readTextFacts(opts.earlier ?? '', fuzzy)
   const said = (list: string[], value: string) => list.includes(value)
@@ -62,6 +67,8 @@ export function applyQueryRules(input: CarSearchParams, text: string, opts: Rule
     set('brands', facts.brands as CarSearchParams['brands'], 'марка из текста')
   } else if (p.brands?.length && !p.brands.every((b) => said(before.brands, b))) {
     set('brands', null, 'марку никто не называл')
+  } else if (!p.brands?.length && before.brands.length && !/(любые марки|все марки|any brands|dowolne marki)/i.test(text)) {
+    set('brands', before.brands as CarSearchParams['brands'], 'марка из предыдущего запроса')
   }
   const textModels = facts.models.map((id) => id.split('/')[1])
   const modelSaid = (model: string, f: typeof facts, source: string) =>
@@ -71,6 +78,11 @@ export function applyQueryRules(input: CarSearchParams, text: string, opts: Rule
     if (!p.model || soundKey(p.model) !== soundKey(textModels[0])) set('model', textModels[0], 'модель из текста')
   } else if (p.model && !modelSaid(p.model, facts, text) && !modelSaid(p.model, before, opts.earlier ?? '')) {
     set('model', null, 'модель никто не называл')
+  }
+  // Малая модель иногда пишет название марки ещё и в поле model.
+  // Такой фильтр исключает все автомобили этой марки из поиска.
+  if (p.model && facts.brands.some((brand) => soundKey(brand) === soundKey(p.model!))) {
+    set('model', null, 'марка не является моделью')
   }
 
   // 2. Цвет: только если назван
@@ -87,12 +99,17 @@ export function applyQueryRules(input: CarSearchParams, text: string, opts: Rule
     set('bodyTypes', fits.length ? fits : ['minivan'], `${seats} человек: кузов должен вмещать столько мест`)
   } else if (p.bodyTypes?.length && p.bodyTypes.every((b) => said(before.bodyTypes, b))) {
     // кузов назвали раньше (или ассистент предложил, а пользователь согласился) — оставляем
+  } else if (/^\s*(давай(те)?|да|tak|yes|ok|okay|покажи|pokaż)[\s.!?,]*$/i.test(text) && before.bodyTypes.length === 1) {
+    set('bodyTypes', before.bodyTypes, 'подтверждённое предложение ассистента')
   } else if (facts.family || before.family) {
     // «BMW для семьи» — это не обязательно минивэн: подходят универсал, кроссовер и минивэн
     set('bodyTypes', FAMILY_BODIES, 'для семьи подходят kombi, suv и minivan')
   } else if (p.bodyTypes?.length) {
     set('bodyTypes', null, 'кузов никто не называл')
   }
+
+  // Явно названный тип топлива важнее догадки модели.
+  if (facts.fuelTypes.length) set('fuelTypes', facts.fuelTypes, 'топливо из текста')
 
   // 4. Числа: явное число из текста важнее; число не в том поле — убираем
   const fieldOf = { price: ['priceMin', 'priceMax'], mileage: [null, 'mileageMax'], year: ['yearMin', 'yearMax'], horsepower: ['horsepowerMin', 'horsepowerMax'] } as const
@@ -108,7 +125,27 @@ export function applyQueryRules(input: CarSearchParams, text: string, opts: Rule
     const owner = facts.numbers.find((n) => n.value === value)
     if (owner && !(fieldOf[owner.field] as readonly (string | null)[]).includes(key)) {
       set(key, null, `число ${value} в тексте относится к полю ${owner.field}`)
+      continue
     }
+    const mentioned = [...facts.numbers, ...before.numbers].some((n) =>
+      n.value === value && (fieldOf[n.field] as readonly (string | null)[]).includes(key),
+    )
+    if (!mentioned) {
+      set(key, null, `число ${value} никто не называл`)
+    }
+  }
+  if (removePrice) {
+    set('priceMin', null, 'пользователь убрал фильтр цены')
+    set('priceMax', null, 'пользователь убрал фильтр цены')
+  }
+  // При уточнении малая модель может забыть ранее указанный бюджет или пробег.
+  // Последнее значение из истории восстанавливаем, если пользователь не назвал новое.
+  for (const n of [...before.numbers].reverse()) {
+    if (removePrice && n.field === 'price') continue
+    if (facts.numbers.some((current) => current.field === n.field)) continue
+    const [minKey, maxKey] = fieldOf[n.field]
+    const key = n.bound === 'min' ? minKey : n.bound === 'max' ? maxKey : n.field === 'year' ? minKey : null
+    if (key && p[key] == null) set(key, n.value, `${n.field} из предыдущего запроса`)
   }
 
   // 5. Город

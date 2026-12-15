@@ -163,6 +163,10 @@ function chatText(messages: ChatMessage[]): ChatText {
 }
 
 export async function streamResponse(messages: ChatMessage[], authToken: string | undefined, locale: Locale) {
+  if (process.env.AI_PROVIDER === 'ollama' && (process.env.OLLAMA_MODEL ?? '').toLowerCase().includes('bielik')) {
+    const { bielikResponse } = await import('@/lib/bielik-chat')
+    return bielikResponse(messages, authToken, locale)
+  }
   const { model, providerOptions, label } = getChatModel()
   const text = chatText(messages)
   const lastText = text.userText
