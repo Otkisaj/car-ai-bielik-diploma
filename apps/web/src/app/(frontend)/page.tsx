@@ -7,6 +7,7 @@ import { ChatWindow } from '@/components/chat/chat-window'
 import { ErrorMessage } from '@/components/chat/error-message'
 import { PromptField } from '@/components/chat/prompt-field'
 import { VerifyBanner } from '@/components/chat/verify-banner'
+import { ThemeSwitcher } from '@/components/theme-switcher'
 import { useChatSession } from '@/lib/use-chat-session'
 
 export default function Page() {
@@ -25,8 +26,14 @@ export default function Page() {
         onSelect={chat.selectChat}
         onDelete={chat.deleteChat}
       />
-      <div className="flex min-w-0 flex-1 flex-col">
-        {hasMessages && <ChatHeader title={chat.currentChat?.title} />}
+      <div className={hasMessages ? 'flex min-w-0 flex-1 flex-col' : 'brand-glow flex min-w-0 flex-1 flex-col'}>
+        {hasMessages ? (
+          <ChatHeader title={chat.currentChat?.title} />
+        ) : (
+          <header className="flex h-12 shrink-0 items-center justify-end px-6">
+            <ThemeSwitcher showLabel />
+          </header>
+        )}
 
         {hasMessages ? (
           <ChatWindow messages={chat.messages} status={chat.status} />
@@ -35,12 +42,12 @@ export default function Page() {
         )}
 
         {chat.status === 'error' && (
-          <div className="mx-auto w-full max-w-4xl px-8">
+          <div className="mx-auto w-full max-w-4xl px-6 sm:px-8">
             <ErrorMessage error={chat.error} onRetry={() => chat.regenerate()} />
           </div>
         )}
 
-        <div className="mx-auto w-full max-w-4xl px-8 pb-6">
+        <div className="mx-auto w-full max-w-4xl px-6 pb-6 sm:px-8">
           {needsVerify && chat.userEmail && <VerifyBanner email={chat.userEmail} />}
           <PromptField
             chatPromptRef={chat.chatPromptRef}

@@ -31,6 +31,14 @@ export interface SqlFragment {
   params: unknown[]
 }
 
+// Рыночная медиана похожих активных авто (та же марка/модель, год ±1, минимум 3 объявления) —
+// та же формула, что считает значки «Dobra cena / Uczciwa cena / Powyżej rynku» (≤ 0.9 / < 1.12 / ≥ 1.12).
+const MARKET_MEDIAN_SQL =
+  '(SELECT CASE WHEN COUNT(*) >= 3 ' +
+  'THEN ROUND(PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY m.price_zl))::int END ' +
+  'FROM cars m WHERE m.is_active AND m.brand = cars.brand AND m.model = cars.model ' +
+  'AND m.year BETWEEN cars.year - 1 AND cars.year + 1)'
+
 // Рекурсивно строит параметризованный WHERE. `start` — стартовый номер плейсхолдера ($n),
 // протягивается в под-выражения and/or, чтобы нумерация была глобально непрерывной.
 export function buildWhere(where: CarWhere, start = 1): SqlFragment {
@@ -46,6 +54,24 @@ export function buildWhere(where: CarWhere, start = 1): SqlFragment {
 
   for (const [field, ops] of Object.entries(where)) {
     if (field === 'and' || field === 'or') continue
+    if (field === 'price_dropped') {
+      if (ops && typeof ops === 'object' && 'equals' in ops) {
+        const val = (ops as { equals?: boolean }).equals
+        if (val === true) clauses.push('previous_price_zl IS NOT NULL AND price_zl < previous_price_zl')
+        else if (val === false) clauses.push('(previous_price_zl IS NULL OR price_zl >= previous_price_zl)')
+      }
+      continue
+    }
+    if (field === 'price_rating') {
+      if (ops && typeof ops === 'object' && 'equals' in ops) {
+        const val = (ops as { equals?: string }).equals
+        const ratio = `(price_zl::double precision / NULLIF(${MARKET_MEDIAN_SQL}, 0))`
+        if (val === 'good') clauses.push(`${ratio} <= 0.9`)
+        else if (val === 'high') clauses.push(`${ratio} >= 1.12`)
+        else if (val === 'fair') clauses.push(`${ratio} > 0.9 AND ${ratio} < 1.12`)
+      }
+      continue
+    }
     const col = FIELD_TO_COLUMN[field]
     if (!col || !ops || typeof ops !== 'object') continue
 

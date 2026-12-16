@@ -9,6 +9,7 @@ import { cn } from '@/lib/utils'
 import { cookies } from 'next/headers'
 import { LOCALE_COOKIE, parseLocale, translate, type TranslationKey } from '@/lib/i18n'
 import { LanguageSwitcher } from '@/components/language-switcher'
+import { ThemeSwitcher } from '@/components/theme-switcher'
 
 // Метрики работы ассистента (tool calling) — для админа и для главы «ewaluacja» в дипломе.
 
@@ -192,14 +193,17 @@ function compact(input: unknown): string {
 
 function Shell({ children, backLabel }: { children: React.ReactNode; backLabel: string }) {
   return (
-    <main className="bg-background min-h-screen">
-      <header className="border-border flex h-12 items-center justify-between border-b px-6">
-        <Link href="/" className="text-muted-foreground hover:text-foreground flex items-center gap-2 text-sm">
+    <main className="brand-glow bg-background min-h-screen">
+      <header className="border-border bg-background/80 sticky top-0 z-30 flex h-12 items-center justify-between border-b px-6 backdrop-blur-md">
+        <Link
+          href="/"
+          className="text-muted-foreground hover:bg-muted/70 hover:text-foreground -ml-2 flex items-center gap-2 rounded-lg px-2.5 py-1 text-sm transition-colors"
+        >
           <ArrowLeft className="size-4" /> {backLabel}
         </Link>
-        <div className="flex items-center gap-4"><LanguageSwitcher compact /><Logo size="sm" /></div>
+        <div className="flex items-center gap-3"><ThemeSwitcher /><LanguageSwitcher compact /><Logo size="sm" /></div>
       </header>
-      <div className="mx-auto max-w-6xl p-6">{children}</div>
+      <div className="mx-auto max-w-6xl p-6 sm:p-8">{children}</div>
     </main>
   )
 }
@@ -216,12 +220,12 @@ function Tile({
   tone?: 'warn'
 }) {
   return (
-    <Card className="gap-1 p-4">
+    <Card className="metric-tile">
       <p className="text-muted-foreground text-xs">{label}</p>
-      <p className={cn('text-2xl font-semibold', tone === 'warn' ? 'text-amber-400' : 'text-foreground')}>
+      <p className={cn('metric-value', tone === 'warn' ? 'text-amber-400' : 'text-foreground')}>
         {value}
       </p>
-      {hint && <p className="text-muted-foreground text-xs">{hint}</p>}
+      {hint && <p className="text-muted-foreground font-mono text-[11px]">{hint}</p>}
     </Card>
   )
 }
@@ -229,22 +233,22 @@ function Tile({
 function Bars({ title, data, noData }: { title: string; data: { key: string; n: number }[]; noData: string }) {
   const max = Math.max(1, ...data.map((d) => d.n))
   return (
-    <Card className="gap-3 p-4">
-      <p className="text-sm font-semibold">{title}</p>
+    <Card className="surface-card gap-3 p-4">
+      <p className="text-sm font-semibold tracking-tight">{title}</p>
       {data.length === 0 && <p className="text-muted-foreground text-xs">{noData}</p>}
-      <ul className="space-y-1.5">
+      <ul className="space-y-2">
         {data.map((d) => (
-          <li key={d.key} className="grid grid-cols-[7rem_1fr_2.5rem] items-center gap-2 text-xs">
-            <span className="truncate" title={d.key}>
+          <li key={d.key} className="grid grid-cols-[7rem_1fr_2.5rem] items-center gap-2.5 text-xs">
+            <span className="truncate font-medium" title={d.key}>
               {d.key}
             </span>
-            <span className="bg-muted h-2 overflow-hidden rounded-full">
+            <span className="bg-muted/80 h-1.5 overflow-hidden rounded-full">
               <span
-                className="bg-brand block h-full rounded-full"
+                className="bg-brand block h-full rounded-full transition-all duration-300"
                 style={{ width: `${(d.n / max) * 100}%` }}
               />
             </span>
-            <span className="text-muted-foreground text-right tabular-nums">{d.n}</span>
+            <span className="text-muted-foreground text-right font-mono tabular-nums">{d.n}</span>
           </li>
         ))}
       </ul>

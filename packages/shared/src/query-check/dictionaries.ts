@@ -22,9 +22,9 @@ export const BRAND_ALIASES: Record<string, string[]> = {
 
 /** Модели, которые по звучанию не совпадают с латинским названием. */
 export const MODEL_ALIASES: Record<string, string[]> = {
-  'bmw/seria 1': ['1 series', 'series 1', 'серия 1', 'единичка', 'serii 1'],
-  'bmw/seria 3': ['3 series', 'series 3', 'серия 3', 'трешка', 'трёшка', 'serii 3', 'trójka'],
-  'bmw/seria 5': ['5 series', 'series 5', 'серия 5', 'пятерка', 'пятёрка', 'serii 5', 'piątka'],
+  'bmw/seria 1': ['1 series', 'series 1', 'серия 1', '1 серия', '1 серии', '1 серию', 'единичка', 'serii 1', '1 serii'],
+  'bmw/seria 3': ['3 series', 'series 3', 'серия 3', '3 серия', '3 серии', '3 серию', 'трешка', 'трёшка', 'serii 3', '3 serii', 'trójka'],
+  'bmw/seria 5': ['5 series', 'series 5', 'серия 5', '5 серия', '5 серии', '5 серию', 'пятерка', 'пятёрка', 'serii 5', '5 serii', 'piątka'],
   'mercedes-benz/klasa a': ['a class', 'a-class', 'а класс', 'а-класс'],
   'mercedes-benz/klasa c': ['c class', 'c-class', 'ц класс', 'с класс', 'с-класс', 'ц-класс', 'цешка'],
   'mercedes-benz/klasa e': ['e class', 'e-class', 'е класс', 'е-класс', 'ешка'],
@@ -42,6 +42,20 @@ export const MODEL_ALIASES: Record<string, string[]> = {
   'skoda/kodiaq': ['кодиак'],
   'skoda/karoq': ['карок'],
   'volkswagen/id.3': ['id3', 'ид3'],
+  'bmw/x1': ['х1'],
+  'bmw/x3': ['х3'],
+  'bmw/x5': ['х5'],
+  'bmw/z4': ['з4'],
+  'audi/q3': ['ку3', 'кью3'],
+  'audi/q5': ['ку5', 'кью5'],
+  'audi/q7': ['ку7', 'кью7'],
+  'volvo/xc60': ['хс60', 'хс 60'],
+  'volvo/xc90': ['хс90', 'хс 90'],
+  'mazda/cx-5': ['сх5', 'сх 5', 'сх-5', 'cx5', 'cx 5'],
+  'mazda/mx-5': ['мх5', 'мх-5', 'mx5'],
+  'honda/cr-v': ['срв', 'црв', 'crv', 'cr v'],
+  'mercedes-benz/glc': ['глц'],
+  'kia/ev6': ['ев6'],
 }
 
 /** «Немецкая машина» — это тоже указание на марки. */
@@ -74,9 +88,9 @@ export const COLOR_WORDS: { color: NonNullable<CarSearchParams['colors']>[number
   { color: 'bordowy', prefixes: ['bordow', 'бордов', 'maroon', 'burgund'] },
 ]
 
-/** Названия городов по-русски; польские формы («w Krakowie») ловим по началу слова. */
+/** Названия городов по-русски и по-английски; польские формы («w Krakowie») ловим по началу слова. */
 export const CITY_RU: Record<string, string[]> = {
-  Warszawa: ['варшав'], Kraków: ['краков'], Wrocław: ['вроцлав'], Łódź: ['лодз'], Poznań: ['познан'],
+  Warszawa: ['варшав', 'warsaw'], Kraków: ['краков', 'cracow'], Wrocław: ['вроцлав'], Łódź: ['лодз'], Poznań: ['познан'],
   Gdańsk: ['гданьск', 'гданск'], Szczecin: ['щецин'], Bydgoszcz: ['быдгощ'], Lublin: ['люблин'],
   Białystok: ['белосток', 'bialymstok'], Katowice: ['катовиц'], Gdynia: ['гдын'], Rzeszów: ['жешув'],
   Toruń: ['торун'], Kielce: ['кельц'], Olsztyn: ['ольштын'], Opole: ['ополе', 'ополь'],
@@ -91,12 +105,18 @@ export const BODY_WORDS: Record<BodyType, string[]> = {
   hatchback: ['hatchback', 'хэтчбек', 'хетчбек', 'хечбек', 'hatch'],
   coupe: ['coupe', 'coupé', 'купе'],
   kabriolet: ['kabriolet', 'кабриолет', 'convertible', 'cabrio', 'roadster', 'родстер'],
-  minivan: ['minivan', 'минивэн', 'минивен', 'mpv'],
-  dostawczy: ['dostawcz', 'фургон', 'грузов', 'cargo van', 'delivery van', 'бус'],
+  minivan: ['minivan', 'минивэн', 'минивен', 'mpv', 'микроавтобус'],
+  dostawczy: ['dostawcz', 'фургон', 'грузов', 'cargo van', 'delivery van', 'бус', 'bus(?:a|em|ie|ik|y)?(?!\\p{L})'],
 }
 
 /** Для семьи без числа людей подходят эти кузова — один минивэн навязывать нельзя. */
 export const FAMILY_BODIES: BodyType[] = ['kombi', 'suv', 'minivan']
+
+/** Для перевозки оборудования/груза подходят реальные вместительные кузова каталога (не хэтчбек/седан). */
+export const CARGO_BODIES: BodyType[] = ['dostawczy', 'kombi']
+
+/** Для города / компактного авто подходит хэтчбек (а не грузовой фургон). */
+export const CITY_BODIES: BodyType[] = ['hatchback']
 
 /** Сколько мест реально бывает у кузова (по максимуму). */
 export const MAX_SEATS: Record<BodyType, number> = {

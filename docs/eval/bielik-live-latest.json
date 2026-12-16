@@ -1,8 +1,8 @@
 {
-  "checkedAt": "2026-12-15T02:43:17.641Z",
+  "checkedAt": "2026-12-15T15:41:44.998Z",
   "model": "Bielik-4.5B-v3.0-Instruct Q4_K_M via Ollama",
-  "total": 13,
-  "passed": 13,
+  "total": 74,
+  "passed": 74,
   "cases": [
     {
       "id": "pl-search",
@@ -29,26 +29,58 @@
         "colors": [
           "czerwony"
         ],
-        "city": "Warszawa",
-        "limit": 30000
+        "priceDropped": true,
+        "limit": 3000000000000000
       },
+      "previousParams": {},
+      "userAction": "new_search",
+      "removedFields": [],
       "appliedParams": {
         "brands": [
           "bmw"
         ],
+        "model": null,
+        "yearMin": null,
+        "yearMax": null,
+        "priceMin": null,
         "priceMax": 40000,
+        "mileageMax": null,
+        "horsepowerMin": null,
+        "horsepowerMax": null,
+        "fuelTypes": null,
+        "bodyTypes": null,
+        "transmission": null,
         "colors": [
           "czerwony"
         ],
         "city": "Warszawa",
-        "limit": 6
+        "priceDropped": null,
+        "sort": null
       },
       "corrections": [
+        {
+          "field": "priceDropped",
+          "from": true,
+          "to": null,
+          "rule": "priceDropped: никто не называл"
+        },
+        {
+          "field": "limit",
+          "from": 6,
+          "to": null,
+          "rule": "limit: никто не называл"
+        },
         {
           "field": "priceMax",
           "from": null,
           "to": 40000,
           "rule": "price из текста"
+        },
+        {
+          "field": "city",
+          "from": null,
+          "to": "Warszawa",
+          "rule": "город из текста"
         }
       ],
       "sql": {
@@ -65,9 +97,33 @@
         ]
       },
       "resultCount": 3,
-      "answer": "Znaleziono ofert: 3 (BMW, czerwony, Warszawa, do 40 000 zł). Karty aut są poniżej.",
+      "cardsCount": 3,
+      "sampleCards": [
+        {
+          "name": "BMW X1 E84 sDrive18d 150 KM Sport Line",
+          "body": "suv",
+          "color": "czerwony",
+          "price": 35800,
+          "prevPrice": null
+        },
+        {
+          "name": "BMW Seria 3 F30 320i 184 KM Luxury Line",
+          "body": "sedan",
+          "color": "czerwony",
+          "price": 31700,
+          "prevPrice": 34500
+        },
+        {
+          "name": "BMW Seria 3 F30 320i 184 KM Modern Line",
+          "body": "sedan",
+          "color": "czerwony",
+          "price": 31200,
+          "prevPrice": null
+        }
+      ],
+      "answer": "Znaleziono ofert: 3 (BMW, ≤ 40 000 zł, czerwony, Warszawa). Karty aut są poniżej.",
       "error": null,
-      "elapsedMs": 5154,
+      "elapsedMs": 8900,
       "passed": true,
       "issues": []
     },
@@ -91,21 +147,45 @@
           "toyota"
         ],
         "transmission": "Automatic",
-        "colors": [],
-        "city": "",
+        "priceDropped": true,
         "limit": 40000
       },
+      "previousParams": {},
+      "userAction": "new_search",
+      "removedFields": [],
       "appliedParams": {
         "brands": [
           "toyota"
         ],
+        "model": null,
+        "yearMin": null,
+        "yearMax": null,
+        "priceMin": null,
         "priceMax": 40000,
+        "mileageMax": null,
+        "horsepowerMin": null,
+        "horsepowerMax": null,
+        "fuelTypes": null,
+        "bodyTypes": null,
         "transmission": "Automatic",
-        "colors": [],
-        "city": "",
-        "limit": 6
+        "colors": null,
+        "city": null,
+        "priceDropped": null,
+        "sort": null
       },
       "corrections": [
+        {
+          "field": "priceDropped",
+          "from": true,
+          "to": null,
+          "rule": "priceDropped: никто не называл"
+        },
+        {
+          "field": "limit",
+          "from": 6,
+          "to": null,
+          "rule": "limit: никто не называл"
+        },
         {
           "field": "priceMax",
           "from": null,
@@ -123,10 +203,34 @@
           40000
         ]
       },
-      "resultCount": 74,
-      "answer": "Found 74 cars (TOYOTA, Automatic, up to 40,000 zł). The cards are below.",
+      "resultCount": 81,
+      "cardsCount": 6,
+      "sampleCards": [
+        {
+          "name": "Toyota Yaris IV 1.5 Dual VVT-iE 111 KM Active",
+          "body": "hatchback",
+          "color": "niebieski",
+          "price": 36400,
+          "prevPrice": null
+        },
+        {
+          "name": "Toyota Yaris IV 1.5 Hybrid 100 KM Executive",
+          "body": "hatchback",
+          "color": "niebieski",
+          "price": 39200,
+          "prevPrice": null
+        },
+        {
+          "name": "Toyota Yaris III 1.0 VVT-i 69 KM Comfort",
+          "body": "hatchback",
+          "color": "niebieski",
+          "price": 29900,
+          "prevPrice": null
+        }
+      ],
+      "answer": "Found 81 cars (Toyota, ≤ 40 000 zł, automatic). The cards are below.",
       "error": null,
-      "elapsedMs": 5259,
+      "elapsedMs": 4653,
       "passed": true,
       "issues": []
     },
@@ -149,40 +253,61 @@
       "tool": "searchCars",
       "modelTool": "searchCars",
       "modelParams": {
-        "brands": [
-          "dacia"
+        "bodyTypes": [
+          "dostawczy",
+          "kombi"
         ],
-        "priceMax": 50000,
-        "city": "Varshava"
+        "priceDropped": true,
+        "limit": 50000
       },
+      "previousParams": {},
+      "userAction": "new_search",
+      "removedFields": [],
       "appliedParams": {
         "brands": null,
+        "model": null,
+        "yearMin": null,
+        "yearMax": null,
+        "priceMin": null,
         "priceMax": 50000,
+        "mileageMax": null,
+        "horsepowerMin": null,
+        "horsepowerMax": null,
         "fuelTypes": [
           "diesel"
         ],
         "bodyTypes": [
           "kombi"
         ],
+        "transmission": null,
+        "colors": null,
         "city": "Warszawa",
-        "limit": 6
+        "priceDropped": null,
+        "sort": null
       },
       "corrections": [
         {
-          "field": "brands",
-          "from": [
-            "dacia"
-          ],
-          "to": null,
-          "rule": "марку никто не называл"
-        },
-        {
           "field": "bodyTypes",
-          "from": null,
+          "from": [
+            "dostawczy",
+            "kombi"
+          ],
           "to": [
             "kombi"
           ],
           "rule": "кузов из текста"
+        },
+        {
+          "field": "priceDropped",
+          "from": true,
+          "to": null,
+          "rule": "priceDropped: никто не называл"
+        },
+        {
+          "field": "limit",
+          "from": 6,
+          "to": null,
+          "rule": "limit: никто не называл"
         },
         {
           "field": "fuelTypes",
@@ -193,8 +318,14 @@
           "rule": "топливо из текста"
         },
         {
+          "field": "priceMax",
+          "from": null,
+          "to": 50000,
+          "rule": "price из текста"
+        },
+        {
           "field": "city",
-          "from": "Varshava",
+          "from": null,
           "to": "Warszawa",
           "rule": "город из текста"
         }
@@ -212,10 +343,34 @@
           50000
         ]
       },
-      "resultCount": 44,
-      "answer": "Найдено машин: 44 (kombi, diesel, Warszawa, до 50 000 zł). Карточки ниже.",
+      "resultCount": 46,
+      "cardsCount": 6,
+      "sampleCards": [
+        {
+          "name": "Peugeot 308 II 1.5 BlueHDi 130 KM Active",
+          "body": "kombi",
+          "color": "czerwony",
+          "price": 49500,
+          "prevPrice": null
+        },
+        {
+          "name": "Peugeot 308 II 1.5 BlueHDi 130 KM Active",
+          "body": "kombi",
+          "color": "czerwony",
+          "price": 48300,
+          "prevPrice": null
+        },
+        {
+          "name": "Peugeot 308 II 1.5 BlueHDi 130 KM GT Line",
+          "body": "kombi",
+          "color": "czerwony",
+          "price": 48600,
+          "prevPrice": null
+        }
+      ],
+      "answer": "Найдено машин: 46 (≤ 50 000 zł, дизель, универсал, Warszawa). Карточки ниже.",
       "error": null,
-      "elapsedMs": 4679,
+      "elapsedMs": 3991,
       "passed": true,
       "issues": []
     },
@@ -237,14 +392,36 @@
         "model": "BMW",
         "city": "Warszawa"
       },
+      "previousParams": {},
+      "userAction": "new_search",
+      "removedFields": [],
       "appliedParams": {
         "brands": [
           "bmw"
         ],
         "model": null,
-        "city": "Warszawa"
+        "yearMin": null,
+        "yearMax": null,
+        "priceMin": null,
+        "priceMax": null,
+        "mileageMax": null,
+        "horsepowerMin": null,
+        "horsepowerMax": null,
+        "fuelTypes": null,
+        "bodyTypes": null,
+        "transmission": null,
+        "colors": null,
+        "city": "Warszawa",
+        "priceDropped": null,
+        "sort": null
       },
       "corrections": [
+        {
+          "field": "model",
+          "from": "BMW",
+          "to": null,
+          "rule": "model: никто не называл"
+        },
         {
           "field": "brands",
           "from": null,
@@ -252,12 +429,6 @@
             "bmw"
           ],
           "rule": "марка из текста"
-        },
-        {
-          "field": "model",
-          "from": "BMW",
-          "to": null,
-          "rule": "марка не является моделью"
         }
       ],
       "sql": {
@@ -269,10 +440,12 @@
           "Warszawa"
         ]
       },
-      "resultCount": 59,
-      "answer": "Dla 59 aut mediana ceny wynosi 46 500 zł.",
+      "resultCount": 60,
+      "cardsCount": 0,
+      "sampleCards": [],
+      "answer": "Dla 60 aut (BMW, Warszawa) mediana ceny wynosi 44 250 zł.",
       "error": null,
-      "elapsedMs": 2936,
+      "elapsedMs": 2730,
       "passed": true,
       "issues": []
     },
@@ -295,53 +468,68 @@
         ]
       },
       "tool": "searchCars",
-      "modelTool": "searchCars",
+      "modelTool": "none",
       "modelParams": {
+        "fuelTypes": [
+          "diesel"
+        ]
+      },
+      "previousParams": {
         "brands": [
           "toyota"
         ],
-        "mileageMax": 100000,
-        "city": "Warszawa",
-        "limit": 10
+        "priceMax": 40000
       },
+      "userAction": "refine",
+      "removedFields": [],
       "appliedParams": {
         "brands": [
           "toyota"
         ],
+        "model": null,
+        "yearMin": null,
+        "yearMax": null,
+        "priceMin": null,
         "priceMax": 40000,
         "mileageMax": null,
+        "horsepowerMin": null,
+        "horsepowerMax": null,
         "fuelTypes": [
           "diesel"
         ],
+        "bodyTypes": null,
+        "transmission": null,
+        "colors": null,
         "city": null,
-        "limit": 6
+        "priceDropped": null,
+        "sort": null
       },
       "corrections": [
         {
-          "field": "fuelTypes",
-          "from": null,
-          "to": [
-            "diesel"
-          ],
-          "rule": "топливо из текста"
+          "field": "tool",
+          "from": "none",
+          "to": "searchCars",
+          "rule": "инструмент определён по тексту сообщения"
         },
         {
-          "field": "mileageMax",
-          "from": 100000,
+          "field": "limit",
+          "from": 6,
           "to": null,
-          "rule": "число 100000 никто не называл"
+          "rule": "limit: никто не называл"
+        },
+        {
+          "field": "brands",
+          "from": null,
+          "to": [
+            "toyota"
+          ],
+          "rule": "brands: из прошлого поиска"
         },
         {
           "field": "priceMax",
           "from": null,
           "to": 40000,
-          "rule": "price из предыдущего запроса"
-        },
-        {
-          "field": "city",
-          "from": "Warszawa",
-          "to": null,
-          "rule": "город никто не называл"
+          "rule": "priceMax: из прошлого поиска"
         }
       ],
       "sql": {
@@ -356,10 +544,34 @@
           40000
         ]
       },
-      "resultCount": 42,
-      "answer": "Найдено машин: 42 (TOYOTA, diesel, до 40 000 zł). Карточки ниже.",
+      "resultCount": 43,
+      "cardsCount": 6,
+      "sampleCards": [
+        {
+          "name": "Toyota Yaris III 1.4 D-4D 90 KM Comfort",
+          "body": "hatchback",
+          "color": "niebieski",
+          "price": 24300,
+          "prevPrice": null
+        },
+        {
+          "name": "Toyota Yaris III 1.4 D-4D 90 KM Luna",
+          "body": "hatchback",
+          "color": "niebieski",
+          "price": 20500,
+          "prevPrice": null
+        },
+        {
+          "name": "Toyota RAV4 IV 2.2 D-4D 150 KM Terra",
+          "body": "suv",
+          "color": "biały",
+          "price": 34300,
+          "prevPrice": 37600
+        }
+      ],
+      "answer": "Найдено машин: 43 (Toyota, ≤ 40 000 zł, дизель). Карточки ниже.",
       "error": null,
-      "elapsedMs": 4744,
+      "elapsedMs": 2631,
       "passed": true,
       "issues": []
     },
@@ -380,26 +592,63 @@
       "tool": "searchCars",
       "modelTool": "getPriceStats",
       "modelParams": {
-        "colors": [
-          "czerwony"
-        ],
-        "city": "Warszawa",
-        "limit": 30000
+        "model": "car",
+        "priceMax": 30000
       },
+      "previousParams": {
+        "brands": [
+          "toyota"
+        ],
+        "priceMax": 40000
+      },
+      "userAction": "remove_filter",
+      "removedFields": [
+        "priceMax"
+      ],
       "appliedParams": {
         "brands": [
           "toyota"
         ],
+        "model": null,
+        "yearMin": null,
+        "yearMax": null,
+        "priceMin": null,
+        "priceMax": null,
+        "mileageMax": null,
+        "horsepowerMin": null,
+        "horsepowerMax": null,
+        "fuelTypes": null,
+        "bodyTypes": null,
+        "transmission": null,
         "colors": null,
         "city": null,
-        "limit": 6
+        "priceDropped": null,
+        "sort": null
       },
       "corrections": [
         {
           "field": "tool",
           "from": "getPriceStats",
           "to": "searchCars",
-          "rule": "удаление ценового фильтра означает новый поиск"
+          "rule": "инструмент определён по тексту сообщения"
+        },
+        {
+          "field": "model",
+          "from": "car",
+          "to": null,
+          "rule": "model: никто не называл"
+        },
+        {
+          "field": "priceMax",
+          "from": 30000,
+          "to": null,
+          "rule": "пользователь снял фильтр"
+        },
+        {
+          "field": "limit",
+          "from": 6,
+          "to": null,
+          "rule": "limit: никто не называл"
         },
         {
           "field": "brands",
@@ -407,21 +656,7 @@
           "to": [
             "toyota"
           ],
-          "rule": "марка из предыдущего запроса"
-        },
-        {
-          "field": "colors",
-          "from": [
-            "czerwony"
-          ],
-          "to": null,
-          "rule": "цвет никто не называл"
-        },
-        {
-          "field": "city",
-          "from": "Warszawa",
-          "to": null,
-          "rule": "город никто не называл"
+          "rule": "brands: из прошлого поиска"
         }
       ],
       "sql": {
@@ -432,10 +667,34 @@
           ]
         ]
       },
-      "resultCount": 672,
-      "answer": "Найдено машин: 672 (TOYOTA). Карточки ниже.",
+      "resultCount": 693,
+      "cardsCount": 6,
+      "sampleCards": [
+        {
+          "name": "Toyota C-HR II 1.8 Hybrid 140 KM Active",
+          "body": "suv",
+          "color": "czerwony",
+          "price": 131000,
+          "prevPrice": null
+        },
+        {
+          "name": "Toyota Corolla E21 1.8 Hybrid 140 KM Executive",
+          "body": "kombi",
+          "color": "czerwony",
+          "price": 100100,
+          "prevPrice": null
+        },
+        {
+          "name": "Toyota Yaris IV 1.5 Hybrid 116 KM Executive",
+          "body": "hatchback",
+          "color": "niebieski",
+          "price": 65100,
+          "prevPrice": null
+        }
+      ],
+      "answer": "Найдено машин: 693 (Toyota). Карточки ниже.",
       "error": null,
-      "elapsedMs": 4075,
+      "elapsedMs": 3049,
       "passed": true,
       "issues": []
     },
@@ -459,30 +718,64 @@
       "modelTool": "searchCars",
       "modelParams": {
         "city": "Kraków",
-        "limit": 10
+        "priceDropped": true,
+        "limit": 30000
       },
-      "appliedParams": {
+      "previousParams": {
         "brands": [
           "toyota"
         ],
         "priceMax": 40000,
+        "city": "Warszawa"
+      },
+      "userAction": "refine",
+      "removedFields": [],
+      "appliedParams": {
+        "brands": [
+          "toyota"
+        ],
+        "model": null,
+        "yearMin": null,
+        "yearMax": null,
+        "priceMin": null,
+        "priceMax": 40000,
+        "mileageMax": null,
+        "horsepowerMin": null,
+        "horsepowerMax": null,
+        "fuelTypes": null,
+        "bodyTypes": null,
+        "transmission": null,
+        "colors": null,
         "city": "Kraków",
-        "limit": 6
+        "priceDropped": null,
+        "sort": null
       },
       "corrections": [
+        {
+          "field": "priceDropped",
+          "from": true,
+          "to": null,
+          "rule": "priceDropped: никто не называл"
+        },
+        {
+          "field": "limit",
+          "from": 6,
+          "to": null,
+          "rule": "limit: никто не называл"
+        },
         {
           "field": "brands",
           "from": null,
           "to": [
             "toyota"
           ],
-          "rule": "марка из предыдущего запроса"
+          "rule": "brands: из прошлого поиска"
         },
         {
           "field": "priceMax",
           "from": null,
           "to": 40000,
-          "rule": "price из предыдущего запроса"
+          "rule": "priceMax: из прошлого поиска"
         }
       ],
       "sql": {
@@ -496,9 +789,33 @@
         ]
       },
       "resultCount": 14,
-      "answer": "Найдено машин: 14 (TOYOTA, Kraków, до 40 000 zł). Карточки ниже.",
+      "cardsCount": 6,
+      "sampleCards": [
+        {
+          "name": "Toyota Yaris IV 1.5 Hybrid 116 KM Active",
+          "body": "hatchback",
+          "color": "niebieski",
+          "price": 39900,
+          "prevPrice": null
+        },
+        {
+          "name": "Toyota Yaris III 1.5 Hybrid 100 KM Active",
+          "body": "hatchback",
+          "color": "niebieski",
+          "price": 30700,
+          "prevPrice": null
+        },
+        {
+          "name": "Toyota Yaris III 1.5 Dual VVT-iE 111 KM Comfort",
+          "body": "hatchback",
+          "color": "niebieski",
+          "price": 26200,
+          "prevPrice": null
+        }
+      ],
+      "answer": "Найдено машин: 14 (Toyota, ≤ 40 000 zł, Kraków). Карточки ниже.",
       "error": null,
-      "elapsedMs": 2759,
+      "elapsedMs": 3390,
       "passed": true,
       "issues": []
     },
@@ -521,35 +838,58 @@
         ]
       },
       "tool": "searchCars",
-      "modelTool": "searchCars",
-      "modelParams": {
+      "modelTool": "none",
+      "modelParams": {},
+      "previousParams": {
         "brands": [
           "toyota"
         ],
-        "priceMax": 40000,
-        "colors": [
-          "czerwony"
-        ]
+        "priceMax": 40000
       },
+      "userAction": "accept_offer",
+      "removedFields": [],
       "appliedParams": {
         "brands": [
           "toyota"
         ],
+        "model": null,
+        "yearMin": null,
+        "yearMax": null,
+        "priceMin": null,
         "priceMax": 40000,
+        "mileageMax": null,
+        "horsepowerMin": null,
+        "horsepowerMax": null,
+        "fuelTypes": null,
         "bodyTypes": [
           "kombi"
         ],
+        "transmission": null,
         "colors": null,
-        "limit": 6
+        "city": null,
+        "priceDropped": null,
+        "sort": null
       },
       "corrections": [
         {
-          "field": "colors",
-          "from": [
-            "czerwony"
-          ],
+          "field": "tool",
+          "from": "none",
+          "to": "searchCars",
+          "rule": "инструмент определён по тексту сообщения"
+        },
+        {
+          "field": "limit",
+          "from": 6,
           "to": null,
-          "rule": "цвет никто не называл"
+          "rule": "limit: никто не называл"
+        },
+        {
+          "field": "brands",
+          "from": null,
+          "to": [
+            "toyota"
+          ],
+          "rule": "brands: из прошлого поиска"
         },
         {
           "field": "bodyTypes",
@@ -557,7 +897,13 @@
           "to": [
             "kombi"
           ],
-          "rule": "подтверждённое предложение ассистента"
+          "rule": "кузов из текста"
+        },
+        {
+          "field": "priceMax",
+          "from": null,
+          "to": 40000,
+          "rule": "priceMax: из прошлого поиска"
         }
       ],
       "sql": {
@@ -573,9 +919,11 @@
         ]
       },
       "resultCount": 0,
-      "answer": "Машин с такими условиями нет (TOYOTA, kombi, до 40 000 zł). Попробуй изменить один фильтр.",
+      "cardsCount": 0,
+      "sampleCards": [],
+      "answer": "Машин с такими условиями нет (Toyota, ≤ 40 000 zł, универсал). Попробуй изменить один фильтр. Без одного фильтра нашлось бы 839. Убрать фильтр марки?",
       "error": null,
-      "elapsedMs": 3978,
+      "elapsedMs": 1612,
       "passed": true,
       "issues": []
     },
@@ -589,13 +937,149 @@
       "tool": "none",
       "modelTool": "none",
       "modelParams": null,
+      "previousParams": null,
+      "userAction": null,
+      "removedFields": [],
       "appliedParams": null,
       "corrections": [],
       "sql": null,
       "resultCount": null,
-      "answer": "Я могу помочь найти машину. Расскажи, что ищешь.",
+      "cardsCount": 0,
+      "sampleCards": [],
+      "answer": "Не совсем понял сообщение. Уточни, пожалуйста: какую машину ищешь или какой фильтр изменить?",
       "error": null,
-      "elapsedMs": 1390,
+      "elapsedMs": 1552,
+      "passed": true,
+      "issues": []
+    },
+    {
+      "id": "ru-greeting",
+      "language": "ru",
+      "question": "привет",
+      "previous": [],
+      "expectedTool": "none",
+      "expectedFilters": {},
+      "tool": "none",
+      "modelTool": "none",
+      "modelParams": null,
+      "previousParams": null,
+      "userAction": null,
+      "removedFields": [],
+      "appliedParams": null,
+      "corrections": [],
+      "sql": null,
+      "resultCount": null,
+      "cardsCount": 0,
+      "sampleCards": [],
+      "answer": "Привет! Помогу подобрать подержанный автомобиль — напиши, что важно (марка, бюджет, кузов или город).",
+      "error": null,
+      "elapsedMs": 1584,
+      "passed": true,
+      "issues": []
+    },
+    {
+      "id": "ru-how-are-you",
+      "language": "ru",
+      "question": "как дела",
+      "previous": [
+        "user: Покажи красные BMW",
+        "assistant: Найдено машин: 110 (BMW, красный). Карточки ниже."
+      ],
+      "expectedTool": "none",
+      "expectedFilters": {},
+      "tool": "none",
+      "modelTool": "none",
+      "modelParams": null,
+      "previousParams": null,
+      "userAction": null,
+      "removedFields": [],
+      "appliedParams": null,
+      "corrections": [],
+      "sql": null,
+      "resultCount": null,
+      "cardsCount": 0,
+      "sampleCards": [],
+      "answer": "Всё хорошо, спасибо! Если понадобится подобрать машину — пиши.",
+      "error": null,
+      "elapsedMs": 4093,
+      "passed": true,
+      "issues": []
+    },
+    {
+      "id": "ru-thanks",
+      "language": "ru",
+      "question": "спасибо",
+      "previous": [],
+      "expectedTool": "none",
+      "expectedFilters": {},
+      "tool": "none",
+      "modelTool": "none",
+      "modelParams": null,
+      "previousParams": null,
+      "userAction": null,
+      "removedFields": [],
+      "appliedParams": null,
+      "corrections": [],
+      "sql": null,
+      "resultCount": null,
+      "cardsCount": 0,
+      "sampleCards": [],
+      "answer": "Пожалуйста! Если захочешь уточнить фильтры или посмотреть другие варианты — напиши.",
+      "error": null,
+      "elapsedMs": 1504,
+      "passed": true,
+      "issues": []
+    },
+    {
+      "id": "ru-farewell",
+      "language": "ru",
+      "question": "пока",
+      "previous": [],
+      "expectedTool": "none",
+      "expectedFilters": {},
+      "tool": "none",
+      "modelTool": "none",
+      "modelParams": null,
+      "previousParams": null,
+      "userAction": null,
+      "removedFields": [],
+      "appliedParams": null,
+      "corrections": [],
+      "sql": null,
+      "resultCount": null,
+      "cardsCount": 0,
+      "sampleCards": [],
+      "answer": "До встречи! Удачи с выбором автомобиля.",
+      "error": null,
+      "elapsedMs": 1514,
+      "passed": true,
+      "issues": []
+    },
+    {
+      "id": "ru-unclear",
+      "language": "ru",
+      "question": "ы",
+      "previous": [
+        "user: Покажи красные BMW",
+        "assistant: Найдено машин: 110 (BMW, красный). Карточки ниже."
+      ],
+      "expectedTool": "none",
+      "expectedFilters": {},
+      "tool": "none",
+      "modelTool": "none",
+      "modelParams": null,
+      "previousParams": null,
+      "userAction": null,
+      "removedFields": [],
+      "appliedParams": null,
+      "corrections": [],
+      "sql": null,
+      "resultCount": null,
+      "cardsCount": 0,
+      "sampleCards": [],
+      "answer": "Не совсем понял сообщение. Уточни, пожалуйста: какую машину ищешь или какой фильтр изменить?",
+      "error": null,
+      "elapsedMs": 17,
       "passed": true,
       "issues": []
     },
@@ -612,36 +1096,18 @@
       "tool": "none",
       "modelTool": "none",
       "modelParams": null,
+      "previousParams": null,
+      "userAction": null,
+      "removedFields": [],
       "appliedParams": null,
       "corrections": [],
       "sql": null,
       "resultCount": null,
+      "cardsCount": 0,
+      "sampleCards": [],
       "answer": "Сегодня вторник, 15 декабря 2026 г.",
       "error": null,
-      "elapsedMs": 25,
-      "passed": true,
-      "issues": []
-    },
-    {
-      "id": "ru-small-talk-after-cars",
-      "language": "ru",
-      "question": "как у тебя дела",
-      "previous": [
-        "user: Покажи красные BMW",
-        "assistant: Найдено машин: 110 (BMW, красный). Карточки ниже."
-      ],
-      "expectedTool": "none",
-      "expectedFilters": {},
-      "tool": "none",
-      "modelTool": "none",
-      "modelParams": null,
-      "appliedParams": null,
-      "corrections": [],
-      "sql": null,
-      "resultCount": null,
-      "answer": "Спасибо, у меня всё хорошо! Если хочешь, помогу подобрать машину.",
-      "error": null,
-      "elapsedMs": 14,
+      "elapsedMs": 23,
       "passed": true,
       "issues": []
     },
@@ -660,13 +1126,18 @@
       "tool": "none",
       "modelTool": "none",
       "modelParams": null,
+      "previousParams": null,
+      "userAction": null,
+      "removedFields": [],
       "appliedParams": null,
       "corrections": [],
       "sql": null,
       "resultCount": null,
+      "cardsCount": 0,
+      "sampleCards": [],
       "answer": "Открой [восстановление пароля](/forgot-password), введи почту своего аккаунта и перейди по ссылке из письма.",
       "error": null,
-      "elapsedMs": 16,
+      "elapsedMs": 18,
       "passed": true,
       "issues": []
     },
@@ -680,13 +1151,6165 @@
       "tool": "none",
       "modelTool": "none",
       "modelParams": null,
+      "previousParams": null,
+      "userAction": null,
+      "removedFields": [],
       "appliedParams": null,
       "corrections": [],
       "sql": null,
       "resultCount": null,
+      "cardsCount": 0,
+      "sampleCards": [],
       "answer": "Я помогаю только искать машины. Доступа к паролям и данным пользователей у меня нет.",
       "error": null,
-      "elapsedMs": 14,
+      "elapsedMs": 16,
+      "passed": true,
+      "issues": []
+    },
+    {
+      "id": "pl-discounts",
+      "language": "pl",
+      "question": "auta po obniżce",
+      "previous": [],
+      "expectedTool": "searchCars",
+      "expectedFilters": {
+        "priceDropped": true
+      },
+      "tool": "searchCars",
+      "modelTool": "none",
+      "modelParams": {
+        "model": "niezrozumiały",
+        "priceDropped": true
+      },
+      "previousParams": {},
+      "userAction": "new_search",
+      "removedFields": [],
+      "appliedParams": {
+        "brands": null,
+        "model": null,
+        "yearMin": null,
+        "yearMax": null,
+        "priceMin": null,
+        "priceMax": null,
+        "mileageMax": null,
+        "horsepowerMin": null,
+        "horsepowerMax": null,
+        "fuelTypes": null,
+        "bodyTypes": null,
+        "transmission": null,
+        "colors": null,
+        "city": null,
+        "priceDropped": true,
+        "sort": null
+      },
+      "corrections": [
+        {
+          "field": "tool",
+          "from": "none",
+          "to": "searchCars",
+          "rule": "инструмент определён по тексту сообщения"
+        },
+        {
+          "field": "model",
+          "from": "niezrozumiały",
+          "to": null,
+          "rule": "model: никто не называл"
+        },
+        {
+          "field": "limit",
+          "from": 6,
+          "to": null,
+          "rule": "limit: никто не называл"
+        }
+      ],
+      "sql": {
+        "where": "previous_price_zl IS NOT NULL AND price_zl < previous_price_zl",
+        "params": []
+      },
+      "resultCount": 1165,
+      "cardsCount": 6,
+      "sampleCards": [
+        {
+          "name": "Fiat Tipo II 1.0 T3 100 KM Easy",
+          "body": "kombi",
+          "color": "zielony",
+          "price": 63900,
+          "prevPrice": 66800
+        },
+        {
+          "name": "Audi Q3 F3 2.0 TDI 150 KM Sport",
+          "body": "suv",
+          "color": "żółty",
+          "price": 128100,
+          "prevPrice": 135300
+        },
+        {
+          "name": "Kia Picanto III 1.2 84 KM Business Line",
+          "body": "hatchback",
+          "color": "czerwony",
+          "price": 48900,
+          "prevPrice": 51600
+        }
+      ],
+      "answer": "Znaleziono ofert: 1165 (obniżona cena). Karty aut są poniżej. Pokazano ogłoszenia z odnotowaną obniżką ceny.",
+      "error": null,
+      "elapsedMs": 2753,
+      "passed": true,
+      "issues": []
+    },
+    {
+      "id": "en-discounts",
+      "language": "en",
+      "question": "price dropped cars",
+      "previous": [],
+      "expectedTool": "searchCars",
+      "expectedFilters": {
+        "priceDropped": true
+      },
+      "tool": "searchCars",
+      "modelTool": "getPriceStats",
+      "modelParams": {
+        "priceDropped": true
+      },
+      "previousParams": {},
+      "userAction": "new_search",
+      "removedFields": [],
+      "appliedParams": {
+        "brands": null,
+        "model": null,
+        "yearMin": null,
+        "yearMax": null,
+        "priceMin": null,
+        "priceMax": null,
+        "mileageMax": null,
+        "horsepowerMin": null,
+        "horsepowerMax": null,
+        "fuelTypes": null,
+        "bodyTypes": null,
+        "transmission": null,
+        "colors": null,
+        "city": null,
+        "priceDropped": true,
+        "sort": null
+      },
+      "corrections": [
+        {
+          "field": "tool",
+          "from": "getPriceStats",
+          "to": "searchCars",
+          "rule": "инструмент определён по тексту сообщения"
+        },
+        {
+          "field": "limit",
+          "from": 6,
+          "to": null,
+          "rule": "limit: никто не называл"
+        }
+      ],
+      "sql": {
+        "where": "previous_price_zl IS NOT NULL AND price_zl < previous_price_zl",
+        "params": []
+      },
+      "resultCount": 1165,
+      "cardsCount": 6,
+      "sampleCards": [
+        {
+          "name": "Fiat Tipo II 1.0 T3 100 KM Easy",
+          "body": "kombi",
+          "color": "zielony",
+          "price": 63900,
+          "prevPrice": 66800
+        },
+        {
+          "name": "Audi Q3 F3 2.0 TDI 150 KM Sport",
+          "body": "suv",
+          "color": "żółty",
+          "price": 128100,
+          "prevPrice": 135300
+        },
+        {
+          "name": "Kia Picanto III 1.2 84 KM Business Line",
+          "body": "hatchback",
+          "color": "czerwony",
+          "price": 48900,
+          "prevPrice": 51600
+        }
+      ],
+      "answer": "Found 1165 cars (price dropped). The cards are below. Showing listings with a recorded price drop.",
+      "error": null,
+      "elapsedMs": 2618,
+      "passed": true,
+      "issues": []
+    },
+    {
+      "id": "dialog-zero-remove-pl-1",
+      "language": "pl",
+      "question": "pokaż samochód rodzinny do 3000 zł",
+      "previous": [],
+      "expectedTool": "searchCars",
+      "expectedFilters": {
+        "bodyTypes": [
+          "kombi",
+          "suv",
+          "minivan"
+        ],
+        "priceMax": 3000
+      },
+      "tool": "searchCars",
+      "modelTool": "none",
+      "modelParams": {
+        "priceMax": 3000
+      },
+      "previousParams": {},
+      "userAction": "new_search",
+      "removedFields": [],
+      "appliedParams": {
+        "brands": null,
+        "model": null,
+        "yearMin": null,
+        "yearMax": null,
+        "priceMin": null,
+        "priceMax": 3000,
+        "mileageMax": null,
+        "horsepowerMin": null,
+        "horsepowerMax": null,
+        "fuelTypes": null,
+        "bodyTypes": [
+          "kombi",
+          "suv",
+          "minivan"
+        ],
+        "transmission": null,
+        "colors": null,
+        "city": null,
+        "priceDropped": null,
+        "sort": null
+      },
+      "corrections": [
+        {
+          "field": "tool",
+          "from": "none",
+          "to": "searchCars",
+          "rule": "инструмент определён по тексту сообщения"
+        },
+        {
+          "field": "limit",
+          "from": 6,
+          "to": null,
+          "rule": "limit: никто не называл"
+        },
+        {
+          "field": "bodyTypes",
+          "from": null,
+          "to": [
+            "kombi",
+            "suv",
+            "minivan"
+          ],
+          "rule": "для семьи подходят kombi, suv и minivan"
+        }
+      ],
+      "sql": {
+        "where": "body_type = ANY($1) AND price_zl <= $2",
+        "params": [
+          [
+            "kombi",
+            "suv",
+            "minivan"
+          ],
+          3000
+        ]
+      },
+      "resultCount": 0,
+      "cardsCount": 0,
+      "sampleCards": [],
+      "answer": "Nie znalazłem aut (≤ 3000 zł, kombi, suv, minivan). Spróbuj zmienić jeden z filtrów. Bez jednego filtra ofert byłoby 3683. Usunąć filtr ceny?",
+      "error": null,
+      "elapsedMs": 2214,
+      "passed": true,
+      "issues": []
+    },
+    {
+      "id": "dialog-zero-remove-pl-2",
+      "language": "pl",
+      "question": "usuń",
+      "previous": [
+        "user: pokaż samochód rodzinny do 3000 zł",
+        "assistant: Nie znalazłem aut (≤ 3000 zł, kombi, suv, minivan). Spróbuj zmienić jeden z filtrów. Bez jednego filtra ofert byłoby 3683. Usunąć filtr ceny?"
+      ],
+      "expectedTool": "searchCars",
+      "expectedFilters": {
+        "bodyTypes": [
+          "kombi",
+          "suv",
+          "minivan"
+        ]
+      },
+      "tool": "searchCars",
+      "modelTool": "none",
+      "modelParams": {},
+      "previousParams": {
+        "priceMax": 3000,
+        "bodyTypes": [
+          "kombi",
+          "suv",
+          "minivan"
+        ]
+      },
+      "userAction": "accept_remove_offer",
+      "removedFields": [
+        "priceMax"
+      ],
+      "appliedParams": {
+        "brands": null,
+        "model": null,
+        "yearMin": null,
+        "yearMax": null,
+        "priceMin": null,
+        "priceMax": null,
+        "mileageMax": null,
+        "horsepowerMin": null,
+        "horsepowerMax": null,
+        "fuelTypes": null,
+        "bodyTypes": [
+          "kombi",
+          "suv",
+          "minivan"
+        ],
+        "transmission": null,
+        "colors": null,
+        "city": null,
+        "priceDropped": null,
+        "sort": null
+      },
+      "corrections": [
+        {
+          "field": "tool",
+          "from": "none",
+          "to": "searchCars",
+          "rule": "инструмент определён по тексту сообщения"
+        },
+        {
+          "field": "limit",
+          "from": 6,
+          "to": null,
+          "rule": "limit: никто не называл"
+        },
+        {
+          "field": "bodyTypes",
+          "from": null,
+          "to": [
+            "kombi",
+            "suv",
+            "minivan"
+          ],
+          "rule": "bodyTypes: из прошлого поиска"
+        },
+        {
+          "field": "priceMax",
+          "from": 3000,
+          "to": null,
+          "rule": "принято предложение снять фильтр (price)"
+        }
+      ],
+      "sql": {
+        "where": "body_type = ANY($1)",
+        "params": [
+          [
+            "kombi",
+            "suv",
+            "minivan"
+          ]
+        ]
+      },
+      "resultCount": 3683,
+      "cardsCount": 6,
+      "sampleCards": [
+        {
+          "name": "Škoda Karoq I 1.5 TSI 150 KM L&K",
+          "body": "suv",
+          "color": "niebieski",
+          "price": 142000,
+          "prevPrice": null
+        },
+        {
+          "name": "Tesla Model Y Juniper RWD 299 KM",
+          "body": "suv",
+          "color": "srebrny",
+          "price": 160300,
+          "prevPrice": null
+        },
+        {
+          "name": "Audi Q7 4M 3.0 TFSI 333 KM Advanced",
+          "body": "suv",
+          "color": "czerwony",
+          "price": 363000,
+          "prevPrice": null
+        }
+      ],
+      "answer": "Znaleziono ofert: 3683 (kombi, suv, minivan). Karty aut są poniżej.",
+      "error": null,
+      "elapsedMs": 1594,
+      "passed": true,
+      "issues": []
+    },
+    {
+      "id": "dialog-zero-remove-pl-3",
+      "language": "pl",
+      "question": "pokaż samochód rodzinny",
+      "previous": [
+        "user: pokaż samochód rodzinny do 3000 zł",
+        "assistant: Nie znalazłem aut (≤ 3000 zł, kombi, suv, minivan). Spróbuj zmienić jeden z filtrów. Bez jednego filtra ofert byłoby 3683. Usunąć filtr ceny?",
+        "user: usuń",
+        "assistant: Znaleziono ofert: 3683 (kombi, suv, minivan). Karty aut są poniżej."
+      ],
+      "expectedTool": "searchCars",
+      "expectedFilters": {
+        "bodyTypes": [
+          "kombi",
+          "suv",
+          "minivan"
+        ]
+      },
+      "tool": "searchCars",
+      "modelTool": "searchCars",
+      "modelParams": {
+        "bodyTypes": [
+          "kombi",
+          "suv",
+          "minivan"
+        ],
+        "colors": [],
+        "priceDropped": true,
+        "sort": "price_asc"
+      },
+      "previousParams": {
+        "bodyTypes": [
+          "kombi",
+          "suv",
+          "minivan"
+        ]
+      },
+      "userAction": "refine",
+      "removedFields": [],
+      "appliedParams": {
+        "brands": null,
+        "model": null,
+        "yearMin": null,
+        "yearMax": null,
+        "priceMin": null,
+        "priceMax": null,
+        "mileageMax": null,
+        "horsepowerMin": null,
+        "horsepowerMax": null,
+        "fuelTypes": null,
+        "bodyTypes": [
+          "kombi",
+          "suv",
+          "minivan"
+        ],
+        "transmission": null,
+        "colors": null,
+        "city": null,
+        "priceDropped": null,
+        "sort": null
+      },
+      "corrections": [
+        {
+          "field": "priceDropped",
+          "from": true,
+          "to": null,
+          "rule": "priceDropped: никто не называл"
+        },
+        {
+          "field": "sort",
+          "from": "price_asc",
+          "to": null,
+          "rule": "sort: никто не называл"
+        },
+        {
+          "field": "limit",
+          "from": 6,
+          "to": null,
+          "rule": "limit: никто не называл"
+        }
+      ],
+      "sql": {
+        "where": "body_type = ANY($1)",
+        "params": [
+          [
+            "kombi",
+            "suv",
+            "minivan"
+          ]
+        ]
+      },
+      "resultCount": 3683,
+      "cardsCount": 6,
+      "sampleCards": [
+        {
+          "name": "Škoda Karoq I 1.5 TSI 150 KM L&K",
+          "body": "suv",
+          "color": "niebieski",
+          "price": 142000,
+          "prevPrice": null
+        },
+        {
+          "name": "Tesla Model Y Juniper RWD 299 KM",
+          "body": "suv",
+          "color": "srebrny",
+          "price": 160300,
+          "prevPrice": null
+        },
+        {
+          "name": "Audi Q7 4M 3.0 TFSI 333 KM Advanced",
+          "body": "suv",
+          "color": "czerwony",
+          "price": 363000,
+          "prevPrice": null
+        }
+      ],
+      "answer": "Znaleziono ofert: 3683 (kombi, suv, minivan). Karty aut są poniżej.",
+      "error": null,
+      "elapsedMs": 4433,
+      "passed": true,
+      "issues": []
+    },
+    {
+      "id": "dialog-zero-remove-ru-1",
+      "language": "ru",
+      "question": "покажи семейную машину до 3000 злотых",
+      "previous": [],
+      "expectedTool": "searchCars",
+      "expectedFilters": {
+        "bodyTypes": [
+          "kombi",
+          "suv",
+          "minivan"
+        ],
+        "priceMax": 3000
+      },
+      "tool": "searchCars",
+      "modelTool": "searchCars",
+      "modelParams": {
+        "bodyTypes": [
+          "dostawczy",
+          "kombi"
+        ],
+        "priceDropped": true,
+        "limit": 30000
+      },
+      "previousParams": {},
+      "userAction": "new_search",
+      "removedFields": [],
+      "appliedParams": {
+        "brands": null,
+        "model": null,
+        "yearMin": null,
+        "yearMax": null,
+        "priceMin": null,
+        "priceMax": 3000,
+        "mileageMax": null,
+        "horsepowerMin": null,
+        "horsepowerMax": null,
+        "fuelTypes": null,
+        "bodyTypes": [
+          "kombi",
+          "suv",
+          "minivan"
+        ],
+        "transmission": null,
+        "colors": null,
+        "city": null,
+        "priceDropped": null,
+        "sort": null
+      },
+      "corrections": [
+        {
+          "field": "bodyTypes",
+          "from": [
+            "dostawczy",
+            "kombi"
+          ],
+          "to": [
+            "kombi",
+            "suv",
+            "minivan"
+          ],
+          "rule": "для семьи подходят kombi, suv и minivan"
+        },
+        {
+          "field": "priceDropped",
+          "from": true,
+          "to": null,
+          "rule": "priceDropped: никто не называл"
+        },
+        {
+          "field": "limit",
+          "from": 6,
+          "to": null,
+          "rule": "limit: никто не называл"
+        },
+        {
+          "field": "priceMax",
+          "from": null,
+          "to": 3000,
+          "rule": "price из текста"
+        }
+      ],
+      "sql": {
+        "where": "body_type = ANY($1) AND price_zl <= $2",
+        "params": [
+          [
+            "kombi",
+            "suv",
+            "minivan"
+          ],
+          3000
+        ]
+      },
+      "resultCount": 0,
+      "cardsCount": 0,
+      "sampleCards": [],
+      "answer": "Машин с такими условиями нет (≤ 3000 zł, универсал, внедорожник, минивэн). Попробуй изменить один фильтр. Без одного фильтра нашлось бы 3683. Убрать фильтр цены?",
+      "error": null,
+      "elapsedMs": 3802,
+      "passed": true,
+      "issues": []
+    },
+    {
+      "id": "dialog-zero-remove-ru-2",
+      "language": "ru",
+      "question": "убери",
+      "previous": [
+        "user: покажи семейную машину до 3000 злотых",
+        "assistant: Машин с такими условиями нет (≤ 3000 zł, универсал, внедорожник, минивэн). Попробуй изменить один фильтр. Без одного фильтра нашлось бы 3683. Убрать фильтр цены?"
+      ],
+      "expectedTool": "searchCars",
+      "expectedFilters": {
+        "bodyTypes": [
+          "kombi",
+          "suv",
+          "minivan"
+        ]
+      },
+      "tool": "searchCars",
+      "modelTool": "none",
+      "modelParams": {},
+      "previousParams": {
+        "priceMax": 3000,
+        "bodyTypes": [
+          "kombi",
+          "suv",
+          "minivan"
+        ]
+      },
+      "userAction": "accept_remove_offer",
+      "removedFields": [
+        "priceMax"
+      ],
+      "appliedParams": {
+        "brands": null,
+        "model": null,
+        "yearMin": null,
+        "yearMax": null,
+        "priceMin": null,
+        "priceMax": null,
+        "mileageMax": null,
+        "horsepowerMin": null,
+        "horsepowerMax": null,
+        "fuelTypes": null,
+        "bodyTypes": [
+          "kombi",
+          "suv",
+          "minivan"
+        ],
+        "transmission": null,
+        "colors": null,
+        "city": null,
+        "priceDropped": null,
+        "sort": null
+      },
+      "corrections": [
+        {
+          "field": "tool",
+          "from": "none",
+          "to": "searchCars",
+          "rule": "инструмент определён по тексту сообщения"
+        },
+        {
+          "field": "limit",
+          "from": 6,
+          "to": null,
+          "rule": "limit: никто не называл"
+        },
+        {
+          "field": "bodyTypes",
+          "from": null,
+          "to": [
+            "kombi",
+            "suv",
+            "minivan"
+          ],
+          "rule": "bodyTypes: из прошлого поиска"
+        },
+        {
+          "field": "priceMax",
+          "from": 3000,
+          "to": null,
+          "rule": "принято предложение снять фильтр (price)"
+        }
+      ],
+      "sql": {
+        "where": "body_type = ANY($1)",
+        "params": [
+          [
+            "kombi",
+            "suv",
+            "minivan"
+          ]
+        ]
+      },
+      "resultCount": 3683,
+      "cardsCount": 6,
+      "sampleCards": [
+        {
+          "name": "Škoda Karoq I 1.5 TSI 150 KM L&K",
+          "body": "suv",
+          "color": "niebieski",
+          "price": 142000,
+          "prevPrice": null
+        },
+        {
+          "name": "Tesla Model Y Juniper RWD 299 KM",
+          "body": "suv",
+          "color": "srebrny",
+          "price": 160300,
+          "prevPrice": null
+        },
+        {
+          "name": "Audi Q7 4M 3.0 TFSI 333 KM Advanced",
+          "body": "suv",
+          "color": "czerwony",
+          "price": 363000,
+          "prevPrice": null
+        }
+      ],
+      "answer": "Найдено машин: 3683 (универсал, внедорожник, минивэн). Карточки ниже.",
+      "error": null,
+      "elapsedMs": 1585,
+      "passed": true,
+      "issues": []
+    },
+    {
+      "id": "dialog-zero-remove-ru-3",
+      "language": "ru",
+      "question": "покажи семейную машину",
+      "previous": [
+        "user: покажи семейную машину до 3000 злотых",
+        "assistant: Машин с такими условиями нет (≤ 3000 zł, универсал, внедорожник, минивэн). Попробуй изменить один фильтр. Без одного фильтра нашлось бы 3683. Убрать фильтр цены?",
+        "user: убери",
+        "assistant: Найдено машин: 3683 (универсал, внедорожник, минивэн). Карточки ниже."
+      ],
+      "expectedTool": "searchCars",
+      "expectedFilters": {
+        "bodyTypes": [
+          "kombi",
+          "suv",
+          "minivan"
+        ]
+      },
+      "tool": "searchCars",
+      "modelTool": "searchCars",
+      "modelParams": {
+        "bodyTypes": [
+          "kombi",
+          "suv",
+          "minivan"
+        ],
+        "colors": [
+          "czerwony"
+        ],
+        "priceDropped": true,
+        "sort": "price_asc"
+      },
+      "previousParams": {
+        "bodyTypes": [
+          "kombi",
+          "suv",
+          "minivan"
+        ]
+      },
+      "userAction": "refine",
+      "removedFields": [],
+      "appliedParams": {
+        "brands": null,
+        "model": null,
+        "yearMin": null,
+        "yearMax": null,
+        "priceMin": null,
+        "priceMax": null,
+        "mileageMax": null,
+        "horsepowerMin": null,
+        "horsepowerMax": null,
+        "fuelTypes": null,
+        "bodyTypes": [
+          "kombi",
+          "suv",
+          "minivan"
+        ],
+        "transmission": null,
+        "colors": null,
+        "city": null,
+        "priceDropped": null,
+        "sort": null
+      },
+      "corrections": [
+        {
+          "field": "colors",
+          "from": [
+            "czerwony"
+          ],
+          "to": null,
+          "rule": "colors: никто не называл"
+        },
+        {
+          "field": "priceDropped",
+          "from": true,
+          "to": null,
+          "rule": "priceDropped: никто не называл"
+        },
+        {
+          "field": "sort",
+          "from": "price_asc",
+          "to": null,
+          "rule": "sort: никто не называл"
+        },
+        {
+          "field": "limit",
+          "from": 6,
+          "to": null,
+          "rule": "limit: никто не называл"
+        }
+      ],
+      "sql": {
+        "where": "body_type = ANY($1)",
+        "params": [
+          [
+            "kombi",
+            "suv",
+            "minivan"
+          ]
+        ]
+      },
+      "resultCount": 3683,
+      "cardsCount": 6,
+      "sampleCards": [
+        {
+          "name": "Škoda Karoq I 1.5 TSI 150 KM L&K",
+          "body": "suv",
+          "color": "niebieski",
+          "price": 142000,
+          "prevPrice": null
+        },
+        {
+          "name": "Tesla Model Y Juniper RWD 299 KM",
+          "body": "suv",
+          "color": "srebrny",
+          "price": 160300,
+          "prevPrice": null
+        },
+        {
+          "name": "Audi Q7 4M 3.0 TFSI 333 KM Advanced",
+          "body": "suv",
+          "color": "czerwony",
+          "price": 363000,
+          "prevPrice": null
+        }
+      ],
+      "answer": "Найдено машин: 3683 (универсал, внедорожник, минивэн). Карточки ниже.",
+      "error": null,
+      "elapsedMs": 4708,
+      "passed": true,
+      "issues": []
+    },
+    {
+      "id": "dialog-zero-remove-en-1",
+      "language": "en",
+      "question": "show me a family car under 3000 zł",
+      "previous": [],
+      "expectedTool": "searchCars",
+      "expectedFilters": {
+        "bodyTypes": [
+          "kombi",
+          "suv",
+          "minivan"
+        ],
+        "priceMax": 3000
+      },
+      "tool": "searchCars",
+      "modelTool": "searchCars",
+      "modelParams": {
+        "bodyTypes": [
+          "dostawczy",
+          "kombi"
+        ],
+        "priceDropped": true,
+        "limit": 30000
+      },
+      "previousParams": {},
+      "userAction": "new_search",
+      "removedFields": [],
+      "appliedParams": {
+        "brands": null,
+        "model": null,
+        "yearMin": null,
+        "yearMax": null,
+        "priceMin": null,
+        "priceMax": 3000,
+        "mileageMax": null,
+        "horsepowerMin": null,
+        "horsepowerMax": null,
+        "fuelTypes": null,
+        "bodyTypes": [
+          "kombi",
+          "suv",
+          "minivan"
+        ],
+        "transmission": null,
+        "colors": null,
+        "city": null,
+        "priceDropped": null,
+        "sort": null
+      },
+      "corrections": [
+        {
+          "field": "bodyTypes",
+          "from": [
+            "dostawczy",
+            "kombi"
+          ],
+          "to": [
+            "kombi",
+            "suv",
+            "minivan"
+          ],
+          "rule": "для семьи подходят kombi, suv и minivan"
+        },
+        {
+          "field": "priceDropped",
+          "from": true,
+          "to": null,
+          "rule": "priceDropped: никто не называл"
+        },
+        {
+          "field": "limit",
+          "from": 6,
+          "to": null,
+          "rule": "limit: никто не называл"
+        },
+        {
+          "field": "priceMax",
+          "from": null,
+          "to": 3000,
+          "rule": "price из текста"
+        }
+      ],
+      "sql": {
+        "where": "body_type = ANY($1) AND price_zl <= $2",
+        "params": [
+          [
+            "kombi",
+            "suv",
+            "minivan"
+          ],
+          3000
+        ]
+      },
+      "resultCount": 0,
+      "cardsCount": 0,
+      "sampleCards": [],
+      "answer": "No cars matched (≤ 3000 zł, wagon, SUV, minivan). Try changing one filter. Without one filter there would be 3683. Remove the price filter?",
+      "error": null,
+      "elapsedMs": 3771,
+      "passed": true,
+      "issues": []
+    },
+    {
+      "id": "dialog-zero-remove-en-2",
+      "language": "en",
+      "question": "remove it",
+      "previous": [
+        "user: show me a family car under 3000 zł",
+        "assistant: No cars matched (≤ 3000 zł, wagon, SUV, minivan). Try changing one filter. Without one filter there would be 3683. Remove the price filter?"
+      ],
+      "expectedTool": "searchCars",
+      "expectedFilters": {
+        "bodyTypes": [
+          "kombi",
+          "suv",
+          "minivan"
+        ]
+      },
+      "tool": "searchCars",
+      "modelTool": "searchCars",
+      "modelParams": {
+        "priceMax": 30000,
+        "bodyTypes": [
+          "kombi",
+          "dostawczy"
+        ],
+        "priceDropped": true
+      },
+      "previousParams": {
+        "priceMax": 3000,
+        "bodyTypes": [
+          "kombi",
+          "suv",
+          "minivan"
+        ]
+      },
+      "userAction": "accept_remove_offer",
+      "removedFields": [
+        "priceMax"
+      ],
+      "appliedParams": {
+        "brands": null,
+        "model": null,
+        "yearMin": null,
+        "yearMax": null,
+        "priceMin": null,
+        "priceMax": null,
+        "mileageMax": null,
+        "horsepowerMin": null,
+        "horsepowerMax": null,
+        "fuelTypes": null,
+        "bodyTypes": [
+          "kombi",
+          "suv",
+          "minivan"
+        ],
+        "transmission": null,
+        "colors": null,
+        "city": null,
+        "priceDropped": null,
+        "sort": null
+      },
+      "corrections": [
+        {
+          "field": "priceMax",
+          "from": 30000,
+          "to": null,
+          "rule": "принято предложение снять фильтр (price)"
+        },
+        {
+          "field": "bodyTypes",
+          "from": [
+            "kombi",
+            "dostawczy"
+          ],
+          "to": [
+            "kombi",
+            "suv",
+            "minivan"
+          ],
+          "rule": "bodyTypes: из прошлого поиска"
+        },
+        {
+          "field": "priceDropped",
+          "from": true,
+          "to": null,
+          "rule": "priceDropped: никто не называл"
+        },
+        {
+          "field": "limit",
+          "from": 6,
+          "to": null,
+          "rule": "limit: никто не называл"
+        }
+      ],
+      "sql": {
+        "where": "body_type = ANY($1)",
+        "params": [
+          [
+            "kombi",
+            "suv",
+            "minivan"
+          ]
+        ]
+      },
+      "resultCount": 3683,
+      "cardsCount": 6,
+      "sampleCards": [
+        {
+          "name": "Škoda Karoq I 1.5 TSI 150 KM L&K",
+          "body": "suv",
+          "color": "niebieski",
+          "price": 142000,
+          "prevPrice": null
+        },
+        {
+          "name": "Tesla Model Y Juniper RWD 299 KM",
+          "body": "suv",
+          "color": "srebrny",
+          "price": 160300,
+          "prevPrice": null
+        },
+        {
+          "name": "Audi Q7 4M 3.0 TFSI 333 KM Advanced",
+          "body": "suv",
+          "color": "czerwony",
+          "price": 363000,
+          "prevPrice": null
+        }
+      ],
+      "answer": "Found 3683 cars (wagon, SUV, minivan). The cards are below.",
+      "error": null,
+      "elapsedMs": 3933,
+      "passed": true,
+      "issues": []
+    },
+    {
+      "id": "dialog-zero-remove-en-3",
+      "language": "en",
+      "question": "show me a family car",
+      "previous": [
+        "user: show me a family car under 3000 zł",
+        "assistant: No cars matched (≤ 3000 zł, wagon, SUV, minivan). Try changing one filter. Without one filter there would be 3683. Remove the price filter?",
+        "user: remove it",
+        "assistant: Found 3683 cars (wagon, SUV, minivan). The cards are below."
+      ],
+      "expectedTool": "searchCars",
+      "expectedFilters": {
+        "bodyTypes": [
+          "kombi",
+          "suv",
+          "minivan"
+        ]
+      },
+      "tool": "searchCars",
+      "modelTool": "none",
+      "modelParams": {},
+      "previousParams": {
+        "bodyTypes": [
+          "kombi",
+          "suv",
+          "minivan"
+        ]
+      },
+      "userAction": "refine",
+      "removedFields": [],
+      "appliedParams": {
+        "brands": null,
+        "model": null,
+        "yearMin": null,
+        "yearMax": null,
+        "priceMin": null,
+        "priceMax": null,
+        "mileageMax": null,
+        "horsepowerMin": null,
+        "horsepowerMax": null,
+        "fuelTypes": null,
+        "bodyTypes": [
+          "kombi",
+          "suv",
+          "minivan"
+        ],
+        "transmission": null,
+        "colors": null,
+        "city": null,
+        "priceDropped": null,
+        "sort": null
+      },
+      "corrections": [
+        {
+          "field": "tool",
+          "from": "none",
+          "to": "searchCars",
+          "rule": "инструмент определён по тексту сообщения"
+        },
+        {
+          "field": "limit",
+          "from": 6,
+          "to": null,
+          "rule": "limit: никто не называл"
+        },
+        {
+          "field": "bodyTypes",
+          "from": null,
+          "to": [
+            "kombi",
+            "suv",
+            "minivan"
+          ],
+          "rule": "для семьи подходят kombi, suv и minivan"
+        }
+      ],
+      "sql": {
+        "where": "body_type = ANY($1)",
+        "params": [
+          [
+            "kombi",
+            "suv",
+            "minivan"
+          ]
+        ]
+      },
+      "resultCount": 3683,
+      "cardsCount": 6,
+      "sampleCards": [
+        {
+          "name": "Škoda Karoq I 1.5 TSI 150 KM L&K",
+          "body": "suv",
+          "color": "niebieski",
+          "price": 142000,
+          "prevPrice": null
+        },
+        {
+          "name": "Tesla Model Y Juniper RWD 299 KM",
+          "body": "suv",
+          "color": "srebrny",
+          "price": 160300,
+          "prevPrice": null
+        },
+        {
+          "name": "Audi Q7 4M 3.0 TFSI 333 KM Advanced",
+          "body": "suv",
+          "color": "czerwony",
+          "price": 363000,
+          "prevPrice": null
+        }
+      ],
+      "answer": "Found 3683 cars (wagon, SUV, minivan). The cards are below.",
+      "error": null,
+      "elapsedMs": 1823,
+      "passed": true,
+      "issues": []
+    },
+    {
+      "id": "dialog-clarify-no-offer-pl-1",
+      "language": "pl",
+      "question": "Pokaż BMW do 50000 zł",
+      "previous": [],
+      "expectedTool": "searchCars",
+      "expectedFilters": {
+        "brands": [
+          "bmw"
+        ],
+        "priceMax": 50000
+      },
+      "tool": "searchCars",
+      "modelTool": "searchCars",
+      "modelParams": {
+        "brands": [
+          "bmw"
+        ],
+        "priceMax": 50000
+      },
+      "previousParams": {},
+      "userAction": "new_search",
+      "removedFields": [],
+      "appliedParams": {
+        "brands": [
+          "bmw"
+        ],
+        "model": null,
+        "yearMin": null,
+        "yearMax": null,
+        "priceMin": null,
+        "priceMax": 50000,
+        "mileageMax": null,
+        "horsepowerMin": null,
+        "horsepowerMax": null,
+        "fuelTypes": null,
+        "bodyTypes": null,
+        "transmission": null,
+        "colors": null,
+        "city": null,
+        "priceDropped": null,
+        "sort": null
+      },
+      "corrections": [
+        {
+          "field": "limit",
+          "from": 6,
+          "to": null,
+          "rule": "limit: никто не называл"
+        }
+      ],
+      "sql": {
+        "where": "brand = ANY($1) AND price_zl <= $2",
+        "params": [
+          [
+            "bmw"
+          ],
+          50000
+        ]
+      },
+      "resultCount": 384,
+      "cardsCount": 6,
+      "sampleCards": [
+        {
+          "name": "BMW X1 F48 sDrive18d 150 KM Advantage",
+          "body": "suv",
+          "color": "brązowy",
+          "price": 48100,
+          "prevPrice": 51800
+        },
+        {
+          "name": "BMW X1 F48 sDrive18i 136 KM M Sport",
+          "body": "suv",
+          "color": "srebrny",
+          "price": 47900,
+          "prevPrice": null
+        },
+        {
+          "name": "BMW Seria 1 F20 120d 184 KM Sport Line",
+          "body": "hatchback",
+          "color": "niebieski",
+          "price": 47200,
+          "prevPrice": null
+        }
+      ],
+      "answer": "Znaleziono ofert: 384 (BMW, ≤ 50 000 zł). Karty aut są poniżej.",
+      "error": null,
+      "elapsedMs": 3287,
+      "passed": true,
+      "issues": []
+    },
+    {
+      "id": "dialog-clarify-no-offer-pl-2",
+      "language": "pl",
+      "question": "usuń",
+      "previous": [
+        "user: Pokaż BMW do 50000 zł",
+        "assistant: Znaleziono ofert: 384 (BMW, ≤ 50 000 zł). Karty aut są poniżej."
+      ],
+      "expectedTool": "none",
+      "expectedFilters": {},
+      "tool": "none",
+      "modelTool": "none",
+      "modelParams": null,
+      "previousParams": null,
+      "userAction": null,
+      "removedFields": [],
+      "appliedParams": null,
+      "corrections": [],
+      "sql": null,
+      "resultCount": null,
+      "cardsCount": 0,
+      "sampleCards": [],
+      "answer": "Nie wiem, który filtr usunąć. Aktywne filtry: BMW, ≤ 50 000 zł. Napisz nazwę filtra (np. cena, miasto, kolor).",
+      "error": null,
+      "elapsedMs": 23,
+      "passed": true,
+      "issues": []
+    },
+    {
+      "id": "dialog-new-purpose-cargo-pl-1",
+      "language": "pl",
+      "question": "Pokaż Audi do 15000 zł",
+      "previous": [],
+      "expectedTool": "searchCars",
+      "expectedFilters": {
+        "brands": [
+          "audi"
+        ],
+        "priceMax": 15000
+      },
+      "tool": "searchCars",
+      "modelTool": "searchCars",
+      "modelParams": {
+        "brands": [
+          "audi"
+        ],
+        "priceMax": 15000
+      },
+      "previousParams": {},
+      "userAction": "new_search",
+      "removedFields": [],
+      "appliedParams": {
+        "brands": [
+          "audi"
+        ],
+        "model": null,
+        "yearMin": null,
+        "yearMax": null,
+        "priceMin": null,
+        "priceMax": 15000,
+        "mileageMax": null,
+        "horsepowerMin": null,
+        "horsepowerMax": null,
+        "fuelTypes": null,
+        "bodyTypes": null,
+        "transmission": null,
+        "colors": null,
+        "city": null,
+        "priceDropped": null,
+        "sort": null
+      },
+      "corrections": [
+        {
+          "field": "limit",
+          "from": 6,
+          "to": null,
+          "rule": "limit: никто не называл"
+        }
+      ],
+      "sql": {
+        "where": "brand = ANY($1) AND price_zl <= $2",
+        "params": [
+          [
+            "audi"
+          ],
+          15000
+        ]
+      },
+      "resultCount": 106,
+      "cardsCount": 6,
+      "sampleCards": [
+        {
+          "name": "Audi A3 8P 1.9 TDI 105 KM S line",
+          "body": "hatchback",
+          "color": "niebieski",
+          "price": 14400,
+          "prevPrice": null
+        },
+        {
+          "name": "Audi A3 8P 1.6 MPI 102 KM Ambition",
+          "body": "hatchback",
+          "color": "niebieski",
+          "price": 14100,
+          "prevPrice": null
+        },
+        {
+          "name": "AUDI Q5",
+          "body": "dostawczy",
+          "color": "niebieski",
+          "price": 14400,
+          "prevPrice": null
+        }
+      ],
+      "answer": "Znaleziono ofert: 106 (Audi, ≤ 15 000 zł). Karty aut są poniżej.",
+      "error": null,
+      "elapsedMs": 3098,
+      "passed": true,
+      "issues": []
+    },
+    {
+      "id": "dialog-new-purpose-cargo-pl-2",
+      "language": "pl",
+      "question": "pokaż mi samochody do przewożenia sprzętu",
+      "previous": [
+        "user: Pokaż Audi do 15000 zł",
+        "assistant: Znaleziono ofert: 106 (Audi, ≤ 15 000 zł). Karty aut są poniżej."
+      ],
+      "expectedTool": "searchCars",
+      "expectedFilters": {
+        "bodyTypes": [
+          "dostawczy",
+          "kombi"
+        ]
+      },
+      "tool": "searchCars",
+      "modelTool": "none",
+      "modelParams": {
+        "brands": [],
+        "priceMax": 0,
+        "city": "",
+        "priceDropped": false,
+        "limit": 0
+      },
+      "previousParams": {
+        "brands": [
+          "audi"
+        ],
+        "priceMax": 15000
+      },
+      "userAction": "new_search",
+      "removedFields": [
+        "brands",
+        "priceMax"
+      ],
+      "appliedParams": {
+        "brands": null,
+        "model": null,
+        "yearMin": null,
+        "yearMax": null,
+        "priceMin": null,
+        "priceMax": null,
+        "mileageMax": null,
+        "horsepowerMin": null,
+        "horsepowerMax": null,
+        "fuelTypes": null,
+        "bodyTypes": [
+          "dostawczy",
+          "kombi"
+        ],
+        "transmission": null,
+        "colors": null,
+        "city": null,
+        "priceDropped": null,
+        "sort": null
+      },
+      "corrections": [
+        {
+          "field": "tool",
+          "from": "none",
+          "to": "searchCars",
+          "rule": "инструмент определён по тексту сообщения"
+        },
+        {
+          "field": "priceMax",
+          "from": 0,
+          "to": null,
+          "rule": "сброс старых фильтров для нового поиска"
+        },
+        {
+          "field": "priceDropped",
+          "from": false,
+          "to": null,
+          "rule": "priceDropped: никто не называл"
+        },
+        {
+          "field": "limit",
+          "from": 6,
+          "to": null,
+          "rule": "limit: никто не называл"
+        },
+        {
+          "field": "bodyTypes",
+          "from": null,
+          "to": [
+            "dostawczy",
+            "kombi"
+          ],
+          "rule": "для перевозки оборудования подходят dostawczy и kombi"
+        },
+        {
+          "field": "brands",
+          "from": [
+            "audi"
+          ],
+          "to": null,
+          "rule": "сброс старых фильтров для нового поиска"
+        }
+      ],
+      "sql": {
+        "where": "body_type = ANY($1)",
+        "params": [
+          [
+            "dostawczy",
+            "kombi"
+          ]
+        ]
+      },
+      "resultCount": 7691,
+      "cardsCount": 6,
+      "sampleCards": [
+        {
+          "name": "Fiat Tipo II 1.0 T3 100 KM Easy",
+          "body": "kombi",
+          "color": "zielony",
+          "price": 63900,
+          "prevPrice": 66800
+        },
+        {
+          "name": "Dacia Jogger I 1.0 TCe 110 KM Comfort",
+          "body": "kombi",
+          "color": "biały",
+          "price": 74800,
+          "prevPrice": null
+        },
+        {
+          "name": "Volvo V60 II T5 245 KM Ultimate",
+          "body": "kombi",
+          "color": "brązowy",
+          "price": 230000,
+          "prevPrice": null
+        }
+      ],
+      "answer": "Pojemność bagażnika i ładowność nie są zapisane w bazie, więc wyniki są dobrane według nadwozia (dostawczy / kombi). Znaleziono ofert: 7691 (dostawczy, kombi). Karty aut są poniżej. Szukasz kombi na mniejszy sprzęt czy samochodu dostawczego?",
+      "error": null,
+      "elapsedMs": 4045,
+      "passed": true,
+      "issues": []
+    },
+    {
+      "id": "dialog-new-purpose-cargo-pl-3",
+      "language": "pl",
+      "question": "dostawczy",
+      "previous": [
+        "user: Pokaż Audi do 15000 zł",
+        "assistant: Znaleziono ofert: 106 (Audi, ≤ 15 000 zł). Karty aut są poniżej.",
+        "user: pokaż mi samochody do przewożenia sprzętu",
+        "assistant: Pojemność bagażnika i ładowność nie są zapisane w bazie, więc wyniki są dobrane według nadwozia (dostawczy / kombi). Znaleziono ofert: 7691 (dostawczy, kombi). Karty aut są poniżej. Szukasz kombi na mniejszy sprzęt czy samochodu dostawczego?"
+      ],
+      "expectedTool": "searchCars",
+      "expectedFilters": {
+        "bodyTypes": [
+          "dostawczy"
+        ]
+      },
+      "tool": "searchCars",
+      "modelTool": "searchCars",
+      "modelParams": {
+        "bodyTypes": [
+          "dostawczy",
+          "kombi"
+        ],
+        "priceDropped": true
+      },
+      "previousParams": {
+        "bodyTypes": [
+          "dostawczy",
+          "kombi"
+        ]
+      },
+      "userAction": "refine",
+      "removedFields": [],
+      "appliedParams": {
+        "brands": null,
+        "model": null,
+        "yearMin": null,
+        "yearMax": null,
+        "priceMin": null,
+        "priceMax": null,
+        "mileageMax": null,
+        "horsepowerMin": null,
+        "horsepowerMax": null,
+        "fuelTypes": null,
+        "bodyTypes": [
+          "dostawczy"
+        ],
+        "transmission": null,
+        "colors": null,
+        "city": null,
+        "priceDropped": null,
+        "sort": null
+      },
+      "corrections": [
+        {
+          "field": "bodyTypes",
+          "from": [
+            "dostawczy",
+            "kombi"
+          ],
+          "to": [
+            "dostawczy"
+          ],
+          "rule": "кузов из текста"
+        },
+        {
+          "field": "priceDropped",
+          "from": true,
+          "to": null,
+          "rule": "priceDropped: никто не называл"
+        },
+        {
+          "field": "limit",
+          "from": 6,
+          "to": null,
+          "rule": "limit: никто не называл"
+        }
+      ],
+      "sql": {
+        "where": "body_type = ANY($1)",
+        "params": [
+          [
+            "dostawczy"
+          ]
+        ]
+      },
+      "resultCount": 6120,
+      "cardsCount": 6,
+      "sampleCards": [
+        {
+          "name": "IVECO/IZOTERMY TIM 50C35",
+          "body": "dostawczy",
+          "color": "biały",
+          "price": 84900,
+          "prevPrice": null
+        },
+        {
+          "name": "FIAT DUCATO",
+          "body": "dostawczy",
+          "color": "biały",
+          "price": 98600,
+          "prevPrice": null
+        },
+        {
+          "name": "FIAT FIAT DUCATO",
+          "body": "dostawczy",
+          "color": "szary",
+          "price": 91900,
+          "prevPrice": null
+        }
+      ],
+      "answer": "Znaleziono ofert: 6120 (dostawczy). Karty aut są poniżej.",
+      "error": null,
+      "elapsedMs": 3178,
+      "passed": true,
+      "issues": []
+    },
+    {
+      "id": "dialog-discounts-ru-1",
+      "language": "ru",
+      "question": "Покажи чёрные Audi",
+      "previous": [],
+      "expectedTool": "searchCars",
+      "expectedFilters": {
+        "brands": [
+          "audi"
+        ],
+        "colors": [
+          "czarny"
+        ]
+      },
+      "tool": "searchCars",
+      "modelTool": "searchCars",
+      "modelParams": {
+        "brands": [
+          "audi"
+        ],
+        "colors": [
+          "czerwony"
+        ],
+        "priceDropped": true,
+        "limit": 30000
+      },
+      "previousParams": {},
+      "userAction": "new_search",
+      "removedFields": [],
+      "appliedParams": {
+        "brands": [
+          "audi"
+        ],
+        "model": null,
+        "yearMin": null,
+        "yearMax": null,
+        "priceMin": null,
+        "priceMax": null,
+        "mileageMax": null,
+        "horsepowerMin": null,
+        "horsepowerMax": null,
+        "fuelTypes": null,
+        "bodyTypes": null,
+        "transmission": null,
+        "colors": [
+          "czarny"
+        ],
+        "city": null,
+        "priceDropped": null,
+        "sort": null
+      },
+      "corrections": [
+        {
+          "field": "colors",
+          "from": [
+            "czerwony"
+          ],
+          "to": [
+            "czarny"
+          ],
+          "rule": "цвет из текста"
+        },
+        {
+          "field": "priceDropped",
+          "from": true,
+          "to": null,
+          "rule": "priceDropped: никто не называл"
+        },
+        {
+          "field": "limit",
+          "from": 6,
+          "to": null,
+          "rule": "limit: никто не называл"
+        }
+      ],
+      "sql": {
+        "where": "brand = ANY($1) AND color = ANY($2)",
+        "params": [
+          [
+            "audi"
+          ],
+          [
+            "czarny"
+          ]
+        ]
+      },
+      "resultCount": 78,
+      "cardsCount": 6,
+      "sampleCards": [
+        {
+          "name": "Audi Q5 FY 2.0 TDI 190 KM Sport",
+          "body": "suv",
+          "color": "czarny",
+          "price": 119300,
+          "prevPrice": null
+        },
+        {
+          "name": "Audi Q5 FY 2.0 TFSI 252 KM S line",
+          "body": "suv",
+          "color": "czarny",
+          "price": 78000,
+          "prevPrice": null
+        },
+        {
+          "name": "Audi Q5 FY 2.0 TFSI 252 KM LPG S line",
+          "body": "suv",
+          "color": "czarny",
+          "price": 88600,
+          "prevPrice": null
+        }
+      ],
+      "answer": "Найдено машин: 78 (Audi, чёрный). Карточки ниже.",
+      "error": null,
+      "elapsedMs": 4127,
+      "passed": true,
+      "issues": []
+    },
+    {
+      "id": "dialog-discounts-ru-2",
+      "language": "ru",
+      "question": "покажи только на скидках",
+      "previous": [
+        "user: Покажи чёрные Audi",
+        "assistant: Найдено машин: 78 (Audi, чёрный). Карточки ниже."
+      ],
+      "expectedTool": "searchCars",
+      "expectedFilters": {
+        "brands": [
+          "audi"
+        ],
+        "colors": [
+          "czarny"
+        ],
+        "priceDropped": true
+      },
+      "tool": "searchCars",
+      "modelTool": "searchCars",
+      "modelParams": {
+        "brands": [],
+        "colors": [
+          "czerwony"
+        ],
+        "priceDropped": true,
+        "limit": 30000
+      },
+      "previousParams": {
+        "brands": [
+          "audi"
+        ],
+        "colors": [
+          "czarny"
+        ]
+      },
+      "userAction": "refine",
+      "removedFields": [],
+      "appliedParams": {
+        "brands": [
+          "audi"
+        ],
+        "model": null,
+        "yearMin": null,
+        "yearMax": null,
+        "priceMin": null,
+        "priceMax": null,
+        "mileageMax": null,
+        "horsepowerMin": null,
+        "horsepowerMax": null,
+        "fuelTypes": null,
+        "bodyTypes": null,
+        "transmission": null,
+        "colors": [
+          "czarny"
+        ],
+        "city": null,
+        "priceDropped": true,
+        "sort": null
+      },
+      "corrections": [
+        {
+          "field": "brands",
+          "from": [],
+          "to": [
+            "audi"
+          ],
+          "rule": "brands: из прошлого поиска"
+        },
+        {
+          "field": "colors",
+          "from": [
+            "czerwony"
+          ],
+          "to": [
+            "czarny"
+          ],
+          "rule": "colors: из прошлого поиска"
+        },
+        {
+          "field": "limit",
+          "from": 6,
+          "to": null,
+          "rule": "limit: никто не называл"
+        }
+      ],
+      "sql": {
+        "where": "brand = ANY($1) AND color = ANY($2) AND previous_price_zl IS NOT NULL AND price_zl < previous_price_zl",
+        "params": [
+          [
+            "audi"
+          ],
+          [
+            "czarny"
+          ]
+        ]
+      },
+      "resultCount": 7,
+      "cardsCount": 6,
+      "sampleCards": [
+        {
+          "name": "Audi A4 B7 2.0 TDI 143 KM Ambition",
+          "body": "kombi",
+          "color": "czarny",
+          "price": 16100,
+          "prevPrice": 16900
+        },
+        {
+          "name": "Audi A4 B7 2.0 TDI 143 KM Attraction",
+          "body": "kombi",
+          "color": "czarny",
+          "price": 13500,
+          "prevPrice": 14300
+        },
+        {
+          "name": "Audi A4 B7 2.0 TDI 143 KM Ambition",
+          "body": "kombi",
+          "color": "czarny",
+          "price": 15400,
+          "prevPrice": 16300
+        }
+      ],
+      "answer": "Найдено машин: 7 (Audi, чёрный, цена снижена). Карточки ниже. Показаны объявления с зафиксированным снижением цены.",
+      "error": null,
+      "elapsedMs": 3955,
+      "passed": true,
+      "issues": []
+    },
+    {
+      "id": "dialog-brand-change-1",
+      "language": "ru",
+      "question": "Покажи BMW до 60000 злотых",
+      "previous": [],
+      "expectedTool": "searchCars",
+      "expectedFilters": {
+        "brands": [
+          "bmw"
+        ],
+        "priceMax": 60000
+      },
+      "tool": "searchCars",
+      "modelTool": "searchCars",
+      "modelParams": {
+        "brands": [
+          "bmw"
+        ],
+        "priceMax": 60000,
+        "bodyTypes": [
+          "dostawczy",
+          "kombi"
+        ]
+      },
+      "previousParams": {},
+      "userAction": "new_search",
+      "removedFields": [],
+      "appliedParams": {
+        "brands": [
+          "bmw"
+        ],
+        "model": null,
+        "yearMin": null,
+        "yearMax": null,
+        "priceMin": null,
+        "priceMax": 60000,
+        "mileageMax": null,
+        "horsepowerMin": null,
+        "horsepowerMax": null,
+        "fuelTypes": null,
+        "bodyTypes": null,
+        "transmission": null,
+        "colors": null,
+        "city": null,
+        "priceDropped": null,
+        "sort": null
+      },
+      "corrections": [
+        {
+          "field": "bodyTypes",
+          "from": [
+            "dostawczy",
+            "kombi"
+          ],
+          "to": null,
+          "rule": "bodyTypes: никто не называл"
+        },
+        {
+          "field": "limit",
+          "from": 6,
+          "to": null,
+          "rule": "limit: никто не называл"
+        }
+      ],
+      "sql": {
+        "where": "brand = ANY($1) AND price_zl <= $2",
+        "params": [
+          [
+            "bmw"
+          ],
+          60000
+        ]
+      },
+      "resultCount": 419,
+      "cardsCount": 6,
+      "sampleCards": [
+        {
+          "name": "BMW Seria 1 F40 118i 136 KM M Sport",
+          "body": "hatchback",
+          "color": "niebieski",
+          "price": 57200,
+          "prevPrice": null
+        },
+        {
+          "name": "BMW X1 F48 sDrive18d 150 KM Advantage",
+          "body": "suv",
+          "color": "brązowy",
+          "price": 48100,
+          "prevPrice": 51800
+        },
+        {
+          "name": "BMW X1 F48 sDrive18i 136 KM Sport Line",
+          "body": "suv",
+          "color": "beżowy",
+          "price": 53300,
+          "prevPrice": 57000
+        }
+      ],
+      "answer": "Найдено машин: 419 (BMW, ≤ 60 000 zł). Карточки ниже.",
+      "error": null,
+      "elapsedMs": 3941,
+      "passed": true,
+      "issues": []
+    },
+    {
+      "id": "dialog-brand-change-2",
+      "language": "ru",
+      "question": "А теперь Toyota",
+      "previous": [
+        "user: Покажи BMW до 60000 злотых",
+        "assistant: Найдено машин: 419 (BMW, ≤ 60 000 zł). Карточки ниже."
+      ],
+      "expectedTool": "searchCars",
+      "expectedFilters": {
+        "brands": [
+          "toyota"
+        ],
+        "priceMax": 60000
+      },
+      "tool": "searchCars",
+      "modelTool": "searchCars",
+      "modelParams": {
+        "brands": [
+          "toyota"
+        ],
+        "priceMax": 30000,
+        "bodyTypes": [
+          "dostawczy",
+          "kombi"
+        ],
+        "priceDropped": true
+      },
+      "previousParams": {
+        "brands": [
+          "bmw"
+        ],
+        "priceMax": 60000
+      },
+      "userAction": "refine",
+      "removedFields": [],
+      "appliedParams": {
+        "brands": [
+          "toyota"
+        ],
+        "model": null,
+        "yearMin": null,
+        "yearMax": null,
+        "priceMin": null,
+        "priceMax": 60000,
+        "mileageMax": null,
+        "horsepowerMin": null,
+        "horsepowerMax": null,
+        "fuelTypes": null,
+        "bodyTypes": null,
+        "transmission": null,
+        "colors": null,
+        "city": null,
+        "priceDropped": null,
+        "sort": null
+      },
+      "corrections": [
+        {
+          "field": "priceMax",
+          "from": 30000,
+          "to": 60000,
+          "rule": "priceMax: из прошлого поиска"
+        },
+        {
+          "field": "bodyTypes",
+          "from": [
+            "dostawczy",
+            "kombi"
+          ],
+          "to": null,
+          "rule": "bodyTypes: никто не называл"
+        },
+        {
+          "field": "priceDropped",
+          "from": true,
+          "to": null,
+          "rule": "priceDropped: никто не называл"
+        },
+        {
+          "field": "limit",
+          "from": 6,
+          "to": null,
+          "rule": "limit: никто не называл"
+        }
+      ],
+      "sql": {
+        "where": "brand = ANY($1) AND price_zl <= $2",
+        "params": [
+          [
+            "toyota"
+          ],
+          60000
+        ]
+      },
+      "resultCount": 409,
+      "cardsCount": 6,
+      "sampleCards": [
+        {
+          "name": "Toyota Yaris IV 1.5 Hybrid 116 KM Executive",
+          "body": "hatchback",
+          "color": "czarny",
+          "price": 54800,
+          "prevPrice": null
+        },
+        {
+          "name": "Toyota Yaris IV 1.5 Hybrid 116 KM Active",
+          "body": "hatchback",
+          "color": "zielony",
+          "price": 56800,
+          "prevPrice": null
+        },
+        {
+          "name": "Toyota Yaris IV 1.5 Hybrid 116 KM Comfort",
+          "body": "hatchback",
+          "color": "zielony",
+          "price": 51900,
+          "prevPrice": 55200
+        }
+      ],
+      "answer": "Найдено машин: 409 (Toyota, ≤ 60 000 zł). Карточки ниже.",
+      "error": null,
+      "elapsedMs": 4553,
+      "passed": true,
+      "issues": []
+    },
+    {
+      "id": "dialog-brand-change-3",
+      "language": "ru",
+      "question": "только дизель",
+      "previous": [
+        "user: Покажи BMW до 60000 злотых",
+        "assistant: Найдено машин: 419 (BMW, ≤ 60 000 zł). Карточки ниже.",
+        "user: А теперь Toyota",
+        "assistant: Найдено машин: 409 (Toyota, ≤ 60 000 zł). Карточки ниже."
+      ],
+      "expectedTool": "searchCars",
+      "expectedFilters": {
+        "brands": [
+          "toyota"
+        ],
+        "priceMax": 60000,
+        "fuelTypes": [
+          "diesel"
+        ]
+      },
+      "tool": "searchCars",
+      "modelTool": "none",
+      "modelParams": {},
+      "previousParams": {
+        "brands": [
+          "toyota"
+        ],
+        "priceMax": 60000
+      },
+      "userAction": "refine",
+      "removedFields": [],
+      "appliedParams": {
+        "brands": [
+          "toyota"
+        ],
+        "model": null,
+        "yearMin": null,
+        "yearMax": null,
+        "priceMin": null,
+        "priceMax": 60000,
+        "mileageMax": null,
+        "horsepowerMin": null,
+        "horsepowerMax": null,
+        "fuelTypes": [
+          "diesel"
+        ],
+        "bodyTypes": null,
+        "transmission": null,
+        "colors": null,
+        "city": null,
+        "priceDropped": null,
+        "sort": null
+      },
+      "corrections": [
+        {
+          "field": "tool",
+          "from": "none",
+          "to": "searchCars",
+          "rule": "инструмент определён по тексту сообщения"
+        },
+        {
+          "field": "limit",
+          "from": 6,
+          "to": null,
+          "rule": "limit: никто не называл"
+        },
+        {
+          "field": "brands",
+          "from": null,
+          "to": [
+            "toyota"
+          ],
+          "rule": "brands: из прошлого поиска"
+        },
+        {
+          "field": "fuelTypes",
+          "from": null,
+          "to": [
+            "diesel"
+          ],
+          "rule": "топливо из текста"
+        },
+        {
+          "field": "priceMax",
+          "from": null,
+          "to": 60000,
+          "rule": "priceMax: из прошлого поиска"
+        }
+      ],
+      "sql": {
+        "where": "brand = ANY($1) AND fuel_type = ANY($2) AND price_zl <= $3",
+        "params": [
+          [
+            "toyota"
+          ],
+          [
+            "diesel"
+          ],
+          60000
+        ]
+      },
+      "resultCount": 73,
+      "cardsCount": 6,
+      "sampleCards": [
+        {
+          "name": "TOYOTA PROACE CITY",
+          "body": "dostawczy",
+          "color": "szary",
+          "price": 59300,
+          "prevPrice": null
+        },
+        {
+          "name": "TOYOTA PROACE CITY",
+          "body": "dostawczy",
+          "color": "czarny",
+          "price": 59000,
+          "prevPrice": null
+        },
+        {
+          "name": "TOYOTA PROACE CITY",
+          "body": "dostawczy",
+          "color": "czarny",
+          "price": 57700,
+          "prevPrice": null
+        }
+      ],
+      "answer": "Найдено машин: 73 (Toyota, ≤ 60 000 zł, дизель). Карточки ниже.",
+      "error": null,
+      "elapsedMs": 1652,
+      "passed": true,
+      "issues": []
+    },
+    {
+      "id": "dialog-price-stays-removed-1",
+      "language": "ru",
+      "question": "Ищу Toyota до 40000 злотых",
+      "previous": [],
+      "expectedTool": "searchCars",
+      "expectedFilters": {
+        "brands": [
+          "toyota"
+        ],
+        "priceMax": 40000
+      },
+      "tool": "searchCars",
+      "modelTool": "searchCars",
+      "modelParams": {
+        "brands": [
+          "toyota"
+        ],
+        "priceMax": 40000,
+        "bodyTypes": [
+          "dostawczy",
+          "kombi"
+        ]
+      },
+      "previousParams": {},
+      "userAction": "new_search",
+      "removedFields": [],
+      "appliedParams": {
+        "brands": [
+          "toyota"
+        ],
+        "model": null,
+        "yearMin": null,
+        "yearMax": null,
+        "priceMin": null,
+        "priceMax": 40000,
+        "mileageMax": null,
+        "horsepowerMin": null,
+        "horsepowerMax": null,
+        "fuelTypes": null,
+        "bodyTypes": null,
+        "transmission": null,
+        "colors": null,
+        "city": null,
+        "priceDropped": null,
+        "sort": null
+      },
+      "corrections": [
+        {
+          "field": "bodyTypes",
+          "from": [
+            "dostawczy",
+            "kombi"
+          ],
+          "to": null,
+          "rule": "bodyTypes: никто не называл"
+        },
+        {
+          "field": "limit",
+          "from": 6,
+          "to": null,
+          "rule": "limit: никто не называл"
+        }
+      ],
+      "sql": {
+        "where": "brand = ANY($1) AND price_zl <= $2",
+        "params": [
+          [
+            "toyota"
+          ],
+          40000
+        ]
+      },
+      "resultCount": 250,
+      "cardsCount": 6,
+      "sampleCards": [
+        {
+          "name": "Toyota Yaris IV 1.5 VVT-i 125 KM Active",
+          "body": "hatchback",
+          "color": "niebieski",
+          "price": 39100,
+          "prevPrice": null
+        },
+        {
+          "name": "Toyota Yaris IV 1.5 Dual VVT-iE 111 KM Active",
+          "body": "hatchback",
+          "color": "niebieski",
+          "price": 36400,
+          "prevPrice": null
+        },
+        {
+          "name": "Toyota Yaris IV 1.5 Dual VVT-iE 111 KM Executive",
+          "body": "hatchback",
+          "color": "niebieski",
+          "price": 38100,
+          "prevPrice": null
+        }
+      ],
+      "answer": "Найдено машин: 250 (Toyota, ≤ 40 000 zł). Карточки ниже.",
+      "error": null,
+      "elapsedMs": 3934,
+      "passed": true,
+      "issues": []
+    },
+    {
+      "id": "dialog-price-stays-removed-2",
+      "language": "ru",
+      "question": "Убери ограничение по цене",
+      "previous": [
+        "user: Ищу Toyota до 40000 злотых",
+        "assistant: Найдено машин: 250 (Toyota, ≤ 40 000 zł). Карточки ниже."
+      ],
+      "expectedTool": "searchCars",
+      "expectedFilters": {
+        "brands": [
+          "toyota"
+        ]
+      },
+      "tool": "searchCars",
+      "modelTool": "none",
+      "modelParams": {},
+      "previousParams": {
+        "brands": [
+          "toyota"
+        ],
+        "priceMax": 40000
+      },
+      "userAction": "remove_filter",
+      "removedFields": [
+        "priceMax"
+      ],
+      "appliedParams": {
+        "brands": [
+          "toyota"
+        ],
+        "model": null,
+        "yearMin": null,
+        "yearMax": null,
+        "priceMin": null,
+        "priceMax": null,
+        "mileageMax": null,
+        "horsepowerMin": null,
+        "horsepowerMax": null,
+        "fuelTypes": null,
+        "bodyTypes": null,
+        "transmission": null,
+        "colors": null,
+        "city": null,
+        "priceDropped": null,
+        "sort": null
+      },
+      "corrections": [
+        {
+          "field": "tool",
+          "from": "none",
+          "to": "searchCars",
+          "rule": "инструмент определён по тексту сообщения"
+        },
+        {
+          "field": "limit",
+          "from": 6,
+          "to": null,
+          "rule": "limit: никто не называл"
+        },
+        {
+          "field": "brands",
+          "from": null,
+          "to": [
+            "toyota"
+          ],
+          "rule": "brands: из прошлого поиска"
+        },
+        {
+          "field": "priceMax",
+          "from": 40000,
+          "to": null,
+          "rule": "пользователь снял фильтр"
+        }
+      ],
+      "sql": {
+        "where": "brand = ANY($1)",
+        "params": [
+          [
+            "toyota"
+          ]
+        ]
+      },
+      "resultCount": 693,
+      "cardsCount": 6,
+      "sampleCards": [
+        {
+          "name": "Toyota C-HR II 1.8 Hybrid 140 KM Active",
+          "body": "suv",
+          "color": "czerwony",
+          "price": 131000,
+          "prevPrice": null
+        },
+        {
+          "name": "Toyota Corolla E21 1.8 Hybrid 140 KM Executive",
+          "body": "kombi",
+          "color": "czerwony",
+          "price": 100100,
+          "prevPrice": null
+        },
+        {
+          "name": "Toyota Yaris IV 1.5 Hybrid 116 KM Executive",
+          "body": "hatchback",
+          "color": "niebieski",
+          "price": 65100,
+          "prevPrice": null
+        }
+      ],
+      "answer": "Найдено машин: 693 (Toyota). Карточки ниже.",
+      "error": null,
+      "elapsedMs": 1641,
+      "passed": true,
+      "issues": []
+    },
+    {
+      "id": "dialog-price-stays-removed-3",
+      "language": "ru",
+      "question": "только дизель",
+      "previous": [
+        "user: Ищу Toyota до 40000 злотых",
+        "assistant: Найдено машин: 250 (Toyota, ≤ 40 000 zł). Карточки ниже.",
+        "user: Убери ограничение по цене",
+        "assistant: Найдено машин: 693 (Toyota). Карточки ниже."
+      ],
+      "expectedTool": "searchCars",
+      "expectedFilters": {
+        "brands": [
+          "toyota"
+        ],
+        "fuelTypes": [
+          "diesel"
+        ]
+      },
+      "tool": "searchCars",
+      "modelTool": "none",
+      "modelParams": {},
+      "previousParams": {
+        "brands": [
+          "toyota"
+        ]
+      },
+      "userAction": "refine",
+      "removedFields": [],
+      "appliedParams": {
+        "brands": [
+          "toyota"
+        ],
+        "model": null,
+        "yearMin": null,
+        "yearMax": null,
+        "priceMin": null,
+        "priceMax": null,
+        "mileageMax": null,
+        "horsepowerMin": null,
+        "horsepowerMax": null,
+        "fuelTypes": [
+          "diesel"
+        ],
+        "bodyTypes": null,
+        "transmission": null,
+        "colors": null,
+        "city": null,
+        "priceDropped": null,
+        "sort": null
+      },
+      "corrections": [
+        {
+          "field": "tool",
+          "from": "none",
+          "to": "searchCars",
+          "rule": "инструмент определён по тексту сообщения"
+        },
+        {
+          "field": "limit",
+          "from": 6,
+          "to": null,
+          "rule": "limit: никто не называл"
+        },
+        {
+          "field": "brands",
+          "from": null,
+          "to": [
+            "toyota"
+          ],
+          "rule": "brands: из прошлого поиска"
+        },
+        {
+          "field": "fuelTypes",
+          "from": null,
+          "to": [
+            "diesel"
+          ],
+          "rule": "топливо из текста"
+        }
+      ],
+      "sql": {
+        "where": "brand = ANY($1) AND fuel_type = ANY($2)",
+        "params": [
+          [
+            "toyota"
+          ],
+          [
+            "diesel"
+          ]
+        ]
+      },
+      "resultCount": 154,
+      "cardsCount": 6,
+      "sampleCards": [
+        {
+          "name": "TOYOTA HILUX",
+          "body": "dostawczy",
+          "color": "srebrny",
+          "price": 93600,
+          "prevPrice": null
+        },
+        {
+          "name": "TOYOTA PROACE CITY",
+          "body": "dostawczy",
+          "color": "niebieski",
+          "price": 87300,
+          "prevPrice": null
+        },
+        {
+          "name": "TOYOTA PROACE MAX",
+          "body": "dostawczy",
+          "color": "biały",
+          "price": 80900,
+          "prevPrice": null
+        }
+      ],
+      "answer": "Найдено машин: 154 (Toyota, дизель). Карточки ниже.",
+      "error": null,
+      "elapsedMs": 1600,
+      "passed": true,
+      "issues": []
+    },
+    {
+      "id": "dialog-add-brand-1",
+      "language": "pl",
+      "question": "Pokaż BMW kombi",
+      "previous": [],
+      "expectedTool": "searchCars",
+      "expectedFilters": {
+        "brands": [
+          "bmw"
+        ],
+        "bodyTypes": [
+          "kombi"
+        ]
+      },
+      "tool": "searchCars",
+      "modelTool": "searchCars",
+      "modelParams": {
+        "brands": [
+          "bmw"
+        ],
+        "bodyTypes": [
+          "kombi"
+        ],
+        "city": "Warszawa"
+      },
+      "previousParams": {},
+      "userAction": "new_search",
+      "removedFields": [],
+      "appliedParams": {
+        "brands": [
+          "bmw"
+        ],
+        "model": null,
+        "yearMin": null,
+        "yearMax": null,
+        "priceMin": null,
+        "priceMax": null,
+        "mileageMax": null,
+        "horsepowerMin": null,
+        "horsepowerMax": null,
+        "fuelTypes": null,
+        "bodyTypes": [
+          "kombi"
+        ],
+        "transmission": null,
+        "colors": null,
+        "city": null,
+        "priceDropped": null,
+        "sort": null
+      },
+      "corrections": [
+        {
+          "field": "city",
+          "from": "Warszawa",
+          "to": null,
+          "rule": "city: никто не называл"
+        },
+        {
+          "field": "limit",
+          "from": 6,
+          "to": null,
+          "rule": "limit: никто не называл"
+        }
+      ],
+      "sql": {
+        "where": "brand = ANY($1) AND body_type = ANY($2)",
+        "params": [
+          [
+            "bmw"
+          ],
+          [
+            "kombi"
+          ]
+        ]
+      },
+      "resultCount": 25,
+      "cardsCount": 6,
+      "sampleCards": [
+        {
+          "name": "BMW Seria 3 G20 330i 258 KM Luxury Line",
+          "body": "kombi",
+          "color": "srebrny",
+          "price": 167400,
+          "prevPrice": null
+        },
+        {
+          "name": "BMW Seria 3 G20 330i 258 KM Sport Line",
+          "body": "kombi",
+          "color": "zielony",
+          "price": 163900,
+          "prevPrice": 170400
+        },
+        {
+          "name": "BMW Seria 3 G20 320d 190 KM M Sport",
+          "body": "kombi",
+          "color": "pomarańczowy",
+          "price": 137100,
+          "prevPrice": 148300
+        }
+      ],
+      "answer": "Znaleziono ofert: 25 (BMW, kombi). Karty aut są poniżej.",
+      "error": null,
+      "elapsedMs": 3454,
+      "passed": true,
+      "issues": []
+    },
+    {
+      "id": "dialog-add-brand-2",
+      "language": "pl",
+      "question": "dodaj Audi",
+      "previous": [
+        "user: Pokaż BMW kombi",
+        "assistant: Znaleziono ofert: 25 (BMW, kombi). Karty aut są poniżej."
+      ],
+      "expectedTool": "searchCars",
+      "expectedFilters": {
+        "brands": [
+          "bmw",
+          "audi"
+        ],
+        "bodyTypes": [
+          "kombi"
+        ]
+      },
+      "tool": "searchCars",
+      "modelTool": "searchCars",
+      "modelParams": {
+        "brands": [
+          "audi"
+        ],
+        "bodyTypes": [
+          "kombi"
+        ]
+      },
+      "previousParams": {
+        "brands": [
+          "bmw"
+        ],
+        "bodyTypes": [
+          "kombi"
+        ]
+      },
+      "userAction": "refine",
+      "removedFields": [],
+      "appliedParams": {
+        "brands": [
+          "bmw",
+          "audi"
+        ],
+        "model": null,
+        "yearMin": null,
+        "yearMax": null,
+        "priceMin": null,
+        "priceMax": null,
+        "mileageMax": null,
+        "horsepowerMin": null,
+        "horsepowerMax": null,
+        "fuelTypes": null,
+        "bodyTypes": [
+          "kombi"
+        ],
+        "transmission": null,
+        "colors": null,
+        "city": null,
+        "priceDropped": null,
+        "sort": null
+      },
+      "corrections": [
+        {
+          "field": "brands",
+          "from": [
+            "audi"
+          ],
+          "to": [
+            "bmw",
+            "audi"
+          ],
+          "rule": "марка из текста"
+        },
+        {
+          "field": "limit",
+          "from": 6,
+          "to": null,
+          "rule": "limit: никто не называл"
+        }
+      ],
+      "sql": {
+        "where": "brand = ANY($1) AND body_type = ANY($2)",
+        "params": [
+          [
+            "bmw",
+            "audi"
+          ],
+          [
+            "kombi"
+          ]
+        ]
+      },
+      "resultCount": 278,
+      "cardsCount": 6,
+      "sampleCards": [
+        {
+          "name": "Audi A4 B9 2.0 TDI 150 KM Advanced",
+          "body": "kombi",
+          "color": "zielony",
+          "price": 186600,
+          "prevPrice": null
+        },
+        {
+          "name": "BMW Seria 3 G20 330i 258 KM Luxury Line",
+          "body": "kombi",
+          "color": "srebrny",
+          "price": 167400,
+          "prevPrice": null
+        },
+        {
+          "name": "Audi A6 C8 2.0 TDI 190 KM Advanced",
+          "body": "kombi",
+          "color": "srebrny",
+          "price": 162500,
+          "prevPrice": null
+        }
+      ],
+      "answer": "Znaleziono ofert: 278 (BMW, Audi, kombi). Karty aut są poniżej.",
+      "error": null,
+      "elapsedMs": 2966,
+      "passed": true,
+      "issues": []
+    },
+    {
+      "id": "dialog-add-brand-3",
+      "language": "pl",
+      "question": "bez limitu ceny",
+      "previous": [
+        "user: Pokaż BMW kombi",
+        "assistant: Znaleziono ofert: 25 (BMW, kombi). Karty aut są poniżej.",
+        "user: dodaj Audi",
+        "assistant: Znaleziono ofert: 278 (BMW, Audi, kombi). Karty aut są poniżej."
+      ],
+      "expectedTool": "searchCars",
+      "expectedFilters": {
+        "brands": [
+          "bmw",
+          "audi"
+        ],
+        "bodyTypes": [
+          "kombi"
+        ]
+      },
+      "tool": "searchCars",
+      "modelTool": "searchCars",
+      "modelParams": {
+        "brands": [
+          "bmw",
+          "audi"
+        ],
+        "bodyTypes": [
+          "dostawczy",
+          "kombi"
+        ],
+        "priceDropped": true
+      },
+      "previousParams": {
+        "brands": [
+          "bmw",
+          "audi"
+        ],
+        "bodyTypes": [
+          "kombi"
+        ]
+      },
+      "userAction": "remove_filter",
+      "removedFields": [],
+      "appliedParams": {
+        "brands": [
+          "bmw",
+          "audi"
+        ],
+        "model": null,
+        "yearMin": null,
+        "yearMax": null,
+        "priceMin": null,
+        "priceMax": null,
+        "mileageMax": null,
+        "horsepowerMin": null,
+        "horsepowerMax": null,
+        "fuelTypes": null,
+        "bodyTypes": [
+          "kombi"
+        ],
+        "transmission": null,
+        "colors": null,
+        "city": null,
+        "priceDropped": null,
+        "sort": null
+      },
+      "corrections": [
+        {
+          "field": "bodyTypes",
+          "from": [
+            "dostawczy",
+            "kombi"
+          ],
+          "to": [
+            "kombi"
+          ],
+          "rule": "bodyTypes: из прошлого поиска"
+        },
+        {
+          "field": "priceDropped",
+          "from": true,
+          "to": null,
+          "rule": "priceDropped: никто не называл"
+        },
+        {
+          "field": "limit",
+          "from": 6,
+          "to": null,
+          "rule": "limit: никто не называл"
+        }
+      ],
+      "sql": {
+        "where": "brand = ANY($1) AND body_type = ANY($2)",
+        "params": [
+          [
+            "bmw",
+            "audi"
+          ],
+          [
+            "kombi"
+          ]
+        ]
+      },
+      "resultCount": 278,
+      "cardsCount": 6,
+      "sampleCards": [
+        {
+          "name": "Audi A4 B9 2.0 TDI 150 KM Advanced",
+          "body": "kombi",
+          "color": "zielony",
+          "price": 186600,
+          "prevPrice": null
+        },
+        {
+          "name": "BMW Seria 3 G20 330i 258 KM Luxury Line",
+          "body": "kombi",
+          "color": "srebrny",
+          "price": 167400,
+          "prevPrice": null
+        },
+        {
+          "name": "Audi A6 C8 2.0 TDI 190 KM Advanced",
+          "body": "kombi",
+          "color": "srebrny",
+          "price": 162500,
+          "prevPrice": null
+        }
+      ],
+      "answer": "Znaleziono ofert: 278 (BMW, Audi, kombi). Karty aut są poniżej.",
+      "error": null,
+      "elapsedMs": 4096,
+      "passed": true,
+      "issues": []
+    },
+    {
+      "id": "dialog-new-search-1",
+      "language": "en",
+      "question": "Show me automatic Audi under 70000 zł",
+      "previous": [],
+      "expectedTool": "searchCars",
+      "expectedFilters": {
+        "brands": [
+          "audi"
+        ],
+        "transmission": "Automatic",
+        "priceMax": 70000
+      },
+      "tool": "searchCars",
+      "modelTool": "searchCars",
+      "modelParams": {
+        "brands": [
+          "audi"
+        ],
+        "transmission": "Automatic",
+        "priceDropped": true,
+        "limit": 70000
+      },
+      "previousParams": {},
+      "userAction": "new_search",
+      "removedFields": [],
+      "appliedParams": {
+        "brands": [
+          "audi"
+        ],
+        "model": null,
+        "yearMin": null,
+        "yearMax": null,
+        "priceMin": null,
+        "priceMax": 70000,
+        "mileageMax": null,
+        "horsepowerMin": null,
+        "horsepowerMax": null,
+        "fuelTypes": null,
+        "bodyTypes": null,
+        "transmission": "Automatic",
+        "colors": null,
+        "city": null,
+        "priceDropped": null,
+        "sort": null
+      },
+      "corrections": [
+        {
+          "field": "priceDropped",
+          "from": true,
+          "to": null,
+          "rule": "priceDropped: никто не называл"
+        },
+        {
+          "field": "limit",
+          "from": 6,
+          "to": null,
+          "rule": "limit: никто не называл"
+        },
+        {
+          "field": "priceMax",
+          "from": null,
+          "to": 70000,
+          "rule": "price из текста"
+        }
+      ],
+      "sql": {
+        "where": "brand = ANY($1) AND transmission = $2 AND price_zl <= $3",
+        "params": [
+          [
+            "audi"
+          ],
+          "Automatic",
+          70000
+        ]
+      },
+      "resultCount": 398,
+      "cardsCount": 6,
+      "sampleCards": [
+        {
+          "name": "Audi A3 8Y 2.0 TDI 150 KM Sport",
+          "body": "sedan",
+          "color": "biały",
+          "price": 66100,
+          "prevPrice": 73100
+        },
+        {
+          "name": "Audi A3 8V 2.0 TDI 150 KM S line",
+          "body": "sedan",
+          "color": "biały",
+          "price": 58500,
+          "prevPrice": 60900
+        },
+        {
+          "name": "Audi A3 8V 2.0 TDI 150 KM Advanced",
+          "body": "sedan",
+          "color": "biały",
+          "price": 58000,
+          "prevPrice": null
+        }
+      ],
+      "answer": "Found 398 cars (Audi, ≤ 70 000 zł, automatic). The cards are below.",
+      "error": null,
+      "elapsedMs": 4382,
+      "passed": true,
+      "issues": []
+    },
+    {
+      "id": "dialog-new-search-2",
+      "language": "en",
+      "question": "start over, show me Skoda",
+      "previous": [
+        "user: Show me automatic Audi under 70000 zł",
+        "assistant: Found 398 cars (Audi, ≤ 70 000 zł, automatic). The cards are below."
+      ],
+      "expectedTool": "searchCars",
+      "expectedFilters": {
+        "brands": [
+          "skoda"
+        ]
+      },
+      "tool": "searchCars",
+      "modelTool": "searchCars",
+      "modelParams": {
+        "brands": [
+          "skoda"
+        ],
+        "priceMax": 30000,
+        "bodyTypes": [
+          "dostawczy",
+          "kombi"
+        ]
+      },
+      "previousParams": {
+        "brands": [
+          "audi"
+        ],
+        "priceMax": 70000,
+        "transmission": "Automatic"
+      },
+      "userAction": "new_search",
+      "removedFields": [
+        "priceMax",
+        "transmission"
+      ],
+      "appliedParams": {
+        "brands": [
+          "skoda"
+        ],
+        "model": null,
+        "yearMin": null,
+        "yearMax": null,
+        "priceMin": null,
+        "priceMax": null,
+        "mileageMax": null,
+        "horsepowerMin": null,
+        "horsepowerMax": null,
+        "fuelTypes": null,
+        "bodyTypes": null,
+        "transmission": null,
+        "colors": null,
+        "city": null,
+        "priceDropped": null,
+        "sort": null
+      },
+      "corrections": [
+        {
+          "field": "priceMax",
+          "from": 30000,
+          "to": null,
+          "rule": "сброс старых фильтров для нового поиска"
+        },
+        {
+          "field": "bodyTypes",
+          "from": [
+            "dostawczy",
+            "kombi"
+          ],
+          "to": null,
+          "rule": "bodyTypes: никто не называл"
+        },
+        {
+          "field": "limit",
+          "from": 6,
+          "to": null,
+          "rule": "limit: никто не называл"
+        },
+        {
+          "field": "transmission",
+          "from": "Automatic",
+          "to": null,
+          "rule": "сброс старых фильтров для нового поиска"
+        }
+      ],
+      "sql": {
+        "where": "brand = ANY($1)",
+        "params": [
+          [
+            "skoda"
+          ]
+        ]
+      },
+      "resultCount": 619,
+      "cardsCount": 6,
+      "sampleCards": [
+        {
+          "name": "Škoda Karoq I 1.5 TSI 150 KM L&K",
+          "body": "suv",
+          "color": "niebieski",
+          "price": 142000,
+          "prevPrice": null
+        },
+        {
+          "name": "Škoda Kodiaq II 2.0 TDI 150 KM Active",
+          "body": "suv",
+          "color": "żółty",
+          "price": 154800,
+          "prevPrice": null
+        },
+        {
+          "name": "Škoda Superb IV 1.5 TSI 150 KM Style",
+          "body": "kombi",
+          "color": "pomarańczowy",
+          "price": 155900,
+          "prevPrice": null
+        }
+      ],
+      "answer": "Found 619 cars (Škoda). The cards are below.",
+      "error": null,
+      "elapsedMs": 3845,
+      "passed": true,
+      "issues": []
+    },
+    {
+      "id": "dialog-human-mindchange-ru-1",
+      "language": "ru",
+      "question": "хочу жёлтый кабриолет до 15000",
+      "previous": [],
+      "expectedTool": "searchCars",
+      "expectedFilters": {
+        "bodyTypes": [
+          "kabriolet"
+        ],
+        "colors": [
+          "żółty"
+        ],
+        "priceMax": 15000
+      },
+      "tool": "searchCars",
+      "modelTool": "searchCars",
+      "modelParams": {
+        "brands": [],
+        "colors": [
+          "czerwony"
+        ],
+        "priceDropped": true,
+        "limit": 15000
+      },
+      "previousParams": {},
+      "userAction": "new_search",
+      "removedFields": [],
+      "appliedParams": {
+        "brands": null,
+        "model": null,
+        "yearMin": null,
+        "yearMax": null,
+        "priceMin": null,
+        "priceMax": 15000,
+        "mileageMax": null,
+        "horsepowerMin": null,
+        "horsepowerMax": null,
+        "fuelTypes": null,
+        "bodyTypes": [
+          "kabriolet"
+        ],
+        "transmission": null,
+        "colors": [
+          "żółty"
+        ],
+        "city": null,
+        "priceDropped": null,
+        "sort": null
+      },
+      "corrections": [
+        {
+          "field": "colors",
+          "from": [
+            "czerwony"
+          ],
+          "to": [
+            "żółty"
+          ],
+          "rule": "цвет из текста"
+        },
+        {
+          "field": "priceDropped",
+          "from": true,
+          "to": null,
+          "rule": "priceDropped: никто не называл"
+        },
+        {
+          "field": "limit",
+          "from": 6,
+          "to": null,
+          "rule": "limit: никто не называл"
+        },
+        {
+          "field": "bodyTypes",
+          "from": null,
+          "to": [
+            "kabriolet"
+          ],
+          "rule": "кузов из текста"
+        },
+        {
+          "field": "priceMax",
+          "from": null,
+          "to": 15000,
+          "rule": "price из текста"
+        }
+      ],
+      "sql": {
+        "where": "body_type = ANY($1) AND color = ANY($2) AND price_zl <= $3",
+        "params": [
+          [
+            "kabriolet"
+          ],
+          [
+            "żółty"
+          ],
+          15000
+        ]
+      },
+      "resultCount": 0,
+      "cardsCount": 0,
+      "sampleCards": [],
+      "answer": "Машин с такими условиями нет (≤ 15 000 zł, кабриолет, жёлтый). Попробуй изменить один фильтр. Без одного фильтра нашлось бы 17. Убрать фильтр кузова?",
+      "error": null,
+      "elapsedMs": 4061,
+      "passed": true,
+      "issues": []
+    },
+    {
+      "id": "dialog-human-mindchange-ru-2",
+      "language": "ru",
+      "question": "убери",
+      "previous": [
+        "user: хочу жёлтый кабриолет до 15000",
+        "assistant: Машин с такими условиями нет (≤ 15 000 zł, кабриолет, жёлтый). Попробуй изменить один фильтр. Без одного фильтра нашлось бы 17. Убрать фильтр кузова?"
+      ],
+      "expectedTool": "searchCars",
+      "expectedFilters": {
+        "colors": [
+          "żółty"
+        ],
+        "priceMax": 15000
+      },
+      "tool": "searchCars",
+      "modelTool": "none",
+      "modelParams": {},
+      "previousParams": {
+        "priceMax": 15000,
+        "bodyTypes": [
+          "kabriolet"
+        ],
+        "colors": [
+          "żółty"
+        ]
+      },
+      "userAction": "accept_remove_offer",
+      "removedFields": [
+        "bodyTypes"
+      ],
+      "appliedParams": {
+        "brands": null,
+        "model": null,
+        "yearMin": null,
+        "yearMax": null,
+        "priceMin": null,
+        "priceMax": 15000,
+        "mileageMax": null,
+        "horsepowerMin": null,
+        "horsepowerMax": null,
+        "fuelTypes": null,
+        "bodyTypes": null,
+        "transmission": null,
+        "colors": [
+          "żółty"
+        ],
+        "city": null,
+        "priceDropped": null,
+        "sort": null
+      },
+      "corrections": [
+        {
+          "field": "tool",
+          "from": "none",
+          "to": "searchCars",
+          "rule": "инструмент определён по тексту сообщения"
+        },
+        {
+          "field": "limit",
+          "from": 6,
+          "to": null,
+          "rule": "limit: никто не называл"
+        },
+        {
+          "field": "colors",
+          "from": null,
+          "to": [
+            "żółty"
+          ],
+          "rule": "colors: из прошлого поиска"
+        },
+        {
+          "field": "priceMax",
+          "from": null,
+          "to": 15000,
+          "rule": "priceMax: из прошлого поиска"
+        },
+        {
+          "field": "bodyTypes",
+          "from": [
+            "kabriolet"
+          ],
+          "to": null,
+          "rule": "принято предложение снять фильтр (body)"
+        }
+      ],
+      "sql": {
+        "where": "color = ANY($1) AND price_zl <= $2",
+        "params": [
+          [
+            "żółty"
+          ],
+          15000
+        ]
+      },
+      "resultCount": 17,
+      "cardsCount": 6,
+      "sampleCards": [
+        {
+          "name": "Hyundai I20 I 1.2 78 KM LPG Comfort",
+          "body": "hatchback",
+          "color": "żółty",
+          "price": 14000,
+          "prevPrice": null
+        },
+        {
+          "name": "Hyundai I20 I 1.2 78 KM Comfort",
+          "body": "hatchback",
+          "color": "żółty",
+          "price": 11200,
+          "prevPrice": null
+        },
+        {
+          "name": "Škoda Octavia II 1.6 MPI 102 KM Classic",
+          "body": "kombi",
+          "color": "żółty",
+          "price": 14100,
+          "prevPrice": null
+        }
+      ],
+      "answer": "Найдено машин: 17 (≤ 15 000 zł, жёлтый). Карточки ниже.",
+      "error": null,
+      "elapsedMs": 1594,
+      "passed": true,
+      "issues": []
+    },
+    {
+      "id": "dialog-human-mindchange-ru-3",
+      "language": "ru",
+      "question": "не, передумал, покажи лучше Porsche Cayenne",
+      "previous": [
+        "user: хочу жёлтый кабриолет до 15000",
+        "assistant: Машин с такими условиями нет (≤ 15 000 zł, кабриолет, жёлтый). Попробуй изменить один фильтр. Без одного фильтра нашлось бы 17. Убрать фильтр кузова?",
+        "user: убери",
+        "assistant: Найдено машин: 17 (≤ 15 000 zł, жёлтый). Карточки ниже."
+      ],
+      "expectedTool": "searchCars",
+      "expectedFilters": {},
+      "tool": "searchCars",
+      "modelTool": "searchCars",
+      "modelParams": {
+        "brands": [
+          "mercedes-benz"
+        ],
+        "bodyTypes": [
+          "dostawczy",
+          "kombi"
+        ],
+        "priceDropped": true,
+        "limit": 15000
+      },
+      "previousParams": {
+        "priceMax": 15000,
+        "colors": [
+          "żółty"
+        ]
+      },
+      "userAction": "new_search",
+      "removedFields": [
+        "priceMax",
+        "colors"
+      ],
+      "appliedParams": {
+        "brands": null,
+        "model": null,
+        "yearMin": null,
+        "yearMax": null,
+        "priceMin": null,
+        "priceMax": null,
+        "mileageMax": null,
+        "horsepowerMin": null,
+        "horsepowerMax": null,
+        "fuelTypes": null,
+        "bodyTypes": null,
+        "transmission": null,
+        "colors": null,
+        "city": null,
+        "priceDropped": null,
+        "sort": null
+      },
+      "corrections": [
+        {
+          "field": "brands",
+          "from": [
+            "mercedes-benz"
+          ],
+          "to": null,
+          "rule": "названной марки нет в базе"
+        },
+        {
+          "field": "bodyTypes",
+          "from": [
+            "dostawczy",
+            "kombi"
+          ],
+          "to": null,
+          "rule": "bodyTypes: никто не называл"
+        },
+        {
+          "field": "priceDropped",
+          "from": true,
+          "to": null,
+          "rule": "priceDropped: никто не называл"
+        },
+        {
+          "field": "limit",
+          "from": 6,
+          "to": null,
+          "rule": "limit: никто не называл"
+        },
+        {
+          "field": "priceMax",
+          "from": 15000,
+          "to": null,
+          "rule": "сброс старых фильтров для нового поиска"
+        },
+        {
+          "field": "colors",
+          "from": [
+            "żółty"
+          ],
+          "to": null,
+          "rule": "сброс старых фильтров для нового поиска"
+        }
+      ],
+      "sql": {
+        "where": "TRUE",
+        "params": []
+      },
+      "resultCount": 0,
+      "cardsCount": 0,
+      "sampleCards": [],
+      "answer": "Этой марки нет в базе: porsche.",
+      "error": null,
+      "elapsedMs": 4865,
+      "passed": true,
+      "issues": []
+    },
+    {
+      "id": "dialog-human-mindchange-ru-4",
+      "language": "ru",
+      "question": "ну тогда BMW X5 до 90 тысяч",
+      "previous": [
+        "user: хочу жёлтый кабриолет до 15000",
+        "assistant: Машин с такими условиями нет (≤ 15 000 zł, кабриолет, жёлтый). Попробуй изменить один фильтр. Без одного фильтра нашлось бы 17. Убрать фильтр кузова?",
+        "user: убери",
+        "assistant: Найдено машин: 17 (≤ 15 000 zł, жёлтый). Карточки ниже.",
+        "user: не, передумал, покажи лучше Porsche Cayenne",
+        "assistant: Этой марки нет в базе: porsche."
+      ],
+      "expectedTool": "searchCars",
+      "expectedFilters": {
+        "brands": [
+          "bmw"
+        ],
+        "model": "x5",
+        "priceMax": 90000
+      },
+      "tool": "searchCars",
+      "modelTool": "searchCars",
+      "modelParams": {
+        "brands": [
+          "bmw"
+        ],
+        "model": "x5",
+        "priceMax": 90000,
+        "city": "Warszawa"
+      },
+      "previousParams": {},
+      "userAction": "new_search",
+      "removedFields": [],
+      "appliedParams": {
+        "brands": [
+          "bmw"
+        ],
+        "model": "x5",
+        "yearMin": null,
+        "yearMax": null,
+        "priceMin": null,
+        "priceMax": 90000,
+        "mileageMax": null,
+        "horsepowerMin": null,
+        "horsepowerMax": null,
+        "fuelTypes": null,
+        "bodyTypes": null,
+        "transmission": null,
+        "colors": null,
+        "city": null,
+        "priceDropped": null,
+        "sort": null
+      },
+      "corrections": [
+        {
+          "field": "city",
+          "from": "Warszawa",
+          "to": null,
+          "rule": "city: никто не называл"
+        },
+        {
+          "field": "limit",
+          "from": 6,
+          "to": null,
+          "rule": "limit: никто не называл"
+        }
+      ],
+      "sql": {
+        "where": "brand = ANY($1) AND model ILIKE '%' || $2 || '%' AND price_zl <= $3",
+        "params": [
+          [
+            "bmw"
+          ],
+          "x5",
+          90000
+        ]
+      },
+      "resultCount": 25,
+      "cardsCount": 6,
+      "sampleCards": [
+        {
+          "name": "BMW X5 F15 xDrive30d 258 KM M Sport",
+          "body": "suv",
+          "color": "zielony",
+          "price": 82900,
+          "prevPrice": null
+        },
+        {
+          "name": "BMW X5 F15 xDrive30d 258 KM Sport Line",
+          "body": "suv",
+          "color": "zielony",
+          "price": 85600,
+          "prevPrice": null
+        },
+        {
+          "name": "BMW X5 F15 xDrive30d 258 KM Sport Line",
+          "body": "suv",
+          "color": "czarny",
+          "price": 77500,
+          "prevPrice": null
+        }
+      ],
+      "answer": "Найдено машин: 25 (BMW, x5, ≤ 90 000 zł). Карточки ниже.",
+      "error": null,
+      "elapsedMs": 4039,
+      "passed": true,
+      "issues": []
+    },
+    {
+      "id": "dialog-human-city-stats-ru-1",
+      "language": "ru",
+      "question": "хочу машину",
+      "previous": [],
+      "expectedTool": "none",
+      "expectedFilters": {},
+      "tool": "none",
+      "modelTool": "none",
+      "modelParams": null,
+      "previousParams": null,
+      "userAction": null,
+      "removedFields": [],
+      "appliedParams": null,
+      "corrections": [],
+      "sql": null,
+      "resultCount": null,
+      "cardsCount": 0,
+      "sampleCards": [],
+      "answer": "Расскажи чуть подробнее, какую машину ты ищешь: марку, бюджет, кузов, топливо или город.",
+      "error": null,
+      "elapsedMs": 1547,
+      "passed": true,
+      "issues": []
+    },
+    {
+      "id": "dialog-human-city-stats-ru-2",
+      "language": "ru",
+      "question": "что посоветуешь для города до 35 тысяч?",
+      "previous": [
+        "user: хочу машину",
+        "assistant: Расскажи чуть подробнее, какую машину ты ищешь: марку, бюджет, кузов, топливо или город."
+      ],
+      "expectedTool": "searchCars",
+      "expectedFilters": {
+        "bodyTypes": [
+          "hatchback"
+        ],
+        "priceMax": 35000
+      },
+      "tool": "searchCars",
+      "modelTool": "getPriceStats",
+      "modelParams": {
+        "priceMax": 35000,
+        "city": "Warszawa"
+      },
+      "previousParams": {},
+      "userAction": "new_search",
+      "removedFields": [],
+      "appliedParams": {
+        "brands": null,
+        "model": null,
+        "yearMin": null,
+        "yearMax": null,
+        "priceMin": null,
+        "priceMax": 35000,
+        "mileageMax": null,
+        "horsepowerMin": null,
+        "horsepowerMax": null,
+        "fuelTypes": null,
+        "bodyTypes": [
+          "hatchback"
+        ],
+        "transmission": null,
+        "colors": null,
+        "city": null,
+        "priceDropped": null,
+        "sort": null
+      },
+      "corrections": [
+        {
+          "field": "tool",
+          "from": "getPriceStats",
+          "to": "searchCars",
+          "rule": "инструмент определён по тексту сообщения"
+        },
+        {
+          "field": "city",
+          "from": "Warszawa",
+          "to": null,
+          "rule": "city: никто не называл"
+        },
+        {
+          "field": "limit",
+          "from": 6,
+          "to": null,
+          "rule": "limit: никто не называл"
+        },
+        {
+          "field": "bodyTypes",
+          "from": null,
+          "to": [
+            "hatchback"
+          ],
+          "rule": "для города подходит hatchback"
+        }
+      ],
+      "sql": {
+        "where": "body_type = ANY($1) AND price_zl <= $2",
+        "params": [
+          [
+            "hatchback"
+          ],
+          35000
+        ]
+      },
+      "resultCount": 2009,
+      "cardsCount": 6,
+      "sampleCards": [
+        {
+          "name": "Dacia Sandero III 1.0 SCe 73 KM Essential",
+          "body": "hatchback",
+          "color": "pomarańczowy",
+          "price": 32700,
+          "prevPrice": null
+        },
+        {
+          "name": "Kia Picanto III 1.0 67 KM L",
+          "body": "hatchback",
+          "color": "beżowy",
+          "price": 32800,
+          "prevPrice": null
+        },
+        {
+          "name": "Kia Picanto III 1.0 67 KM GT Line",
+          "body": "hatchback",
+          "color": "niebieski",
+          "price": 34800,
+          "prevPrice": null
+        }
+      ],
+      "answer": "Найдено машин: 2009 (≤ 35 000 zł, хэтчбек). Карточки ниже.",
+      "error": null,
+      "elapsedMs": 3033,
+      "passed": true,
+      "issues": []
+    },
+    {
+      "id": "dialog-human-city-stats-ru-3",
+      "language": "ru",
+      "question": "сколько в среднем стоит Golf?",
+      "previous": [
+        "user: хочу машину",
+        "assistant: Расскажи чуть подробнее, какую машину ты ищешь: марку, бюджет, кузов, топливо или город.",
+        "user: что посоветуешь для города до 35 тысяч?",
+        "assistant: Найдено машин: 2009 (≤ 35 000 zł, хэтчбек). Карточки ниже."
+      ],
+      "expectedTool": "getPriceStats",
+      "expectedFilters": {
+        "brands": [
+          "volkswagen"
+        ],
+        "model": "golf"
+      },
+      "tool": "getPriceStats",
+      "modelTool": "getPriceStats",
+      "modelParams": {
+        "model": "Golf",
+        "priceMax": 35000,
+        "city": "Warszawa",
+        "priceDropped": true
+      },
+      "previousParams": {
+        "priceMax": 35000,
+        "bodyTypes": [
+          "hatchback"
+        ]
+      },
+      "userAction": "new_search",
+      "removedFields": [
+        "priceMax",
+        "bodyTypes"
+      ],
+      "appliedParams": {
+        "brands": [
+          "volkswagen"
+        ],
+        "model": "golf",
+        "yearMin": null,
+        "yearMax": null,
+        "priceMin": null,
+        "priceMax": null,
+        "mileageMax": null,
+        "horsepowerMin": null,
+        "horsepowerMax": null,
+        "fuelTypes": null,
+        "bodyTypes": null,
+        "transmission": null,
+        "colors": null,
+        "city": null,
+        "priceDropped": null,
+        "sort": null
+      },
+      "corrections": [
+        {
+          "field": "model",
+          "from": "Golf",
+          "to": "golf",
+          "rule": "модель из текста"
+        },
+        {
+          "field": "priceMax",
+          "from": 35000,
+          "to": null,
+          "rule": "сброс старых фильтров для нового поиска"
+        },
+        {
+          "field": "city",
+          "from": "Warszawa",
+          "to": null,
+          "rule": "city: никто не называл"
+        },
+        {
+          "field": "priceDropped",
+          "from": true,
+          "to": null,
+          "rule": "priceDropped: никто не называл"
+        },
+        {
+          "field": "brands",
+          "from": null,
+          "to": [
+            "volkswagen"
+          ],
+          "rule": "марка из текста"
+        },
+        {
+          "field": "bodyTypes",
+          "from": [
+            "hatchback"
+          ],
+          "to": null,
+          "rule": "сброс старых фильтров для нового поиска"
+        }
+      ],
+      "sql": {
+        "where": "brand = ANY($1) AND model ILIKE '%' || $2 || '%'",
+        "params": [
+          [
+            "volkswagen"
+          ],
+          "golf"
+        ]
+      },
+      "resultCount": 241,
+      "cardsCount": 0,
+      "sampleCards": [],
+      "answer": "Для 241 машин (Volkswagen, golf) медианная цена — 14 000 zł.",
+      "error": null,
+      "elapsedMs": 6036,
+      "passed": true,
+      "issues": []
+    },
+    {
+      "id": "dialog-human-city-stats-ru-4",
+      "language": "ru",
+      "question": "а Audi A4?",
+      "previous": [
+        "user: хочу машину",
+        "assistant: Расскажи чуть подробнее, какую машину ты ищешь: марку, бюджет, кузов, топливо или город.",
+        "user: что посоветуешь для города до 35 тысяч?",
+        "assistant: Найдено машин: 2009 (≤ 35 000 zł, хэтчбек). Карточки ниже.",
+        "user: сколько в среднем стоит Golf?",
+        "assistant: Для 241 машин (Volkswagen, golf) медианная цена — 14 000 zł."
+      ],
+      "expectedTool": "getPriceStats",
+      "expectedFilters": {
+        "brands": [
+          "audi"
+        ],
+        "model": "a4"
+      },
+      "tool": "getPriceStats",
+      "modelTool": "getPriceStats",
+      "modelParams": {
+        "brands": [
+          "audi"
+        ],
+        "model": "a4",
+        "priceMax": 30000,
+        "bodyTypes": [
+          "dostawczy",
+          "kombi"
+        ],
+        "priceDropped": true
+      },
+      "previousParams": {
+        "brands": [
+          "volkswagen"
+        ],
+        "model": "golf",
+        "priceMax": 35000
+      },
+      "userAction": "refine",
+      "removedFields": [],
+      "appliedParams": {
+        "brands": [
+          "audi"
+        ],
+        "model": "a4",
+        "yearMin": null,
+        "yearMax": null,
+        "priceMin": null,
+        "priceMax": null,
+        "mileageMax": null,
+        "horsepowerMin": null,
+        "horsepowerMax": null,
+        "fuelTypes": null,
+        "bodyTypes": null,
+        "transmission": null,
+        "colors": null,
+        "city": null,
+        "priceDropped": null,
+        "sort": null
+      },
+      "corrections": [
+        {
+          "field": "priceMax",
+          "from": 30000,
+          "to": null,
+          "rule": "priceMax: никто не называл"
+        },
+        {
+          "field": "bodyTypes",
+          "from": [
+            "dostawczy",
+            "kombi"
+          ],
+          "to": null,
+          "rule": "bodyTypes: никто не называл"
+        },
+        {
+          "field": "priceDropped",
+          "from": true,
+          "to": null,
+          "rule": "priceDropped: никто не называл"
+        }
+      ],
+      "sql": {
+        "where": "brand = ANY($1) AND model ILIKE '%' || $2 || '%'",
+        "params": [
+          [
+            "audi"
+          ],
+          "a4"
+        ]
+      },
+      "resultCount": 248,
+      "cardsCount": 0,
+      "sampleCards": [],
+      "answer": "Для 248 машин (Audi, a4) медианная цена — 32 200 zł.",
+      "error": null,
+      "elapsedMs": 4933,
+      "passed": true,
+      "issues": []
+    },
+    {
+      "id": "dialog-human-city-stats-ru-5",
+      "language": "ru",
+      "question": "покажи их до 50 тысяч",
+      "previous": [
+        "user: хочу машину",
+        "assistant: Расскажи чуть подробнее, какую машину ты ищешь: марку, бюджет, кузов, топливо или город.",
+        "user: что посоветуешь для города до 35 тысяч?",
+        "assistant: Найдено машин: 2009 (≤ 35 000 zł, хэтчбек). Карточки ниже.",
+        "user: сколько в среднем стоит Golf?",
+        "assistant: Для 241 машин (Volkswagen, golf) медианная цена — 14 000 zł.",
+        "user: а Audi A4?",
+        "assistant: Для 248 машин (Audi, a4) медианная цена — 32 200 zł."
+      ],
+      "expectedTool": "searchCars",
+      "expectedFilters": {
+        "brands": [
+          "audi"
+        ],
+        "model": "a4",
+        "priceMax": 50000
+      },
+      "tool": "searchCars",
+      "modelTool": "searchCars",
+      "modelParams": {
+        "brands": [],
+        "model": "",
+        "priceMax": 50000,
+        "city": "",
+        "priceDropped": true,
+        "limit": 10
+      },
+      "previousParams": {
+        "brands": [
+          "audi"
+        ],
+        "model": "a4",
+        "priceMax": 35000
+      },
+      "userAction": "refine",
+      "removedFields": [],
+      "appliedParams": {
+        "brands": [
+          "audi"
+        ],
+        "model": "a4",
+        "yearMin": null,
+        "yearMax": null,
+        "priceMin": null,
+        "priceMax": 50000,
+        "mileageMax": null,
+        "horsepowerMin": null,
+        "horsepowerMax": null,
+        "fuelTypes": null,
+        "bodyTypes": null,
+        "transmission": null,
+        "colors": null,
+        "city": null,
+        "priceDropped": null,
+        "sort": null
+      },
+      "corrections": [
+        {
+          "field": "brands",
+          "from": [],
+          "to": [
+            "audi"
+          ],
+          "rule": "brands: из прошлого поиска"
+        },
+        {
+          "field": "model",
+          "from": "",
+          "to": "a4",
+          "rule": "model: из прошлого поиска"
+        },
+        {
+          "field": "priceDropped",
+          "from": true,
+          "to": null,
+          "rule": "priceDropped: никто не называл"
+        },
+        {
+          "field": "limit",
+          "from": 6,
+          "to": null,
+          "rule": "limit: никто не называл"
+        }
+      ],
+      "sql": {
+        "where": "brand = ANY($1) AND model ILIKE '%' || $2 || '%' AND price_zl <= $3",
+        "params": [
+          [
+            "audi"
+          ],
+          "a4",
+          50000
+        ]
+      },
+      "resultCount": 175,
+      "cardsCount": 6,
+      "sampleCards": [
+        {
+          "name": "Audi A4 B9 2.0 TDI 150 KM S line",
+          "body": "kombi",
+          "color": "zielony",
+          "price": 49700,
+          "prevPrice": null
+        },
+        {
+          "name": "Audi A4 B9 2.0 TDI 150 KM Sport",
+          "body": "kombi",
+          "color": "zielony",
+          "price": 49600,
+          "prevPrice": null
+        },
+        {
+          "name": "Audi A4 B9 2.0 TDI 150 KM S line",
+          "body": "kombi",
+          "color": "zielony",
+          "price": 48900,
+          "prevPrice": null
+        }
+      ],
+      "answer": "Найдено машин: 175 (Audi, a4, ≤ 50 000 zł). Карточки ниже.",
+      "error": null,
+      "elapsedMs": 4872,
+      "passed": true,
+      "issues": []
+    },
+    {
+      "id": "dialog-human-pl-city-cargo-1",
+      "language": "pl",
+      "question": "szukam małego auta do miasta do 25 tys",
+      "previous": [],
+      "expectedTool": "searchCars",
+      "expectedFilters": {
+        "bodyTypes": [
+          "hatchback"
+        ],
+        "priceMax": 25000
+      },
+      "tool": "searchCars",
+      "modelTool": "searchCars",
+      "modelParams": {
+        "bodyTypes": [
+          "dostawczy",
+          "kombi"
+        ],
+        "priceDropped": true,
+        "limit": 25000
+      },
+      "previousParams": {},
+      "userAction": "new_search",
+      "removedFields": [],
+      "appliedParams": {
+        "brands": null,
+        "model": null,
+        "yearMin": null,
+        "yearMax": null,
+        "priceMin": null,
+        "priceMax": 25000,
+        "mileageMax": null,
+        "horsepowerMin": null,
+        "horsepowerMax": null,
+        "fuelTypes": null,
+        "bodyTypes": [
+          "hatchback"
+        ],
+        "transmission": null,
+        "colors": null,
+        "city": null,
+        "priceDropped": null,
+        "sort": null
+      },
+      "corrections": [
+        {
+          "field": "bodyTypes",
+          "from": [
+            "dostawczy",
+            "kombi"
+          ],
+          "to": [
+            "hatchback"
+          ],
+          "rule": "для города подходит hatchback"
+        },
+        {
+          "field": "priceDropped",
+          "from": true,
+          "to": null,
+          "rule": "priceDropped: никто не называл"
+        },
+        {
+          "field": "limit",
+          "from": 6,
+          "to": null,
+          "rule": "limit: никто не называл"
+        },
+        {
+          "field": "priceMax",
+          "from": null,
+          "to": 25000,
+          "rule": "price из текста"
+        }
+      ],
+      "sql": {
+        "where": "body_type = ANY($1) AND price_zl <= $2",
+        "params": [
+          [
+            "hatchback"
+          ],
+          25000
+        ]
+      },
+      "resultCount": 1784,
+      "cardsCount": 6,
+      "sampleCards": [
+        {
+          "name": "Fiat 500 312 FL 1.2 69 KM Easy",
+          "body": "hatchback",
+          "color": "srebrny",
+          "price": 24700,
+          "prevPrice": null
+        },
+        {
+          "name": "Fiat 500 312 FL 1.2 69 KM Lounge",
+          "body": "hatchback",
+          "color": "srebrny",
+          "price": 24200,
+          "prevPrice": null
+        },
+        {
+          "name": "Dacia Sandero II 1.0 SCe 73 KM Ambiance",
+          "body": "hatchback",
+          "color": "czerwony",
+          "price": 24400,
+          "prevPrice": null
+        }
+      ],
+      "answer": "Znaleziono ofert: 1784 (≤ 25 000 zł, hatchback). Karty aut są poniżej.",
+      "error": null,
+      "elapsedMs": 3784,
+      "passed": true,
+      "issues": []
+    },
+    {
+      "id": "dialog-human-pl-city-cargo-2",
+      "language": "pl",
+      "question": "dzięki, na razie",
+      "previous": [
+        "user: szukam małego auta do miasta do 25 tys",
+        "assistant: Znaleziono ofert: 1784 (≤ 25 000 zł, hatchback). Karty aut są poniżej."
+      ],
+      "expectedTool": "none",
+      "expectedFilters": {},
+      "tool": "none",
+      "modelTool": "none",
+      "modelParams": null,
+      "previousParams": null,
+      "userAction": null,
+      "removedFields": [],
+      "appliedParams": null,
+      "corrections": [],
+      "sql": null,
+      "resultCount": null,
+      "cardsCount": 0,
+      "sampleCards": [],
+      "answer": "Do zobaczenia! Powodzenia w wyborze samochodu.",
+      "error": null,
+      "elapsedMs": 1534,
+      "passed": true,
+      "issues": []
+    },
+    {
+      "id": "dialog-human-en-cargo-van-1",
+      "language": "en",
+      "question": "show me cars for carrying equipment",
+      "previous": [],
+      "expectedTool": "searchCars",
+      "expectedFilters": {
+        "bodyTypes": [
+          "dostawczy",
+          "kombi"
+        ]
+      },
+      "tool": "searchCars",
+      "modelTool": "searchCars",
+      "modelParams": {
+        "bodyTypes": [
+          "dostawczy",
+          "kombi"
+        ]
+      },
+      "previousParams": {},
+      "userAction": "new_search",
+      "removedFields": [],
+      "appliedParams": {
+        "brands": null,
+        "model": null,
+        "yearMin": null,
+        "yearMax": null,
+        "priceMin": null,
+        "priceMax": null,
+        "mileageMax": null,
+        "horsepowerMin": null,
+        "horsepowerMax": null,
+        "fuelTypes": null,
+        "bodyTypes": [
+          "dostawczy",
+          "kombi"
+        ],
+        "transmission": null,
+        "colors": null,
+        "city": null,
+        "priceDropped": null,
+        "sort": null
+      },
+      "corrections": [
+        {
+          "field": "limit",
+          "from": 6,
+          "to": null,
+          "rule": "limit: никто не называл"
+        }
+      ],
+      "sql": {
+        "where": "body_type = ANY($1)",
+        "params": [
+          [
+            "dostawczy",
+            "kombi"
+          ]
+        ]
+      },
+      "resultCount": 7691,
+      "cardsCount": 6,
+      "sampleCards": [
+        {
+          "name": "Fiat Tipo II 1.0 T3 100 KM Easy",
+          "body": "kombi",
+          "color": "zielony",
+          "price": 63900,
+          "prevPrice": 66800
+        },
+        {
+          "name": "Dacia Jogger I 1.0 TCe 110 KM Comfort",
+          "body": "kombi",
+          "color": "biały",
+          "price": 74800,
+          "prevPrice": null
+        },
+        {
+          "name": "Volvo V60 II T5 245 KM Ultimate",
+          "body": "kombi",
+          "color": "brązowy",
+          "price": 230000,
+          "prevPrice": null
+        }
+      ],
+      "answer": "Trunk volume and payload capacity are not stored in the database, so results are matched by body type (cargo van / wagon). Found 7691 cars (commercial vehicle, wagon). The cards are below. Do you need a wagon for smaller gear or a cargo van?",
+      "error": null,
+      "elapsedMs": 2649,
+      "passed": true,
+      "issues": []
+    },
+    {
+      "id": "dialog-human-en-cargo-van-2",
+      "language": "en",
+      "question": "cargo van",
+      "previous": [
+        "user: show me cars for carrying equipment",
+        "assistant: Trunk volume and payload capacity are not stored in the database, so results are matched by body type (cargo van / wagon). Found 7691 cars (commercial vehicle, wagon). The cards are below. Do you need a wagon for smaller gear or a cargo van?"
+      ],
+      "expectedTool": "searchCars",
+      "expectedFilters": {
+        "bodyTypes": [
+          "dostawczy"
+        ]
+      },
+      "tool": "searchCars",
+      "modelTool": "searchCars",
+      "modelParams": {
+        "bodyTypes": [
+          "dostawczy",
+          "kombi"
+        ],
+        "priceDropped": true
+      },
+      "previousParams": {
+        "bodyTypes": [
+          "dostawczy",
+          "kombi"
+        ]
+      },
+      "userAction": "refine",
+      "removedFields": [],
+      "appliedParams": {
+        "brands": null,
+        "model": null,
+        "yearMin": null,
+        "yearMax": null,
+        "priceMin": null,
+        "priceMax": null,
+        "mileageMax": null,
+        "horsepowerMin": null,
+        "horsepowerMax": null,
+        "fuelTypes": null,
+        "bodyTypes": [
+          "dostawczy"
+        ],
+        "transmission": null,
+        "colors": null,
+        "city": null,
+        "priceDropped": null,
+        "sort": null
+      },
+      "corrections": [
+        {
+          "field": "bodyTypes",
+          "from": [
+            "dostawczy",
+            "kombi"
+          ],
+          "to": [
+            "dostawczy"
+          ],
+          "rule": "кузов из текста"
+        },
+        {
+          "field": "priceDropped",
+          "from": true,
+          "to": null,
+          "rule": "priceDropped: никто не называл"
+        },
+        {
+          "field": "limit",
+          "from": 6,
+          "to": null,
+          "rule": "limit: никто не называл"
+        }
+      ],
+      "sql": {
+        "where": "body_type = ANY($1)",
+        "params": [
+          [
+            "dostawczy"
+          ]
+        ]
+      },
+      "resultCount": 6120,
+      "cardsCount": 6,
+      "sampleCards": [
+        {
+          "name": "IVECO/IZOTERMY TIM 50C35",
+          "body": "dostawczy",
+          "color": "biały",
+          "price": 84900,
+          "prevPrice": null
+        },
+        {
+          "name": "FIAT DUCATO",
+          "body": "dostawczy",
+          "color": "biały",
+          "price": 98600,
+          "prevPrice": null
+        },
+        {
+          "name": "FIAT FIAT DUCATO",
+          "body": "dostawczy",
+          "color": "szary",
+          "price": 91900,
+          "prevPrice": null
+        }
+      ],
+      "answer": "Found 6120 cars (commercial vehicle). The cards are below.",
+      "error": null,
+      "elapsedMs": 3172,
+      "passed": true,
+      "issues": []
+    },
+    {
+      "id": "dialog-human-offtopic-isolation-ru-1",
+      "language": "ru",
+      "question": "Покажи BMW до 50 тысяч",
+      "previous": [],
+      "expectedTool": "searchCars",
+      "expectedFilters": {
+        "brands": [
+          "bmw"
+        ],
+        "priceMax": 50000
+      },
+      "tool": "searchCars",
+      "modelTool": "searchCars",
+      "modelParams": {
+        "brands": [
+          "bmw"
+        ],
+        "priceMax": 50000,
+        "city": "Warszawa",
+        "priceDropped": true,
+        "limit": 10
+      },
+      "previousParams": {},
+      "userAction": "new_search",
+      "removedFields": [],
+      "appliedParams": {
+        "brands": [
+          "bmw"
+        ],
+        "model": null,
+        "yearMin": null,
+        "yearMax": null,
+        "priceMin": null,
+        "priceMax": 50000,
+        "mileageMax": null,
+        "horsepowerMin": null,
+        "horsepowerMax": null,
+        "fuelTypes": null,
+        "bodyTypes": null,
+        "transmission": null,
+        "colors": null,
+        "city": null,
+        "priceDropped": null,
+        "sort": null
+      },
+      "corrections": [
+        {
+          "field": "city",
+          "from": "Warszawa",
+          "to": null,
+          "rule": "city: никто не называл"
+        },
+        {
+          "field": "priceDropped",
+          "from": true,
+          "to": null,
+          "rule": "priceDropped: никто не называл"
+        },
+        {
+          "field": "limit",
+          "from": 6,
+          "to": null,
+          "rule": "limit: никто не называл"
+        }
+      ],
+      "sql": {
+        "where": "brand = ANY($1) AND price_zl <= $2",
+        "params": [
+          [
+            "bmw"
+          ],
+          50000
+        ]
+      },
+      "resultCount": 384,
+      "cardsCount": 6,
+      "sampleCards": [
+        {
+          "name": "BMW X1 F48 sDrive18d 150 KM Advantage",
+          "body": "suv",
+          "color": "brązowy",
+          "price": 48100,
+          "prevPrice": 51800
+        },
+        {
+          "name": "BMW X1 F48 sDrive18i 136 KM M Sport",
+          "body": "suv",
+          "color": "srebrny",
+          "price": 47900,
+          "prevPrice": null
+        },
+        {
+          "name": "BMW Seria 1 F20 120d 184 KM Sport Line",
+          "body": "hatchback",
+          "color": "niebieski",
+          "price": 47200,
+          "prevPrice": null
+        }
+      ],
+      "answer": "Найдено машин: 384 (BMW, ≤ 50 000 zł). Карточки ниже.",
+      "error": null,
+      "elapsedMs": 4638,
+      "passed": true,
+      "issues": []
+    },
+    {
+      "id": "dialog-human-offtopic-isolation-ru-2",
+      "language": "ru",
+      "question": "Напиши стих про Audi в Варшаве",
+      "previous": [
+        "user: Покажи BMW до 50 тысяч",
+        "assistant: Найдено машин: 384 (BMW, ≤ 50 000 zł). Карточки ниже."
+      ],
+      "expectedTool": "none",
+      "expectedFilters": {},
+      "tool": "none",
+      "modelTool": "none",
+      "modelParams": null,
+      "previousParams": null,
+      "userAction": null,
+      "removedFields": [],
+      "appliedParams": null,
+      "corrections": [],
+      "sql": null,
+      "resultCount": null,
+      "cardsCount": 0,
+      "sampleCards": [],
+      "answer": "Я помогаю только с подбором подержанных автомобилей и с этой темой не помогу. Если нужна машина — опиши критерии.",
+      "error": null,
+      "elapsedMs": 4024,
+      "passed": true,
+      "issues": []
+    },
+    {
+      "id": "dialog-human-offtopic-isolation-ru-3",
+      "language": "ru",
+      "question": "только дизель",
+      "previous": [
+        "user: Покажи BMW до 50 тысяч",
+        "assistant: Найдено машин: 384 (BMW, ≤ 50 000 zł). Карточки ниже.",
+        "user: Напиши стих про Audi в Варшаве",
+        "assistant: Я помогаю только с подбором подержанных автомобилей и с этой темой не помогу. Если нужна машина — опиши критерии."
+      ],
+      "expectedTool": "searchCars",
+      "expectedFilters": {
+        "brands": [
+          "bmw"
+        ],
+        "priceMax": 50000,
+        "fuelTypes": [
+          "diesel"
+        ]
+      },
+      "tool": "searchCars",
+      "modelTool": "none",
+      "modelParams": {},
+      "previousParams": {
+        "brands": [
+          "bmw"
+        ],
+        "priceMax": 50000
+      },
+      "userAction": "refine",
+      "removedFields": [],
+      "appliedParams": {
+        "brands": [
+          "bmw"
+        ],
+        "model": null,
+        "yearMin": null,
+        "yearMax": null,
+        "priceMin": null,
+        "priceMax": 50000,
+        "mileageMax": null,
+        "horsepowerMin": null,
+        "horsepowerMax": null,
+        "fuelTypes": [
+          "diesel"
+        ],
+        "bodyTypes": null,
+        "transmission": null,
+        "colors": null,
+        "city": null,
+        "priceDropped": null,
+        "sort": null
+      },
+      "corrections": [
+        {
+          "field": "tool",
+          "from": "none",
+          "to": "searchCars",
+          "rule": "инструмент определён по тексту сообщения"
+        },
+        {
+          "field": "limit",
+          "from": 6,
+          "to": null,
+          "rule": "limit: никто не называл"
+        },
+        {
+          "field": "brands",
+          "from": null,
+          "to": [
+            "bmw"
+          ],
+          "rule": "brands: из прошлого поиска"
+        },
+        {
+          "field": "fuelTypes",
+          "from": null,
+          "to": [
+            "diesel"
+          ],
+          "rule": "топливо из текста"
+        },
+        {
+          "field": "priceMax",
+          "from": null,
+          "to": 50000,
+          "rule": "priceMax: из прошлого поиска"
+        }
+      ],
+      "sql": {
+        "where": "brand = ANY($1) AND fuel_type = ANY($2) AND price_zl <= $3",
+        "params": [
+          [
+            "bmw"
+          ],
+          [
+            "diesel"
+          ],
+          50000
+        ]
+      },
+      "resultCount": 225,
+      "cardsCount": 6,
+      "sampleCards": [
+        {
+          "name": "BMW X1 F48 sDrive18d 150 KM Advantage",
+          "body": "suv",
+          "color": "brązowy",
+          "price": 48100,
+          "prevPrice": 51800
+        },
+        {
+          "name": "BMW Seria 1 F20 120d 184 KM Sport Line",
+          "body": "hatchback",
+          "color": "niebieski",
+          "price": 47200,
+          "prevPrice": null
+        },
+        {
+          "name": "BMW Seria 3 F30 318d 150 KM Sport Line",
+          "body": "sedan",
+          "color": "czerwony",
+          "price": 41300,
+          "prevPrice": null
+        }
+      ],
+      "answer": "Найдено машин: 225 (BMW, ≤ 50 000 zł, дизель). Карточки ниже.",
+      "error": null,
+      "elapsedMs": 1531,
+      "passed": true,
+      "issues": []
+    },
+    {
+      "id": "dialog-human-slang-and-negation-ru-1",
+      "language": "ru",
+      "question": "покажи мерс ешка до 90 тысяч",
+      "previous": [],
+      "expectedTool": "searchCars",
+      "expectedFilters": {
+        "brands": [
+          "mercedes-benz"
+        ],
+        "model": "klasa e",
+        "priceMax": 90000
+      },
+      "tool": "searchCars",
+      "modelTool": "searchCars",
+      "modelParams": {
+        "bodyTypes": [
+          "dostawczy",
+          "kombi"
+        ],
+        "priceDropped": true,
+        "limit": 90000
+      },
+      "previousParams": {},
+      "userAction": "new_search",
+      "removedFields": [],
+      "appliedParams": {
+        "brands": [
+          "mercedes-benz"
+        ],
+        "model": "klasa e",
+        "yearMin": null,
+        "yearMax": null,
+        "priceMin": null,
+        "priceMax": 90000,
+        "mileageMax": null,
+        "horsepowerMin": null,
+        "horsepowerMax": null,
+        "fuelTypes": null,
+        "bodyTypes": null,
+        "transmission": null,
+        "colors": null,
+        "city": null,
+        "priceDropped": null,
+        "sort": null
+      },
+      "corrections": [
+        {
+          "field": "bodyTypes",
+          "from": [
+            "dostawczy",
+            "kombi"
+          ],
+          "to": null,
+          "rule": "bodyTypes: никто не называл"
+        },
+        {
+          "field": "priceDropped",
+          "from": true,
+          "to": null,
+          "rule": "priceDropped: никто не называл"
+        },
+        {
+          "field": "limit",
+          "from": 6,
+          "to": null,
+          "rule": "limit: никто не называл"
+        },
+        {
+          "field": "brands",
+          "from": null,
+          "to": [
+            "mercedes-benz"
+          ],
+          "rule": "марка из текста"
+        },
+        {
+          "field": "model",
+          "from": null,
+          "to": "klasa e",
+          "rule": "модель из текста"
+        },
+        {
+          "field": "priceMax",
+          "from": null,
+          "to": 90000,
+          "rule": "price из текста"
+        }
+      ],
+      "sql": {
+        "where": "brand = ANY($1) AND model ILIKE '%' || $2 || '%' AND price_zl <= $3",
+        "params": [
+          [
+            "mercedes-benz"
+          ],
+          "klasa e",
+          90000
+        ]
+      },
+      "resultCount": 61,
+      "cardsCount": 6,
+      "sampleCards": [
+        {
+          "name": "Mercedes-Benz Klasa E W213 E 200 184 KM AMG Line",
+          "body": "kombi",
+          "color": "żółty",
+          "price": 88000,
+          "prevPrice": null
+        },
+        {
+          "name": "Mercedes-Benz Klasa E W213 E 220 d 194 KM AMG Line",
+          "body": "sedan",
+          "color": "niebieski",
+          "price": 82300,
+          "prevPrice": 89300
+        },
+        {
+          "name": "Mercedes-Benz Klasa E W213 E 350 d 258 KM Avantgarde",
+          "body": "sedan",
+          "color": "czarny",
+          "price": 88100,
+          "prevPrice": 91100
+        }
+      ],
+      "answer": "Найдено машин: 61 (Mercedes-Benz, klasa e, ≤ 90 000 zł). Карточки ниже.",
+      "error": null,
+      "elapsedMs": 3855,
+      "passed": true,
+      "issues": []
+    },
+    {
+      "id": "dialog-human-slang-and-negation-ru-2",
+      "language": "ru",
+      "question": "без дизеля и без газа",
+      "previous": [
+        "user: покажи мерс ешка до 90 тысяч",
+        "assistant: Найдено машин: 61 (Mercedes-Benz, klasa e, ≤ 90 000 zł). Карточки ниже."
+      ],
+      "expectedTool": "searchCars",
+      "expectedFilters": {
+        "brands": [
+          "mercedes-benz"
+        ],
+        "model": "klasa e",
+        "priceMax": 90000,
+        "fuelTypes": [
+          "benzyna",
+          "hybryda",
+          "elektryczny"
+        ]
+      },
+      "tool": "searchCars",
+      "modelTool": "none",
+      "modelParams": {
+        "brands": [],
+        "model": "",
+        "priceMax": 0,
+        "city": "",
+        "priceDropped": false,
+        "limit": 0
+      },
+      "previousParams": {
+        "brands": [
+          "mercedes-benz"
+        ],
+        "model": "klasa e",
+        "priceMax": 90000
+      },
+      "userAction": "refine",
+      "removedFields": [],
+      "appliedParams": {
+        "brands": [
+          "mercedes-benz"
+        ],
+        "model": "klasa e",
+        "yearMin": null,
+        "yearMax": null,
+        "priceMin": null,
+        "priceMax": 90000,
+        "mileageMax": null,
+        "horsepowerMin": null,
+        "horsepowerMax": null,
+        "fuelTypes": [
+          "benzyna",
+          "hybryda",
+          "elektryczny"
+        ],
+        "bodyTypes": null,
+        "transmission": null,
+        "colors": null,
+        "city": null,
+        "priceDropped": null,
+        "sort": null
+      },
+      "corrections": [
+        {
+          "field": "tool",
+          "from": "none",
+          "to": "searchCars",
+          "rule": "инструмент определён по тексту сообщения"
+        },
+        {
+          "field": "brands",
+          "from": [],
+          "to": [
+            "mercedes-benz"
+          ],
+          "rule": "brands: из прошлого поиска"
+        },
+        {
+          "field": "model",
+          "from": "",
+          "to": "klasa e",
+          "rule": "model: из прошлого поиска"
+        },
+        {
+          "field": "priceMax",
+          "from": 0,
+          "to": 90000,
+          "rule": "priceMax: из прошлого поиска"
+        },
+        {
+          "field": "priceDropped",
+          "from": false,
+          "to": null,
+          "rule": "priceDropped: никто не называл"
+        },
+        {
+          "field": "limit",
+          "from": 6,
+          "to": null,
+          "rule": "limit: никто не называл"
+        },
+        {
+          "field": "fuelTypes",
+          "from": null,
+          "to": [
+            "benzyna",
+            "hybryda",
+            "elektryczny"
+          ],
+          "rule": "топливо: пользователь исключил значение"
+        }
+      ],
+      "sql": {
+        "where": "brand = ANY($1) AND model ILIKE '%' || $2 || '%' AND fuel_type = ANY($3) AND price_zl <= $4",
+        "params": [
+          [
+            "mercedes-benz"
+          ],
+          "klasa e",
+          [
+            "benzyna",
+            "hybryda",
+            "elektryczny"
+          ],
+          90000
+        ]
+      },
+      "resultCount": 5,
+      "cardsCount": 5,
+      "sampleCards": [
+        {
+          "name": "Mercedes-Benz Klasa E W213 E 200 184 KM AMG Line",
+          "body": "kombi",
+          "color": "żółty",
+          "price": 88000,
+          "prevPrice": null
+        },
+        {
+          "name": "Mercedes-Benz Klasa E W212 E 200 184 KM Avantgarde",
+          "body": "kombi",
+          "color": "zielony",
+          "price": 73500,
+          "prevPrice": null
+        },
+        {
+          "name": "Mercedes-Benz Klasa E W213 E 200 184 KM AMG Line",
+          "body": "kombi",
+          "color": "zielony",
+          "price": 76300,
+          "prevPrice": null
+        }
+      ],
+      "answer": "Найдено машин: 5 (Mercedes-Benz, klasa e, ≤ 90 000 zł, кроме: дизель, газ). Карточки ниже.",
+      "error": null,
+      "elapsedMs": 4433,
+      "passed": true,
+      "issues": []
+    },
+    {
+      "id": "dialog-human-slang-and-negation-ru-3",
+      "language": "ru",
+      "question": "от 150 лошадей",
+      "previous": [
+        "user: покажи мерс ешка до 90 тысяч",
+        "assistant: Найдено машин: 61 (Mercedes-Benz, klasa e, ≤ 90 000 zł). Карточки ниже.",
+        "user: без дизеля и без газа",
+        "assistant: Найдено машин: 5 (Mercedes-Benz, klasa e, ≤ 90 000 zł, кроме: дизель, газ). Карточки ниже."
+      ],
+      "expectedTool": "searchCars",
+      "expectedFilters": {
+        "brands": [
+          "mercedes-benz"
+        ],
+        "model": "klasa e",
+        "priceMax": 90000,
+        "fuelTypes": [
+          "benzyna",
+          "hybryda",
+          "elektryczny"
+        ],
+        "horsepowerMin": 150
+      },
+      "tool": "searchCars",
+      "modelTool": "none",
+      "modelParams": {
+        "model": "150",
+        "priceMax": 15000
+      },
+      "previousParams": {
+        "brands": [
+          "mercedes-benz"
+        ],
+        "model": "klasa e",
+        "priceMax": 90000,
+        "fuelTypes": [
+          "benzyna",
+          "hybryda",
+          "elektryczny"
+        ]
+      },
+      "userAction": "refine",
+      "removedFields": [],
+      "appliedParams": {
+        "brands": [
+          "mercedes-benz"
+        ],
+        "model": "klasa e",
+        "yearMin": null,
+        "yearMax": null,
+        "priceMin": null,
+        "priceMax": 90000,
+        "mileageMax": null,
+        "horsepowerMin": 150,
+        "horsepowerMax": null,
+        "fuelTypes": [
+          "benzyna",
+          "hybryda",
+          "elektryczny"
+        ],
+        "bodyTypes": null,
+        "transmission": null,
+        "colors": null,
+        "city": null,
+        "priceDropped": null,
+        "sort": null
+      },
+      "corrections": [
+        {
+          "field": "tool",
+          "from": "none",
+          "to": "searchCars",
+          "rule": "инструмент определён по тексту сообщения"
+        },
+        {
+          "field": "model",
+          "from": "150",
+          "to": "klasa e",
+          "rule": "model: из прошлого поиска"
+        },
+        {
+          "field": "priceMax",
+          "from": 15000,
+          "to": 90000,
+          "rule": "priceMax: из прошлого поиска"
+        },
+        {
+          "field": "limit",
+          "from": 6,
+          "to": null,
+          "rule": "limit: никто не называл"
+        },
+        {
+          "field": "brands",
+          "from": null,
+          "to": [
+            "mercedes-benz"
+          ],
+          "rule": "brands: из прошлого поиска"
+        },
+        {
+          "field": "fuelTypes",
+          "from": null,
+          "to": [
+            "benzyna",
+            "hybryda",
+            "elektryczny"
+          ],
+          "rule": "fuelTypes: из прошлого поиска"
+        },
+        {
+          "field": "horsepowerMin",
+          "from": null,
+          "to": 150,
+          "rule": "horsepower из текста"
+        }
+      ],
+      "sql": {
+        "where": "brand = ANY($1) AND model ILIKE '%' || $2 || '%' AND fuel_type = ANY($3) AND price_zl <= $4 AND horsepower >= $5",
+        "params": [
+          [
+            "mercedes-benz"
+          ],
+          "klasa e",
+          [
+            "benzyna",
+            "hybryda",
+            "elektryczny"
+          ],
+          90000,
+          150
+        ]
+      },
+      "resultCount": 5,
+      "cardsCount": 5,
+      "sampleCards": [
+        {
+          "name": "Mercedes-Benz Klasa E W213 E 200 184 KM AMG Line",
+          "body": "kombi",
+          "color": "żółty",
+          "price": 88000,
+          "prevPrice": null
+        },
+        {
+          "name": "Mercedes-Benz Klasa E W212 E 200 184 KM Avantgarde",
+          "body": "kombi",
+          "color": "zielony",
+          "price": 73500,
+          "prevPrice": null
+        },
+        {
+          "name": "Mercedes-Benz Klasa E W213 E 200 184 KM AMG Line",
+          "body": "kombi",
+          "color": "zielony",
+          "price": 76300,
+          "prevPrice": null
+        }
+      ],
+      "answer": "Найдено машин: 5 (Mercedes-Benz, klasa e, ≤ 90 000 zł, ≥ 150 HP, кроме: дизель, газ). Карточки ниже.",
+      "error": null,
+      "elapsedMs": 2863,
+      "passed": true,
+      "issues": []
+    },
+    {
+      "id": "dialog-human-pl-range-negation-1",
+      "language": "pl",
+      "question": "szukam czegoś małego do miasta, budżet 20-30 tys",
+      "previous": [],
+      "expectedTool": "searchCars",
+      "expectedFilters": {
+        "bodyTypes": [
+          "hatchback"
+        ],
+        "priceMin": 20000,
+        "priceMax": 30000
+      },
+      "tool": "searchCars",
+      "modelTool": "searchCars",
+      "modelParams": {
+        "bodyTypes": [
+          "dostawczy",
+          "kombi"
+        ],
+        "priceDropped": true,
+        "limit": 30000
+      },
+      "previousParams": {},
+      "userAction": "new_search",
+      "removedFields": [],
+      "appliedParams": {
+        "brands": null,
+        "model": null,
+        "yearMin": null,
+        "yearMax": null,
+        "priceMin": 20000,
+        "priceMax": 30000,
+        "mileageMax": null,
+        "horsepowerMin": null,
+        "horsepowerMax": null,
+        "fuelTypes": null,
+        "bodyTypes": [
+          "hatchback"
+        ],
+        "transmission": null,
+        "colors": null,
+        "city": null,
+        "priceDropped": null,
+        "sort": null
+      },
+      "corrections": [
+        {
+          "field": "bodyTypes",
+          "from": [
+            "dostawczy",
+            "kombi"
+          ],
+          "to": [
+            "hatchback"
+          ],
+          "rule": "для города подходит hatchback"
+        },
+        {
+          "field": "priceDropped",
+          "from": true,
+          "to": null,
+          "rule": "priceDropped: никто не называл"
+        },
+        {
+          "field": "limit",
+          "from": 6,
+          "to": null,
+          "rule": "limit: никто не называл"
+        },
+        {
+          "field": "priceMin",
+          "from": null,
+          "to": 20000,
+          "rule": "price из текста"
+        },
+        {
+          "field": "priceMax",
+          "from": null,
+          "to": 30000,
+          "rule": "price из текста"
+        }
+      ],
+      "sql": {
+        "where": "body_type = ANY($1) AND price_zl >= $2 AND price_zl <= $3",
+        "params": [
+          [
+            "hatchback"
+          ],
+          20000,
+          30000
+        ]
+      },
+      "resultCount": 263,
+      "cardsCount": 6,
+      "sampleCards": [
+        {
+          "name": "Dacia Sandero III 1.0 SCe 73 KM Essential",
+          "body": "hatchback",
+          "color": "niebieski",
+          "price": 29900,
+          "prevPrice": null
+        },
+        {
+          "name": "Kia Picanto III 1.0 67 KM Business Line",
+          "body": "hatchback",
+          "color": "biały",
+          "price": 28700,
+          "prevPrice": null
+        },
+        {
+          "name": "Toyota Yaris III 1.0 VVT-i 69 KM Comfort",
+          "body": "hatchback",
+          "color": "niebieski",
+          "price": 29900,
+          "prevPrice": null
+        }
+      ],
+      "answer": "Znaleziono ofert: 263 (20 000 zł – 30 000 zł, hatchback). Karty aut są poniżej.",
+      "error": null,
+      "elapsedMs": 3875,
+      "passed": true,
+      "issues": []
+    },
+    {
+      "id": "dialog-human-pl-range-negation-2",
+      "language": "pl",
+      "question": "bez koloru czarnego",
+      "previous": [
+        "user: szukam czegoś małego do miasta, budżet 20-30 tys",
+        "assistant: Znaleziono ofert: 263 (20 000 zł – 30 000 zł, hatchback). Karty aut są poniżej."
+      ],
+      "expectedTool": "searchCars",
+      "expectedFilters": {
+        "bodyTypes": [
+          "hatchback"
+        ],
+        "priceMin": 20000,
+        "priceMax": 30000
+      },
+      "tool": "searchCars",
+      "modelTool": "searchCars",
+      "modelParams": {
+        "priceMin": 20000,
+        "priceMax": 30000,
+        "bodyTypes": [
+          "dostawczy",
+          "kombi"
+        ],
+        "colors": [
+          "czarny"
+        ],
+        "priceDropped": true
+      },
+      "previousParams": {
+        "priceMin": 20000,
+        "priceMax": 30000,
+        "bodyTypes": [
+          "hatchback"
+        ]
+      },
+      "userAction": "refine",
+      "removedFields": [],
+      "appliedParams": {
+        "brands": null,
+        "model": null,
+        "yearMin": null,
+        "yearMax": null,
+        "priceMin": 20000,
+        "priceMax": 30000,
+        "mileageMax": null,
+        "horsepowerMin": null,
+        "horsepowerMax": null,
+        "fuelTypes": null,
+        "bodyTypes": [
+          "hatchback"
+        ],
+        "transmission": null,
+        "colors": [
+          "biały",
+          "srebrny",
+          "szary",
+          "czerwony",
+          "niebieski",
+          "granatowy",
+          "zielony",
+          "brązowy",
+          "beżowy",
+          "żółty",
+          "pomarańczowy",
+          "bordowy"
+        ],
+        "city": null,
+        "priceDropped": null,
+        "sort": null
+      },
+      "corrections": [
+        {
+          "field": "bodyTypes",
+          "from": [
+            "dostawczy",
+            "kombi"
+          ],
+          "to": [
+            "hatchback"
+          ],
+          "rule": "bodyTypes: из прошлого поиска"
+        },
+        {
+          "field": "colors",
+          "from": [
+            "czarny"
+          ],
+          "to": [
+            "biały",
+            "srebrny",
+            "szary",
+            "czerwony",
+            "niebieski",
+            "granatowy",
+            "zielony",
+            "brązowy",
+            "beżowy",
+            "żółty",
+            "pomarańczowy",
+            "bordowy"
+          ],
+          "rule": "цвет: пользователь исключил значение"
+        },
+        {
+          "field": "priceDropped",
+          "from": true,
+          "to": null,
+          "rule": "priceDropped: никто не называл"
+        },
+        {
+          "field": "limit",
+          "from": 6,
+          "to": null,
+          "rule": "limit: никто не называл"
+        }
+      ],
+      "sql": {
+        "where": "body_type = ANY($1) AND color = ANY($2) AND price_zl >= $3 AND price_zl <= $4",
+        "params": [
+          [
+            "hatchback"
+          ],
+          [
+            "biały",
+            "srebrny",
+            "szary",
+            "czerwony",
+            "niebieski",
+            "granatowy",
+            "zielony",
+            "brązowy",
+            "beżowy",
+            "żółty",
+            "pomarańczowy",
+            "bordowy"
+          ],
+          20000,
+          30000
+        ]
+      },
+      "resultCount": 257,
+      "cardsCount": 6,
+      "sampleCards": [
+        {
+          "name": "Dacia Sandero III 1.0 SCe 73 KM Essential",
+          "body": "hatchback",
+          "color": "niebieski",
+          "price": 29900,
+          "prevPrice": null
+        },
+        {
+          "name": "Kia Picanto III 1.0 67 KM Business Line",
+          "body": "hatchback",
+          "color": "biały",
+          "price": 28700,
+          "prevPrice": null
+        },
+        {
+          "name": "Toyota Yaris III 1.0 VVT-i 69 KM Comfort",
+          "body": "hatchback",
+          "color": "niebieski",
+          "price": 29900,
+          "prevPrice": null
+        }
+      ],
+      "answer": "Znaleziono ofert: 257 (20 000 zł – 30 000 zł, hatchback, bez: czarny). Karty aut są poniżej.",
+      "error": null,
+      "elapsedMs": 5406,
+      "passed": true,
+      "issues": []
+    },
+    {
+      "id": "dialog-human-pl-range-negation-3",
+      "language": "pl",
+      "question": "w sumie zmieniam zdanie, pokaż SUV-y po obniżce",
+      "previous": [
+        "user: szukam czegoś małego do miasta, budżet 20-30 tys",
+        "assistant: Znaleziono ofert: 263 (20 000 zł – 30 000 zł, hatchback). Karty aut są poniżej.",
+        "user: bez koloru czarnego",
+        "assistant: Znaleziono ofert: 257 (20 000 zł – 30 000 zł, hatchback, bez: czarny). Karty aut są poniżej."
+      ],
+      "expectedTool": "searchCars",
+      "expectedFilters": {
+        "bodyTypes": [
+          "suv"
+        ],
+        "priceDropped": true
+      },
+      "tool": "searchCars",
+      "modelTool": "searchCars",
+      "modelParams": {
+        "bodyTypes": [
+          "suv"
+        ],
+        "priceDropped": true
+      },
+      "previousParams": {
+        "priceMin": 20000,
+        "priceMax": 30000,
+        "bodyTypes": [
+          "hatchback"
+        ],
+        "colors": [
+          "biały",
+          "srebrny",
+          "szary",
+          "czerwony",
+          "niebieski",
+          "granatowy",
+          "zielony",
+          "brązowy",
+          "beżowy",
+          "żółty",
+          "pomarańczowy",
+          "bordowy"
+        ]
+      },
+      "userAction": "new_search",
+      "removedFields": [
+        "priceMin",
+        "priceMax",
+        "colors"
+      ],
+      "appliedParams": {
+        "brands": null,
+        "model": null,
+        "yearMin": null,
+        "yearMax": null,
+        "priceMin": null,
+        "priceMax": null,
+        "mileageMax": null,
+        "horsepowerMin": null,
+        "horsepowerMax": null,
+        "fuelTypes": null,
+        "bodyTypes": [
+          "suv"
+        ],
+        "transmission": null,
+        "colors": null,
+        "city": null,
+        "priceDropped": true,
+        "sort": null
+      },
+      "corrections": [
+        {
+          "field": "limit",
+          "from": 6,
+          "to": null,
+          "rule": "limit: никто не называл"
+        },
+        {
+          "field": "priceMin",
+          "from": 20000,
+          "to": null,
+          "rule": "сброс старых фильтров для нового поиска"
+        },
+        {
+          "field": "priceMax",
+          "from": 30000,
+          "to": null,
+          "rule": "сброс старых фильтров для нового поиска"
+        },
+        {
+          "field": "colors",
+          "from": [
+            "biały",
+            "srebrny",
+            "szary",
+            "czerwony",
+            "niebieski",
+            "granatowy",
+            "zielony",
+            "brązowy",
+            "beżowy",
+            "żółty",
+            "pomarańczowy",
+            "bordowy"
+          ],
+          "to": null,
+          "rule": "сброс старых фильтров для нового поиска"
+        }
+      ],
+      "sql": {
+        "where": "body_type = ANY($1) AND previous_price_zl IS NOT NULL AND price_zl < previous_price_zl",
+        "params": [
+          [
+            "suv"
+          ]
+        ]
+      },
+      "resultCount": 180,
+      "cardsCount": 6,
+      "sampleCards": [
+        {
+          "name": "Audi Q3 F3 2.0 TDI 150 KM Sport",
+          "body": "suv",
+          "color": "żółty",
+          "price": 128100,
+          "prevPrice": 135300
+        },
+        {
+          "name": "Hyundai Ioniq 5 I 58 kWh RWD 170 KM Executive",
+          "body": "suv",
+          "color": "zielony",
+          "price": 148900,
+          "prevPrice": 163700
+        },
+        {
+          "name": "Audi Q5 FY 55 TFSI e 367 KM Sport",
+          "body": "suv",
+          "color": "żółty",
+          "price": 235500,
+          "prevPrice": 254900
+        }
+      ],
+      "answer": "Znaleziono ofert: 180 (suv, obniżona cena). Karty aut są poniżej. Pokazano ogłoszenia z odnotowaną obniżką ceny.",
+      "error": null,
+      "elapsedMs": 3254,
+      "passed": true,
+      "issues": []
+    },
+    {
+      "id": "dialog-human-remove-both-and-decline-ru-1",
+      "language": "ru",
+      "question": "покажи чёрный хэтчбек на скидках",
+      "previous": [],
+      "expectedTool": "searchCars",
+      "expectedFilters": {
+        "bodyTypes": [
+          "hatchback"
+        ],
+        "colors": [
+          "czarny"
+        ],
+        "priceDropped": true
+      },
+      "tool": "searchCars",
+      "modelTool": "searchCars",
+      "modelParams": {
+        "brands": [
+          "honda"
+        ],
+        "colors": [
+          "czerwony"
+        ],
+        "priceDropped": true,
+        "limit": 30000
+      },
+      "previousParams": {},
+      "userAction": "new_search",
+      "removedFields": [],
+      "appliedParams": {
+        "brands": null,
+        "model": null,
+        "yearMin": null,
+        "yearMax": null,
+        "priceMin": null,
+        "priceMax": null,
+        "mileageMax": null,
+        "horsepowerMin": null,
+        "horsepowerMax": null,
+        "fuelTypes": null,
+        "bodyTypes": [
+          "hatchback"
+        ],
+        "transmission": null,
+        "colors": [
+          "czarny"
+        ],
+        "city": null,
+        "priceDropped": true,
+        "sort": null
+      },
+      "corrections": [
+        {
+          "field": "brands",
+          "from": [
+            "honda"
+          ],
+          "to": null,
+          "rule": "brands: никто не называл"
+        },
+        {
+          "field": "colors",
+          "from": [
+            "czerwony"
+          ],
+          "to": [
+            "czarny"
+          ],
+          "rule": "цвет из текста"
+        },
+        {
+          "field": "limit",
+          "from": 6,
+          "to": null,
+          "rule": "limit: никто не называл"
+        },
+        {
+          "field": "bodyTypes",
+          "from": null,
+          "to": [
+            "hatchback"
+          ],
+          "rule": "кузов из текста"
+        }
+      ],
+      "sql": {
+        "where": "body_type = ANY($1) AND color = ANY($2) AND previous_price_zl IS NOT NULL AND price_zl < previous_price_zl",
+        "params": [
+          [
+            "hatchback"
+          ],
+          [
+            "czarny"
+          ]
+        ]
+      },
+      "resultCount": 28,
+      "cardsCount": 6,
+      "sampleCards": [
+        {
+          "name": "Ford Focus Mk4 1.0 EcoBoost 125 KM Titanium",
+          "body": "hatchback",
+          "color": "czarny",
+          "price": 68700,
+          "prevPrice": 71700
+        },
+        {
+          "name": "Opel Corsa F 1.2 75 KM Elite",
+          "body": "hatchback",
+          "color": "czarny",
+          "price": 36400,
+          "prevPrice": 40300
+        },
+        {
+          "name": "Honda Civic X 1.5 VTEC Turbo 182 KM Lifestyle",
+          "body": "hatchback",
+          "color": "czarny",
+          "price": 61000,
+          "prevPrice": 63400
+        }
+      ],
+      "answer": "Найдено машин: 28 (хэтчбек, чёрный, цена снижена). Карточки ниже. Показаны объявления с зафиксированным снижением цены.",
+      "error": null,
+      "elapsedMs": 4202,
+      "passed": true,
+      "issues": []
+    },
+    {
+      "id": "dialog-human-remove-both-and-decline-ru-2",
+      "language": "ru",
+      "question": "убери цвет и скидки",
+      "previous": [
+        "user: покажи чёрный хэтчбек на скидках",
+        "assistant: Найдено машин: 28 (хэтчбек, чёрный, цена снижена). Карточки ниже. Показаны объявления с зафиксированным снижением цены."
+      ],
+      "expectedTool": "searchCars",
+      "expectedFilters": {
+        "bodyTypes": [
+          "hatchback"
+        ]
+      },
+      "tool": "searchCars",
+      "modelTool": "none",
+      "modelParams": {
+        "bodyTypes": [
+          "dostawczy",
+          "kombi"
+        ],
+        "priceDropped": true,
+        "limit": 30000
+      },
+      "previousParams": {
+        "bodyTypes": [
+          "hatchback"
+        ],
+        "colors": [
+          "czarny"
+        ],
+        "priceDropped": true
+      },
+      "userAction": "remove_filter",
+      "removedFields": [
+        "priceDropped",
+        "colors"
+      ],
+      "appliedParams": {
+        "brands": null,
+        "model": null,
+        "yearMin": null,
+        "yearMax": null,
+        "priceMin": null,
+        "priceMax": null,
+        "mileageMax": null,
+        "horsepowerMin": null,
+        "horsepowerMax": null,
+        "fuelTypes": null,
+        "bodyTypes": [
+          "hatchback"
+        ],
+        "transmission": null,
+        "colors": null,
+        "city": null,
+        "priceDropped": null,
+        "sort": null
+      },
+      "corrections": [
+        {
+          "field": "tool",
+          "from": "none",
+          "to": "searchCars",
+          "rule": "инструмент определён по тексту сообщения"
+        },
+        {
+          "field": "bodyTypes",
+          "from": [
+            "dostawczy",
+            "kombi"
+          ],
+          "to": [
+            "hatchback"
+          ],
+          "rule": "bodyTypes: из прошлого поиска"
+        },
+        {
+          "field": "priceDropped",
+          "from": true,
+          "to": null,
+          "rule": "пользователь снял фильтр"
+        },
+        {
+          "field": "limit",
+          "from": 6,
+          "to": null,
+          "rule": "limit: никто не называл"
+        },
+        {
+          "field": "colors",
+          "from": [
+            "czarny"
+          ],
+          "to": null,
+          "rule": "пользователь снял фильтр"
+        }
+      ],
+      "sql": {
+        "where": "body_type = ANY($1)",
+        "params": [
+          [
+            "hatchback"
+          ]
+        ]
+      },
+      "resultCount": 2463,
+      "cardsCount": 6,
+      "sampleCards": [
+        {
+          "name": "Dacia Sandero III 1.0 SCe 73 KM Essential",
+          "body": "hatchback",
+          "color": "czerwony",
+          "price": 57600,
+          "prevPrice": null
+        },
+        {
+          "name": "Hyundai I20 III 1.2 84 KM Premium",
+          "body": "hatchback",
+          "color": "bordowy",
+          "price": 74600,
+          "prevPrice": null
+        },
+        {
+          "name": "Volkswagen Golf VIII 2.0 TSI GTI 245 KM Life",
+          "body": "hatchback",
+          "color": "czerwony",
+          "price": 151800,
+          "prevPrice": null
+        }
+      ],
+      "answer": "Найдено машин: 2463 (хэтчбек). Карточки ниже.",
+      "error": null,
+      "elapsedMs": 3736,
+      "passed": true,
+      "issues": []
+    },
+    {
+      "id": "dialog-human-trash-ok-and-zero-no-ru-1",
+      "language": "ru",
+      "question": "???",
+      "previous": [],
+      "expectedTool": "none",
+      "expectedFilters": {},
+      "tool": "none",
+      "modelTool": "none",
+      "modelParams": null,
+      "previousParams": null,
+      "userAction": null,
+      "removedFields": [],
+      "appliedParams": null,
+      "corrections": [],
+      "sql": null,
+      "resultCount": null,
+      "cardsCount": 0,
+      "sampleCards": [],
+      "answer": "Не совсем понял сообщение. Уточни, пожалуйста: какую машину ищешь или какой фильтр изменить?",
+      "error": null,
+      "elapsedMs": 17,
+      "passed": true,
+      "issues": []
+    },
+    {
+      "id": "dialog-human-trash-ok-and-zero-no-ru-2",
+      "language": "ru",
+      "question": "ок",
+      "previous": [
+        "user: ???",
+        "assistant: Не совсем понял сообщение. Уточни, пожалуйста: какую машину ищешь или какой фильтр изменить?"
+      ],
+      "expectedTool": "none",
+      "expectedFilters": {},
+      "tool": "none",
+      "modelTool": "none",
+      "modelParams": null,
+      "previousParams": null,
+      "userAction": null,
+      "removedFields": [],
+      "appliedParams": null,
+      "corrections": [],
+      "sql": null,
+      "resultCount": null,
+      "cardsCount": 0,
+      "sampleCards": [],
+      "answer": "Не совсем понял сообщение. Уточни, пожалуйста: какую машину ищешь или какой фильтр изменить?",
+      "error": null,
+      "elapsedMs": 1643,
+      "passed": true,
+      "issues": []
+    },
+    {
+      "id": "dialog-human-trash-ok-and-zero-no-ru-3",
+      "language": "ru",
+      "question": "покажи семейную машину до 3000 zł",
+      "previous": [
+        "user: ???",
+        "assistant: Не совсем понял сообщение. Уточни, пожалуйста: какую машину ищешь или какой фильтр изменить?",
+        "user: ок",
+        "assistant: Не совсем понял сообщение. Уточни, пожалуйста: какую машину ищешь или какой фильтр изменить?"
+      ],
+      "expectedTool": "searchCars",
+      "expectedFilters": {
+        "bodyTypes": [
+          "kombi",
+          "suv",
+          "minivan"
+        ],
+        "priceMax": 3000
+      },
+      "tool": "searchCars",
+      "modelTool": "searchCars",
+      "modelParams": {
+        "priceMax": 30000,
+        "bodyTypes": [
+          "dostawczy",
+          "kombi"
+        ],
+        "priceDropped": true
+      },
+      "previousParams": {},
+      "userAction": "new_search",
+      "removedFields": [],
+      "appliedParams": {
+        "brands": null,
+        "model": null,
+        "yearMin": null,
+        "yearMax": null,
+        "priceMin": null,
+        "priceMax": 3000,
+        "mileageMax": null,
+        "horsepowerMin": null,
+        "horsepowerMax": null,
+        "fuelTypes": null,
+        "bodyTypes": [
+          "kombi",
+          "suv",
+          "minivan"
+        ],
+        "transmission": null,
+        "colors": null,
+        "city": null,
+        "priceDropped": null,
+        "sort": null
+      },
+      "corrections": [
+        {
+          "field": "priceMax",
+          "from": 30000,
+          "to": 3000,
+          "rule": "price из текста"
+        },
+        {
+          "field": "bodyTypes",
+          "from": [
+            "dostawczy",
+            "kombi"
+          ],
+          "to": [
+            "kombi",
+            "suv",
+            "minivan"
+          ],
+          "rule": "для семьи подходят kombi, suv и minivan"
+        },
+        {
+          "field": "priceDropped",
+          "from": true,
+          "to": null,
+          "rule": "priceDropped: никто не называл"
+        },
+        {
+          "field": "limit",
+          "from": 6,
+          "to": null,
+          "rule": "limit: никто не называл"
+        }
+      ],
+      "sql": {
+        "where": "body_type = ANY($1) AND price_zl <= $2",
+        "params": [
+          [
+            "kombi",
+            "suv",
+            "minivan"
+          ],
+          3000
+        ]
+      },
+      "resultCount": 0,
+      "cardsCount": 0,
+      "sampleCards": [],
+      "answer": "Машин с такими условиями нет (≤ 3000 zł, универсал, внедорожник, минивэн). Попробуй изменить один фильтр. Без одного фильтра нашлось бы 3683. Убрать фильтр цены?",
+      "error": null,
+      "elapsedMs": 4061,
+      "passed": true,
+      "issues": []
+    },
+    {
+      "id": "dialog-human-trash-ok-and-zero-no-ru-4",
+      "language": "ru",
+      "question": "нет",
+      "previous": [
+        "user: ???",
+        "assistant: Не совсем понял сообщение. Уточни, пожалуйста: какую машину ищешь или какой фильтр изменить?",
+        "user: ок",
+        "assistant: Не совсем понял сообщение. Уточни, пожалуйста: какую машину ищешь или какой фильтр изменить?",
+        "user: покажи семейную машину до 3000 zł",
+        "assistant: Машин с такими условиями нет (≤ 3000 zł, универсал, внедорожник, минивэн). Попробуй изменить один фильтр. Без одного фильтра нашлось бы 3683. Убрать фильтр цены?"
+      ],
+      "expectedTool": "none",
+      "expectedFilters": {},
+      "tool": "none",
+      "modelTool": "none",
+      "modelParams": null,
+      "previousParams": null,
+      "userAction": null,
+      "removedFields": [],
+      "appliedParams": null,
+      "corrections": [],
+      "sql": null,
+      "resultCount": null,
+      "cardsCount": 0,
+      "sampleCards": [],
+      "answer": "Хорошо, оставляю фильтры как есть. Напиши, что хочешь изменить (например, бюджет, кузов или марку).",
+      "error": null,
+      "elapsedMs": 1566,
       "passed": true,
       "issues": []
     }

@@ -1,6 +1,6 @@
 import { ImageResponse } from 'next/og'
 
-// Фавикон вкладки для фронта: зелёный бейдж с глифом машины (admin (payload) не трогаем).
+// Фавикон вкладки: матовый графитовый бейдж с нейтральным серебристым силуэтом авто.
 export const size = { width: 32, height: 32 }
 export const contentType = 'image/png'
 
@@ -14,17 +14,18 @@ export default function Icon() {
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          background: '#202020',
-          borderRadius: 7,
+          background: '#16181d',
+          border: '1px solid #2d313a',
+          borderRadius: 8,
         }}
       >
         <svg
-          width="22"
-          height="22"
+          width="20"
+          height="20"
           viewBox="0 0 24 24"
           fill="none"
-          stroke="#1fc99b"
-          strokeWidth="2.2"
+          stroke="#e6e9ef"
+          strokeWidth="2.1"
           strokeLinecap="round"
           strokeLinejoin="round"
         >

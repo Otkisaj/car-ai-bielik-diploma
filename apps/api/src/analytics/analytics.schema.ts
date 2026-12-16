@@ -5,6 +5,10 @@ import { z } from 'zod'
 export const AiToolTraceSchema = z.object({
   tool: z.string().max(64),
   input: z.record(z.string(), z.unknown()).nullable(),
+  // состояние до шага, распознанное действие пользователя и снятые поля
+  previous: z.record(z.string(), z.unknown()).nullable().optional(),
+  userAction: z.string().max(64).nullable().optional(),
+  removedFields: z.array(z.string().max(40)).max(20).optional(),
   // что сервер MCP выполнил после проверки, что поправил и какой получился SQL
   applied: z.record(z.string(), z.unknown()).optional(),
   changes: z.array(z.object({ field: z.string(), from: z.unknown(), to: z.unknown(), rule: z.string() })).max(20).optional(),

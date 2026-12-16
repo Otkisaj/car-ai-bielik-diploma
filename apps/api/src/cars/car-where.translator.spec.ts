@@ -54,6 +54,32 @@ describe('buildWhere', () => {
     expect(buildWhere({ hacker: { equals: 'x' } } as never)).toEqual({ sql: 'TRUE', params: [] })
   })
 
+  it('price_dropped translates to whitelisted SQL without shifting placeholders', () => {
+    const f = buildWhere({
+      brand: { in: ['audi'] },
+      color: { in: ['czarny'] },
+      price_dropped: { equals: true },
+    })
+    expect(f.sql).toBe('brand = ANY($1) AND color = ANY($2) AND previous_price_zl IS NOT NULL AND price_zl < previous_price_zl')
+    expect(f.params).toEqual([['audi'], ['czarny']])
+  })
+
+  it('price_rating translates to whitelisted market-median ratio SQL without shifting placeholders', () => {
+    const high = buildWhere({ brand: { in: ['audi'] }, price_rating: { equals: 'high' } })
+    expect(high.sql).toContain('brand = ANY($1)')
+    expect(high.sql).toContain('>= 1.12')
+    expect(high.params).toEqual([['audi']])
+
+    const good = buildWhere({ price_rating: { equals: 'good' }, city: { equals: 'Warszawa' } })
+    expect(good.sql).toContain('<= 0.9')
+    expect(good.sql).toContain('city = $1')
+    expect(good.params).toEqual(['Warszawa'])
+
+    const fair = buildWhere({ price_rating: { equals: 'fair' } })
+    expect(fair.sql).toContain('> 0.9')
+    expect(fair.sql).toContain('< 1.12')
+  })
+
   it('nested and/or keep $n contiguous and params aligned', () => {
     const f = buildWhere({
       or: [{ brand: { like: 'bmw' } }, { brand: { like: 'audi' } }],

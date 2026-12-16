@@ -49,7 +49,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
     <PageShell backLabel={tr('backToChat')} wide>
       <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
         <h1 className="text-2xl font-bold tracking-tight">{tr('adminPanel')}</h1>
-        <nav className="flex gap-1">
+        <nav className="admin-tabs">
           {(
             [
               ['overview', 'overview'],
@@ -440,13 +440,43 @@ async function McpLog({ tr, locale }: { tr: Tr; locale: Locale }) {
             </div>
             {entry.tools.map((call, i) => (
               <details key={i} className="border-border rounded-md border text-xs">
-                <summary className="flex cursor-pointer flex-wrap gap-x-3 px-3 py-2 font-mono">
+                <summary className="flex cursor-pointer flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2 font-mono">
                   <span className="text-brand">{call.tool}</span>
+                  {call.userAction && (
+                    <span className="border-border bg-muted/60 text-foreground rounded border px-1.5 py-0.5 text-[10px]">
+                      {call.userAction}
+                    </span>
+                  )}
+                  {!!call.removedFields?.length && (
+                    <span className="rounded bg-amber-500/15 px-1.5 py-0.5 text-[10px] text-amber-300 ring-1 ring-amber-500/30">
+                      −{call.removedFields.join(', ')}
+                    </span>
+                  )}
                   <span>{call.totalDocs ?? 'err'} {tr('mcpCars')}</span>
                   {!!call.changes?.length && <span className="text-amber-400">{tr('mcpFixed', { n: call.changes.length })}</span>}
                   <span className="text-muted-foreground">{call.ms} ms</span>
                 </summary>
                 <div className="border-border grid gap-3 border-t p-3 md:grid-cols-2">
+                  {(call.previous || call.userAction || call.removedFields?.length) && (
+                    <div className="bg-muted/40 border-border flex flex-wrap gap-x-5 gap-y-1.5 rounded-md border px-3 py-2 text-[11px] md:col-span-2">
+                      <span>
+                        <span className="text-muted-foreground">{tr('mcpPrevious')}: </span>
+                        <code className="font-mono">{JSON.stringify(call.previous ?? {})}</code>
+                      </span>
+                      {call.userAction && (
+                        <span>
+                          <span className="text-muted-foreground">{tr('mcpAction')}: </span>
+                          <code className="text-brand font-mono">{call.userAction}</code>
+                        </span>
+                      )}
+                      {!!call.removedFields?.length && (
+                        <span>
+                          <span className="text-muted-foreground">{tr('mcpRemoved')}: </span>
+                          <code className="font-mono text-amber-300">{call.removedFields.join(', ')}</code>
+                        </span>
+                      )}
+                    </div>
+                  )}
                   <McpBlock title={tr('mcpModelSent')} value={call.input} />
                   <McpBlock title={tr('mcpServerRan')} value={call.applied ?? call.input} />
                   <div>
@@ -496,10 +526,10 @@ function McpBlock({ title, value }: { title: string; value: unknown }) {
 
 function Tile({ label, value, hint }: { label: string; value: string; hint?: string }) {
   return (
-    <Card className="gap-1 p-4">
+    <Card className="metric-tile">
       <p className="text-muted-foreground text-xs">{label}</p>
-      <p className="text-2xl font-semibold">{value}</p>
-      {hint && <p className="text-muted-foreground text-xs">{hint}</p>}
+      <p className="metric-value">{value}</p>
+      {hint && <p className="text-muted-foreground font-mono text-[11px]">{hint}</p>}
     </Card>
   )
 }

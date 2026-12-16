@@ -37,7 +37,7 @@ export function CarIllustration({
       alt={alt}
       width={isPhoto ? 764 : 480}
       height={isPhoto ? 508 : 300}
-      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+      sizes="(max-width: 640px) 95vw, (max-width: 1024px) 48vw, 380px"
       priority={priority}
       className={cn('h-full w-full', isPhoto ? 'object-cover' : 'object-contain p-2', className)}
     />

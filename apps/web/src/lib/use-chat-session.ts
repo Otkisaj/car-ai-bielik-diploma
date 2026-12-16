@@ -9,6 +9,9 @@ import type { ChatMessage } from '@/lib/chat'
 import { createChat, deleteChat, getChatMessages, getChats, saveMessages } from '@/actions/chats'
 import { getCurrentUser } from '@/actions/auth'
 
+// под этим ключом лежит номер последнего открытого чата (читает кнопка «Назад к чату»)
+export const LAST_CHAT_KEY = 'lastChatId'
+
 const titleOf = (messages: ChatMessage[]) =>
   messages
     .find((m) => m.role === 'user')
@@ -109,9 +112,14 @@ export function useChatSession() {
           setModelMessages(loaded)
           setIsLoadingChat(false)
         })
-        .catch(onUnauthorized)
+        .catch(() => {
+          if (sessionRef.current !== next) return
+          // чат удалён или чужой — просто начинаем новый
+          setCurrentChatId(null)
+          setIsLoadingChat(false)
+        })
     },
-    [setModelMessages, onUnauthorized],
+    [setModelMessages],
   )
 
   const selectChat = useCallback(
@@ -155,6 +163,25 @@ export function useChatSession() {
     },
     [currentChatId, queryClient, stop, openSession, onUnauthorized],
   )
+
+  // Номер открытого чата храним в адресе (/?chat=12) и в localStorage.
+  // Карточка машины открывается в новой вкладке, и её кнопка «Назад к чату»
+  // по этому номеру возвращает в тот же разговор, а не в новый.
+  useEffect(() => {
+    const fromUrl = Number(new URLSearchParams(window.location.search).get('chat'))
+    if (fromUrl > 0) openSession(fromUrl)
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- только при первом открытии страницы
+  }, [])
+
+  useEffect(() => {
+    if (currentChatId === null) {
+      window.history.replaceState(null, '', '/')
+      localStorage.removeItem(LAST_CHAT_KEY)
+    } else {
+      window.history.replaceState(null, '', `/?chat=${currentChatId}`)
+      localStorage.setItem(LAST_CHAT_KEY, String(currentChatId))
+    }
+  }, [currentChatId])
 
   const currentChat = chats.find((c) => c.id === currentChatId)
 

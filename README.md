@@ -29,7 +29,7 @@ docker compose --profile local-ai up -d --build
 Облачная модель вместо локальной: `AI_PROVIDER=groq` и `GROQ_API_KEY` в `.env`, затем
 `docker compose up -d --build` (Ollama не нужна).
 
-Порядок: **postgres** → **api-seed** (схема + 5000 синтетических объявлений, если БД пуста) → **api** → **web**.
+Порядок: **postgres** → **api-seed** (схема + `SEED_COUNT` синтетических объявлений, в `.env.example` — 5000, если БД пуста; дальше база растёт через cron-импорт — в рабочей базе сейчас около 13,5 тыс. активных) → **api** → **web**.
 
 - фронт — http://localhost:3000 — открывается сразу чат (гостевая сессия, регистрация не нужна)
 - метрики ассистента — http://localhost:3000/insights (войти как `ADMIN_EMAIL` / `ADMIN_PASSWORD`)
@@ -55,6 +55,7 @@ pnpm --filter web dev          # :3000, читает apps/web/.env
 | --- | --- |
 | выбор провайдера (`AI_PROVIDER=ollama\|groq\|openai\|mistral`) | `apps/web/src/lib/ai-model.ts` |
 | чат на Bielik: запрос к модели, выбор инструмента, тексты ответов | `apps/web/src/lib/bielik-chat.ts` |
+| советчик: «какая из них лучше?», «что по пробегу?», «помоги выбрать», следующий вопрос после выдачи | `apps/web/src/lib/advisor.ts` |
 | разговор: прошлые фильтры, «убери цену», «давай», выбор инструмента | `packages/shared/src/query-check/dialog.ts` |
 | системный промпт для остальных моделей | `apps/web/src/lib/chat-prompt.ts` |
 | сервер MCP: инструменты `searchCars`, `getPriceStats`, ключ доступа | `apps/api/src/mcp/`, клиент `apps/web/src/lib/car-mcp.ts` |
@@ -189,8 +190,6 @@ pnpm --filter api cepik:fetch && pnpm --filter api cepik:calibrate
 
 Для настоящих писем укажите `MAIL_TRANSPORT=gmail`, адрес отправителя в `SMTP_USER` и пароль приложения в `SMTP_APP_PASSWORD` корневого `.env`. Затем включите `REQUIRE_EMAIL_VERIFICATION=true` и пересоздайте контейнеры `api` и `web`. Письма подтверждения и сброса пароля отправляются на языке, выбранном в интерфейсе. Режим `ethereal` предназначен только для просмотра тестовых писем в логах API.
 
-## Тесты
-
 Для подтверждения адреса и восстановления пароля через Supabase установите
 `AUTH_EMAIL_PROVIDER=supabase` и заполните `NEXT_PUBLIC_SUPABASE_URL` и
 `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. В Supabase Dashboard → Authentication →
@@ -198,8 +197,11 @@ URL Configuration добавьте `http://localhost:3000/**` для локал�
 Письмо Supabase должно содержать ссылку `{{ .ConfirmationURL }}`.
 Установите свой SMTP в Supabase для отправки за пределы команды проекта.
 
+## Тесты
+
 ```bash
-pnpm --filter api test     # правила, диалог, SQL, генератор; smoke-тесту нужны .env и запущенная база
+pnpm --filter api test     # правила, диалог, диапазоны, сленг, объём двигателя, SQL, генератор
+pnpm --filter web test     # советчик и формат чипов (встроенный node:test, без новых библиотек)
 ```
 
 ## Перенос каталога машин

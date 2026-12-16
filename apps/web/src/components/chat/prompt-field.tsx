@@ -3,7 +3,6 @@
 import { ArrowUp, Loader2 } from 'lucide-react'
 import { useEffect } from 'react'
 import { Button } from '@/components/ui/button'
-import { Card } from '@/components/ui/card'
 import { Textarea } from '@/components/ui/textarea'
 import { useLanguage } from '@/components/language-provider'
 import { VoiceInput } from '@/components/chat/voice-input'
@@ -39,7 +38,7 @@ export function PromptField({
 
   return (
     <div>
-      <Card className="focus-within:ring-brand/40 rounded-2xl p-2 transition-shadow focus-within:ring-2">
+      <div className="prompt-shell">
         <form
           className="flex flex-row items-end gap-2"
           onSubmit={(e) => {
@@ -49,7 +48,7 @@ export function PromptField({
         >
           <Textarea
             ref={chatPromptRef}
-            className="min-h-16 resize-none border-0 bg-transparent text-base! shadow-none focus-visible:ring-0"
+            className="min-h-12 flex-1 resize-none border-0 bg-transparent px-3 py-2.5 text-[15px]! leading-relaxed shadow-none focus-visible:ring-0 dark:bg-transparent"
             value={value}
             onChange={(e) => onChange(e.target.value)}
             placeholder={t('promptPlaceholder')}
@@ -60,22 +59,24 @@ export function PromptField({
               }
             }}
           />
-          <VoiceInput
-            disabled={disabled}
-            onText={(text) => onChange(value.trim() ? `${value.trim()} ${text}` : text)}
-          />
-          <Button
-            type="submit"
-            size="icon-lg"
-            className="size-10 shrink-0 rounded-full"
-            disabled={disabled}
-            aria-label={t('send')}
-          >
-            {isStreaming ? <Loader2 className="animate-spin" /> : <ArrowUp />}
-          </Button>
+          <div className="flex shrink-0 items-center gap-1 pb-0.5 pr-0.5">
+            <VoiceInput
+              disabled={disabled}
+              onText={(text) => onChange(value.trim() ? `${value.trim()} ${text}` : text)}
+            />
+            <Button
+              type="submit"
+              size="icon-lg"
+              className="size-9 shrink-0 rounded-xl shadow-xs transition-transform active:scale-95"
+              disabled={disabled}
+              aria-label={t('send')}
+            >
+              {isStreaming ? <Loader2 className="animate-spin" /> : <ArrowUp />}
+            </Button>
+          </div>
         </form>
-      </Card>
-      <p className="text-muted-foreground mt-1.5 px-2 text-center text-xs">
+      </div>
+      <p className="text-muted-foreground/80 mt-2 px-2 text-center font-mono text-[11px]">
         {t('promptHelp')}
       </p>
     </div>

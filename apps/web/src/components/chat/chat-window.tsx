@@ -1,6 +1,6 @@
 'use client'
 
-import { Car as CarIcon, Loader2 } from 'lucide-react'
+import { Car as CarIcon } from 'lucide-react'
 import { useLayoutEffect, useRef } from 'react'
 import { UserMessage } from '@/components/chat/user-message'
 import { AssistantMessage } from '@/components/chat/assistant-message'
@@ -58,12 +58,17 @@ export function ChatWindow({
         )}
         {/* запрос ушёл, а ответ ещё не начал стримиться — показываем «печатает…» */}
         {status === 'submitted' && messages[messages.length - 1]?.role === 'user' && (
-          <div className="flex gap-3">
-            <div className="bg-brand/15 text-brand mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-md">
+          <div className="msg-enter flex gap-3.5">
+            <div className="bg-brand/12 text-brand ring-brand/25 mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-lg ring-1 ring-inset">
               <CarIcon className="size-4" />
             </div>
-            <p className="text-muted-foreground flex items-center gap-2 text-sm">
-              <Loader2 className="size-3.5 animate-spin" /> {t('thinking')}
+            <p className="text-muted-foreground inline-flex items-center gap-2.5 text-sm">
+              <span className="kinetic-dots" aria-hidden="true">
+                <span />
+                <span />
+                <span />
+              </span>
+              <span>{t('thinking')}</span>
             </p>
           </div>
         )}

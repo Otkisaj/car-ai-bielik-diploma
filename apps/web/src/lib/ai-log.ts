@@ -9,6 +9,12 @@ export interface ToolTrace {
   tool: string
   /** что прислала модель */
   input: Record<string, unknown> | null
+  /** прежние фильтры до этого хода */
+  previous?: Record<string, unknown> | null
+  /** распознанное действие пользователя (new_search, refine, accept_remove_offer…) */
+  userAction?: string | null
+  /** поля, снятые на этом шаге (например, ['priceMax']) */
+  removedFields?: string[]
   /** что сервер MCP реально выполнил после проверки */
   applied?: Record<string, unknown>
   /** что сервер поправил и по какому правилу */
