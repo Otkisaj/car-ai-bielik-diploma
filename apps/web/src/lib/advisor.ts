@@ -9,10 +9,12 @@
  *  2. «а что по пробегу у них?» — пересказывает пробег / годы / цены показанных машин и предлагает ограничение;
  *  3. «помоги выбрать», «первая машина», «езжу 80 км в день» — ведёт подбор по шагам вопросами;
  *  4. «вот эта первая норм?» — оценивает одну карточку: цена против рынка и пробег за год;
- *  5. после выдачи задаёт следующий вопрос, если важного критерия (бюджет, назначение) ещё нет.
+ *  5. «покажи её» после совета — ссылка на объявление машины, которую назвал советчик;
+ *  6. после выдачи задаёт следующий вопрос, если важного критерия (бюджет, назначение) ещё нет.
  */
-import { FILTER_GROUPS, readTextFacts, type Car, type CarSearchParams } from '@car/shared'
+import { CITIES, FILTER_GROUPS, readTextFacts, type Car, type CarSearchParams } from '@car/shared'
 import type { ChatMessage } from '@/lib/chat'
+import { listingHref } from '@/lib/car-format'
 import type { Locale } from '@/lib/i18n'
 
 /** 54300 → «54 300» (обычный пробел: ответ потом снова читает readTextFacts) */
@@ -20,7 +22,7 @@ const num = (n: number) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g
 
 // ---------- 1. что спрашивает пользователь ----------
 
-const BEST_PICK = /(как(?:ая|ую|ой)\s+(?:из\s+них\s+|мне\s+)?(?:лучше|взять|выбрать|брать)|что\s+(?:лучше\s+)?(?:взять|брать|посоветуешь)|что\s+посовету|котор\p{L}+\s+(?:лучше|взять|выбрать)|kt[oó]r\p{L}*\s+(?:z\s+nich\s+)?(?:najlepsz|lepsz|wzi|wybra)|co\s+(?:polecasz|wybra[ćc]|wzi[aą][ćc])|kt[oó]ry\s+polecasz|which\s+(?:one\s+)?(?:is\s+)?(?:the\s+)?best|which\s+(?:one\s+)?should\s+i|which\s+(?:one\s+)?would\s+you\s+(?:pick|choose|take|buy)|what\s+(?:do\s+you|would\s+you)\s+recommend)/iu
+const BEST_PICK = /(как(?:ая|ую|ой)\s+(?:из\s+них\s+|мне\s+)?(?:лу[чт]ш\p{L}*|взять|выбрать|брать)|что\s+(?:лучше\s+)?(?:взять|брать|посоветуешь)|что\s+посовету|котор\p{L}+\s+(?:лучше|взять|выбрать)|kt[oóu]r\p{L}*\s+(?:z\s+nich\s+)?(?:najle[pb]|le[pb][sr]?z|lepi|wzi|wybra)|co\s+(?:polecasz|wybra[ćc]|wzi[aą][ćc])|kt[oó]ry\s+polecasz|which\s+(?:one\s+)?(?:is\s+)?(?:the\s+)?best|which\s+(?:one\s+)?should\s+i|which\s+(?:one\s+)?would\s+you\s+(?:pick|choose|take|buy)|what\s+(?:do\s+you|would\s+you)\s+recommend)/iu
 
 const ABOUT = {
   mileage: /(пробег|przebieg|mileage|how\s+many\s+km)/iu,
@@ -95,6 +97,9 @@ function bestPick(cars: Car[]): { car: Car; belowMarket: number | null } | null 
   return { car: best, belowMarket: null }
 }
 
+/** пробег лучшей машины, округлённый вверх до 50 000: 14 900 → 50 000, 112 000 → 150 000 */
+const roundUp = (km: number) => Math.max(50000, Math.ceil(km / 50000) * 50000)
+
 function bestPickAnswer(cars: Car[], locale: Locale): string {
   const pick = bestPick(cars)!
   const c = pick.car
@@ -107,7 +112,7 @@ function bestPickAnswer(cars: Car[], locale: Locale): string {
   const highMileage = c.mileage_km > 200000
   const ending = highMileage
     ? { ru: 'Но пробег у показанных машин большой. Ограничить пробег до 200 000 км?', pl: 'Ale pokazane auta mają duży przebieg. Ograniczyć przebieg do 200 000 km?', en: 'But the cars shown have high mileage. Limit mileage to 200 000 km?' }[locale]
-    : { ru: 'Сузить поиск под похожие варианты, например по году или пробегу?', pl: 'Zawęzić szukanie do podobnych aut, np. po roczniku albo przebiegu?', en: 'Want to narrow the search to similar cars, e.g. by year or mileage?' }[locale]
+    : { ru: `Ограничить пробег до ${num(roundUp(c.mileage_km))} км?`, pl: `Ograniczyć przebieg do ${num(roundUp(c.mileage_km))} km?`, en: `Limit mileage to ${num(roundUp(c.mileage_km))} km?` }[locale]
   return {
     ru: `Из показанных я бы присмотрелся к ${c.name}, ${c.year} г.: ${num(c.price_zl)} zł${market}, пробег ${num(c.mileage_km)} км. Техническое состояние и историю по объявлению не проверить — это стоит уточнить у продавца. ${ending}`,
     pl: `Z pokazanych przyjrzałbym się ${c.name}, ${c.year} r.: ${num(c.price_zl)} zł${market}, przebieg ${num(c.mileage_km)} km. Stanu technicznego i historii nie da się sprawdzić z ogłoszenia — warto zapytać sprzedawcę. ${ending}`,
@@ -202,6 +207,18 @@ const HELP_AGAIN: Record<Locale, string> = {
   en: 'Got it. Then the main thing is the budget: roughly how much do you want to spend?',
 }
 
+/** «какие города есть?», «в каких городах?», «jakie miasta?», «which cities?» */
+const CITIES_QUESTION = /(как\p{L}*\s+город|в\s+как\p{L}*\s+город|список\s+город|jaki\p{L}*\s+miast|w\s+jaki\p{L}*\s+miast|lista\s+miast|(?:which|what)\s+cities|list\s+of\s+cities)/iu
+
+function citiesAnswer(locale: Locale): string {
+  const list = CITIES.join(", ")
+  return {
+    ru: `Машины есть в этих городах: ${list}. Напиши нужный — отфильтрую.`,
+    pl: `Auta są w tych miastach: ${list}. Napisz, które miasto — zawężę wyniki.`,
+    en: `There are cars in these cities: ${list}. Tell me which one and I will filter.`,
+  }[locale]
+}
+
 /** Тексты прошлых ответов ассистента — чтобы не повторять одни и те же вопросы. */
 function assistantTexts(messages: readonly ChatMessage[]): string[] {
   return messages
@@ -213,12 +230,62 @@ function assistantTexts(messages: readonly ChatMessage[]): string[] {
  * Ответ советчика или null, если сообщение — обычный поиск.
  * Вызывается до модели: здесь всё решают правила, поэтому ответы предсказуемы.
  */
+/** «pokaż ją», «покажи её», «show it» — открыть машину, которую советчик только что назвал */
+const SHOW_IT = /(^\s*(?:покажи|открой|poka[zż]|otw[oó]rz|show(?:\s+me)?|open)\s*[!.]?\s*$|poka[zż]\s+(?:mi\s+)?(?:j[aą]|go|t[eę]|to\s+auto)|otw[oó]rz\s+(?:j[aą]|go)|покажи\s+(?:мне\s+)?(?:е[её]|его|эту|этот)|открой\s+(?:е[её]|его|эту)|show\s+(?:me\s+)?(?:it|that\s+one|this\s+one)|open\s+it)/iu
+
+/** «покажи вторую», «pokaż drugą», «show the second one» — номер карточки */
+const SHOW_NTH = /(покажи|открой|poka[zż]|otw[oó]rz|show|open)/iu
+
+/** «сколько ей лет?», «jaki ma przebieg?», «how old is it?» — вопрос про машину, которую только что назвали */
+const ABOUT_IT = /((?<!\p{L})(?:ей|её|ее|неё|нее|ней|ему|jej|niej|it|its)(?!\p{L})|(?<!\p{L})(?:ile|jaki|jak[aą])\s+ma(?!\p{L}))/iu
+
+/** машина из показанных, которую назвал последний ответ ассистента (по названию) */
+function mentionedCar(cars: Car[], messages: readonly ChatMessage[]): Car | null {
+  // последние ответы ассистента: после «да» на предложение машина могла быть названа на шаг раньше
+  const last = assistantTexts(messages).slice(-3).reverse().find((t) => cars.some((c) => t.includes(c.name))) ?? ''
+  // одинаковые названия бывают у разных объявлений — сверяем ещё и цену
+  return cars.find((c) => last.includes(c.name) && last.includes(`${num(c.price_zl)} zł`)) ?? cars.find((c) => last.includes(c.name)) ?? null
+}
+
+function showItAnswer(car: Car, locale: Locale): string {
+  const link = `[${car.name}, ${car.year}, ${num(car.price_zl)} zł](${listingHref(car)})`
+  return {
+    ru: `Вот она: ${link} — откроется страница объявления с фото и всеми характеристиками.`,
+    pl: `Proszę: ${link} — otworzy się strona ogłoszenia ze zdjęciami i wszystkimi parametrami.`,
+    en: `Here it is: ${link} — the listing page opens with photos and all the details.`,
+  }[locale]
+}
+
+const WHICH_ONE: Record<Locale, string> = {
+  ru: 'Какую именно показать? Напиши номер карточки (первая, вторая…) или спроси, какая из них лучше.',
+  pl: 'Które auto pokazać? Napisz numer karty (pierwsza, druga…) albo zapytaj, które z nich najlepsze.',
+  en: 'Which one should I show? Tell me the card number (first, second…) or ask which one is best.',
+}
+
 export function advisorAnswer(userText: string, messages: readonly ChatMessage[], locale: Locale): string | null {
   const cars = lastShownCars(messages)
   const filters = hasFilters(userText)
 
-  if (cars.length && !filters && BEST_PICK.test(userText)) return bestPickAnswer(cars, locale)
+  if (CITIES_QUESTION.test(userText)) return citiesAnswer(locale)
+
   const index = askedCarIndex(userText)
+  if (cars.length && SHOW_NTH.test(userText)) {
+    const nth = ORDINALS.findIndex((re) => re.test(userText))
+    if (nth >= 0 && cars[nth]) return showItAnswer(cars[nth], locale)
+    // «покажи самую дешёвую / najtańszą / the cheapest» — из показанных карточек
+    if (/(дешёв|дешев|najtańsz|najtansz|cheapest)/iu.test(userText)) {
+      return showItAnswer([...cars].sort((a, b) => a.price_zl - b.price_zl)[0], locale)
+    }
+  }
+  if (cars.length && SHOW_IT.test(userText)) {
+    const car = mentionedCar(cars, messages)
+    if (car) return showItAnswer(car, locale)
+    // машину ещё не называли — спрашиваем, какую именно, а не здороваемся заново
+    return WHICH_ONE[locale]
+  }
+  const it = cars.length && !filters && ABOUT_IT.test(userText) ? mentionedCar(cars, messages) : null
+  if (it) return oneCarAnswer(it, locale)
+  if (cars.length && !filters && BEST_PICK.test(userText)) return bestPickAnswer(cars, locale)
   if (index != null && cars[index] && !filters && !HELP_CHOOSE.test(userText)) return oneCarAnswer(cars[index], locale)
   if (cars.length && !filters && ABOUT_RESULTS.test(userText)) {
     for (const field of ['mileage', 'year', 'price'] as const) {

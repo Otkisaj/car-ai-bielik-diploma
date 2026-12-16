@@ -44,6 +44,15 @@ export class UsersService {
     return this.users.findByEmail(email)
   }
 
+  // true — пароль сменён, false — старый пароль не подошёл
+  async changePassword(id: number, currentPassword: string, newPassword: string): Promise<boolean> {
+    const user = await this.users.findById(id)
+    if (!user || user.is_guest) return false
+    if (!(await bcrypt.compare(currentPassword, user.password))) return false
+    await this.users.setPassword(id, await this.hashPassword(newPassword))
+    return true
+  }
+
   findById(id: number): Promise<UserRow | null> {
     return this.users.findById(id)
   }

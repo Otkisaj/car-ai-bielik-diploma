@@ -11861,6 +11861,14 @@ INSERT INTO public.cars (id, car_id, link, name, price_zl, year, color, horsepow
 INSERT INTO public.cars (id, car_id, link, name, price_zl, year, color, horsepower, engine_volume_cm3, mileage_km, brand, model, description, fuel_type, doors, body_type, transmission, image, created_at, updated_at, city, published_at, generation, version, trim_level, is_active) VALUES (4657, 'mock-4656', '/listing/mock-4656', 'Mercedes-Benz Klasa E W212 E 220 CDI 170 KM Classic', 36600, 2011, 'żółty', 170, 2143, 225300, 'mercedes-benz', 'klasa e', 'Mercedes-Benz Klasa E generacji W212 z 2011 roku, wersja wyposażenia Classic. Silnik E 220 CDI (2143 cm3, 170 KM), paliwo: diesel, skrzynia automatyczna, przebieg 225 300 km, kolor żółty. Auto sprowadzone, opłacone, gotowe do rejestracji. Wyposażenie: czujniki parkowania, bezkluczykowy dostęp, skórzana tapicerka. Lokalizacja: Lublin.', 'diesel', 4, 'sedan', 'Automatic', 'https://loremflickr.com/640/480/car,yellow/all?lock=4656', '2026-11-25 01:04:57.188594+00', '2026-11-25 02:45:00.02926+00', 'Lublin', '2026-11-10 23:43:57.186+00', 'W212', 'E 220 CDI', 'Classic', false);
 
 
+-- Фургоны из демо-импорта CEPiK пришли без города: раздаём им города по car_id (всегда одинаково).
+-- Большие города в списке дважды, чтобы машин там было больше, как в остальной базе.
+UPDATE public.cars
+SET city = (ARRAY['Warszawa','Warszawa','Kraków','Kraków','Wrocław','Wrocław','Łódź','Łódź','Poznań','Poznań',
+                  'Gdańsk','Gdańsk','Szczecin','Bydgoszcz','Lublin','Białystok','Katowice','Gdynia','Rzeszów',
+                  'Toruń','Kielce','Olsztyn','Opole','Koszalin','Słupsk'])[1 + abs(hashtext(car_id)) % 25]
+WHERE city IS NULL;
+
 --
 -- Name: cars_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
 --

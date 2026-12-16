@@ -11,7 +11,7 @@ import { filterChips, formatEngine } from '@/lib/car-format'
 
 // Небольшая карточка: только поля, которые читает советчик
 const car = (name: string, price: number, median: number, year: number, km: number) =>
-  ({ name, price_zl: price, market_median: median, year, mileage_km: km }) as Car
+  ({ carId: name, name, price_zl: price, market_median: median, year, mileage_km: km }) as Car
 
 const user = (text: string): ChatMessage => ({ id: text, role: 'user', parts: [{ type: 'text', text }] }) as ChatMessage
 const searchResult = (cars: Car[], answer: string): ChatMessage =>
@@ -34,6 +34,46 @@ const chat = [user('toyota do 40 tys'), searchResult(shown, 'Найдено ма
 test('«какая лучше?» выбирает самую выгодную и не берёт машину с огромным пробегом', () => {
   const answer = advisorAnswer('какая из них лучше?', chat, 'ru')
   assert.ok(answer?.includes('Toyota Yaris'), answer ?? '')
+})
+
+test('«какая лучше» с опечатками: najleprza, лутше', () => {
+  for (const q of ['która z nich najleprza', 'ktora najlepsza?', 'która lepiej?', 'какая из них лутше']) {
+    assert.ok(advisorAnswer(q, chat, 'pl')?.includes('Toyota Yaris'), q)
+  }
+})
+
+test('«pokaż ją» после совета даёт ссылку на ту машину, которую назвал советчик', () => {
+  const advice = advisorAnswer('która najlepsza?', chat, 'pl')!
+  const withAdvice = [...chat, user('która najlepsza?'), { id: 'a', role: 'assistant', parts: [{ type: 'text', text: advice }] } as ChatMessage]
+  for (const q of ['a pokaż ją', 'покажи её', 'show it']) {
+    assert.ok(advisorAnswer(q, withAdvice, 'pl')?.includes('/listing/'), q)
+  }
+  // без названной машины — переспрашиваем, какую показать
+  assert.ok(advisorAnswer('a pokaż ją', chat, 'pl')?.startsWith('Które auto'))
+})
+
+test('живые диалоги: «ktura najlebsza», «покажи» одним словом, «покажи вторую», «сколько ей лет?»', () => {
+  assert.ok(advisorAnswer('ktura najlebsza', chat, 'pl')?.includes('Toyota Yaris'))
+  const advice = advisorAnswer('какая лучше?', chat, 'ru')!
+  const withAdvice = [...chat, user('какая лучше?'), { id: 'b', role: 'assistant', parts: [{ type: 'text', text: advice }] } as ChatMessage]
+  assert.ok(advisorAnswer('покажи', withAdvice, 'ru')?.includes('/listing/Toyota%20Yaris'))
+  assert.ok(advisorAnswer('а сколько ей лет?', withAdvice, 'ru')?.startsWith('Toyota Yaris'))
+  assert.ok(advisorAnswer('pokaż drugą', chat, 'pl')?.includes('/listing/Fiat%20Panda'))
+  // машину не называли — переспрашиваем, а не здороваемся
+  assert.ok(advisorAnswer('покажи эту', chat, 'ru')?.startsWith('Какую именно'))
+})
+
+test('две машины с одним названием — ссылка на ту, чью цену назвал советчик', () => {
+  const twins = [car('Dacia Jogger', 43500, 43700, 2022, 56000), { ...car('Dacia Jogger', 38400, 43700, 2022, 42000), carId: 'cheap' } as Car]
+  const talk = [user('kombi'), searchResult(twins, 'Znaleziono: 2.')]
+  const advice = advisorAnswer('która najlepsza?', talk, 'pl')!
+  const withAdvice = [...talk, user('która najlepsza?'), { id: 'c', role: 'assistant', parts: [{ type: 'text', text: advice }] } as ChatMessage]
+  assert.ok(advisorAnswer('pokaż ją', withAdvice, 'pl')?.includes('/listing/cheap'))
+})
+
+test('«покажи самую дешёвую» — ссылка на самую дешёвую из показанных; совет заканчивается конкретным предложением', () => {
+  assert.ok(advisorAnswer('покажи самую дешёвую', chat, 'ru')?.includes('/listing/Fiat%20Panda'))
+  assert.ok(advisorAnswer('какая лучше?', chat, 'ru')?.endsWith('Ограничить пробег до 100 000 км?'))
 })
 
 test('«вот эта первая норм?» оценивает первую карточку, «а вторая?» — вторую', () => {
@@ -77,4 +117,22 @@ test('чипы: объём двигателя и пробег «от – до»'
   const chips = filterChips({ engineMin: 2950, engineMax: 3049, mileageMin: 50000, mileageMax: 90000 }, 'ru')
   assert.ok(chips.includes('3.0 l'), chips.join(' | '))
   assert.ok(chips.some((c) => c.includes('50') && c.includes('90')), chips.join(' | '))
+})
+
+test('«а какие города есть?» — список городов, а не «не понял»', () => {
+  for (const [text, locale] of [['а какие города есть?', 'ru'], ['w jakich miastach?', 'pl'], ['which cities do you have?', 'en']] as const) {
+    const answer = advisorAnswer(text, chat, locale) ?? ''
+    assert.match(answer, /Warszawa/, text)
+    assert.match(answer, /Gdańsk/, text)
+  }
+})
+
+test('«в Гданьске» — это фильтр, а не вопрос про список городов', () => {
+  assert.equal(advisorAnswer('в гданьске', chat, 'ru'), null)
+})
+
+test('чипы мощности: «от», «до» и диапазон', () => {
+  assert.ok(filterChips({ horsepowerMin: 120 }, 'pl').includes('≥ 120 HP'))
+  assert.ok(filterChips({ horsepowerMax: 200 }, 'pl').includes('≤ 200 HP'))
+  assert.ok(filterChips({ horsepowerMin: 120, horsepowerMax: 200 }, 'pl').includes('120 – 200 HP'))
 })

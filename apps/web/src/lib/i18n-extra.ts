@@ -3,6 +3,8 @@
 
 const en = {
   // nawigacja
+  changePassword: 'Change password', currentPassword: 'Current password', newPasswordMin: 'New password (min. 6 characters)',
+  passwordChanged: 'Password changed', wrongPassword: 'Wrong current password', passwordChangeFailed: 'Could not change the password. Try again.',
   adminPanel: 'Admin panel', favorites: 'Favorites', savedSearches: 'Saved searches', myCars: 'My cars',
   notifications: 'Notifications', markAllRead: 'Mark all as read', noNotifications: 'No notifications yet. Save a search or add a car to favorites — we will let you know about new matches and price drops.',
   // ulubione / alerty / ceny
@@ -55,12 +57,28 @@ const en = {
   statMessages: 'messages in 24 h: {count}', statAi: 'AI requests (24 h)', statFavorites: 'Favorites',
   statSaved: 'saved searches: {count}', prevPage: 'Previous', nextPage: 'Next', pageOf: 'Page {page} of {total}',
   totalFound: '{count} found', noResults: 'Nothing found.', actionFailed: 'Action failed: {error}',
-  theme: 'Theme', themeAmber: 'Graphite & Amber', themeAsphalt: 'Asphalt & Crimson', themeSlate: 'Cold Slate',
+  theme: 'Theme',
+  themeIvory: 'Showroom Ivory',
+  themeCobalt: 'Midnight Cobalt',
+  themeSlateLight: 'Nordic Steel',
+  themeObsidian: 'Obsidian Copper',
+  themeAsphalt: 'Asphalt Crimson',
+  themeLightMode: 'Light',
+  themeDarkMode: 'Dark',
+  chatHistory: 'Chats',
+  featuredPick: 'Featured pick · Below market',
+  belowMarketShort: 'below',
+  medianShort: 'median',
+  aboveMarketShort: 'above',
+  editorialTag: 'Conversational catalog',
+  closeDrawer: 'Close',
 }
 
 type Extra = { [K in keyof typeof en]: string }
 
 const pl: Extra = {
+  changePassword: 'Zmień hasło', currentPassword: 'Obecne hasło', newPasswordMin: 'Nowe hasło (min. 6 znaków)',
+  passwordChanged: 'Hasło zmienione', wrongPassword: 'Nieprawidłowe obecne hasło', passwordChangeFailed: 'Nie udało się zmienić hasła. Spróbuj ponownie.',
   adminPanel: 'Panel administratora', favorites: 'Ulubione', savedSearches: 'Obserwowane wyszukiwania', myCars: 'Moje auta',
   notifications: 'Powiadomienia', markAllRead: 'Oznacz wszystkie jako przeczytane', noNotifications: 'Brak powiadomień. Obserwuj wyszukiwanie lub dodaj auto do ulubionych — damy znać o nowych ofertach i obniżkach cen.',
   addFavorite: 'Dodaj do ulubionych', removeFavorite: 'Usuń z ulubionych',
@@ -111,10 +129,26 @@ const pl: Extra = {
   statMessages: 'wiadomości w 24 h: {count}', statAi: 'Zapytania AI (24 h)', statFavorites: 'Ulubione',
   statSaved: 'obserwowane wyszukiwania: {count}', prevPage: 'Poprzednia', nextPage: 'Następna', pageOf: 'Strona {page} z {total}',
   totalFound: 'znaleziono: {count}', noResults: 'Nic nie znaleziono.', actionFailed: 'Nie udało się: {error}',
-  theme: 'Motyw', themeAmber: 'Grafit i bursztyn', themeAsphalt: 'Asfalt i karmin', themeSlate: 'Chłodny łupek',
+  theme: 'Motyw',
+  themeIvory: 'Salon (jasny)',
+  themeCobalt: 'Nocny kobalt',
+  themeSlateLight: 'Stal (jasny)',
+  themeObsidian: 'Obsydian',
+  themeAsphalt: 'Asfalt i karmin',
+  themeLightMode: 'Jasny',
+  themeDarkMode: 'Ciemny',
+  chatHistory: 'Czaty',
+  featuredPick: 'Wybór dnia · Poniżej rynku',
+  belowMarketShort: 'poniżej',
+  medianShort: 'mediana',
+  aboveMarketShort: 'powyżej',
+  editorialTag: 'Inteligentny katalog',
+  closeDrawer: 'Zamknij',
 }
 
 const ru: Extra = {
+  changePassword: 'Сменить пароль', currentPassword: 'Текущий пароль', newPasswordMin: 'Новый пароль (минимум 6 символов)',
+  passwordChanged: 'Пароль изменён', wrongPassword: 'Неверный текущий пароль', passwordChangeFailed: 'Не удалось сменить пароль. Попробуйте ещё раз.',
   adminPanel: 'Админ-панель', favorites: 'Избранное', savedSearches: 'Отслеживаемые поиски', myCars: 'Мои авто',
   notifications: 'Уведомления', markAllRead: 'Отметить все прочитанными', noNotifications: 'Уведомлений пока нет. Отследите поиск или добавьте авто в избранное — сообщим о новых объявлениях и снижении цен.',
   addFavorite: 'В избранное', removeFavorite: 'Убрать из избранного',
@@ -165,7 +199,21 @@ const ru: Extra = {
   statMessages: 'сообщений за 24 ч: {count}', statAi: 'Запросов к AI (24 ч)', statFavorites: 'В избранном',
   statSaved: 'отслеживаемых поисков: {count}', prevPage: 'Назад', nextPage: 'Вперёд', pageOf: 'Страница {page} из {total}',
   totalFound: 'найдено: {count}', noResults: 'Ничего не найдено.', actionFailed: 'Не удалось: {error}',
-  theme: 'Тема', themeAmber: 'Графит и янтарь', themeAsphalt: 'Асфальт и кармин', themeSlate: 'Холодный сланец',
+  theme: 'Тема',
+  themeIvory: 'Салон (светлый)',
+  themeCobalt: 'Ночной кобальт',
+  themeSlateLight: 'Сталь (светлая)',
+  themeObsidian: 'Обсидиан',
+  themeAsphalt: 'Асфальт и кармин',
+  themeLightMode: 'Светлая',
+  themeDarkMode: 'Тёмная',
+  chatHistory: 'Чаты',
+  featuredPick: 'Выбор дня · Ниже рынка',
+  belowMarketShort: 'ниже',
+  medianShort: 'медиана',
+  aboveMarketShort: 'выше',
+  editorialTag: 'Интеллектуальный каталог',
+  closeDrawer: 'Закрыть',
 }
 
 export const EXTRA = { en, pl, ru }

@@ -71,7 +71,7 @@ export function VoiceInput({ onText, disabled }: { onText: (text: string) => voi
       title={listening ? t('listening') : t('voiceInput')}
       className={cn(
         'flex size-10 shrink-0 items-center justify-center rounded-full transition-colors disabled:opacity-50',
-        listening ? 'animate-pulse bg-rose-500/15 text-rose-400' : 'text-muted-foreground hover:bg-muted hover:text-foreground',
+        listening ? 'bg-destructive/15 text-destructive animate-pulse' : 'text-muted-foreground hover:bg-muted hover:text-foreground',
       )}
     >
       {listening ? <MicOff className="size-4" /> : <Mic className="size-4" />}

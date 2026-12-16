@@ -76,13 +76,16 @@ export function filterChips(p: CarSearchParams | null | undefined, locale: Local
   if (p.mileageMin != null && p.mileageMax != null) chips.push(`${formatKm(p.mileageMin)} – ${formatKm(p.mileageMax)}`)
   else if (p.mileageMax != null) chips.push(`≤ ${formatKm(p.mileageMax)}`)
   else if (p.mileageMin != null) chips.push(`≥ ${formatKm(p.mileageMin)}`)
-  if (p.horsepowerMin != null) chips.push(`≥ ${p.horsepowerMin} HP`)
+  if (p.horsepowerMin != null && p.horsepowerMax != null) chips.push(`${p.horsepowerMin} – ${p.horsepowerMax} HP`)
+  else if (p.horsepowerMin != null) chips.push(`≥ ${p.horsepowerMin} HP`)
+  else if (p.horsepowerMax != null) chips.push(`≤ ${p.horsepowerMax} HP`)
   if (p.engineMin != null || p.engineMax != null) chips.push(engineChip(p.engineMin, p.engineMax))
   pushListOrExclusion(chips, p.fuelTypes, FUEL_TYPES, (f) => translateCarTerm(locale, f), locale)
   pushListOrExclusion(chips, p.bodyTypes, BODY_TYPES, (b) => translateCarTerm(locale, b), locale)
   if (p.transmission) chips.push(translateCarTerm(locale, p.transmission))
   pushListOrExclusion(chips, p.colors, COLOR_VALUES, (c) => translateCarTerm(locale, c), locale)
   if (p.city) chips.push(p.city)
+  if (p.sort === 'horsepower_desc') chips.push(locale === 'ru' ? 'сначала мощные' : locale === 'pl' ? 'najmocniejsze najpierw' : 'most powerful first')
   if (p.priceDropped) {
     chips.push(locale === 'ru' ? 'цена снижена' : locale === 'pl' ? 'obniżona cena' : 'price dropped')
   }

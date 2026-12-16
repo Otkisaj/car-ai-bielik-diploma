@@ -171,14 +171,14 @@ async function Cars({ sp, tr, locale, href }: { sp: SP; tr: Tr; locale: Locale; 
                   </td>
                   <td className="whitespace-nowrap">
                     <span className="font-medium">{formatPrice(c.price_zl)}</span>
-                    {drop && <span className="ml-1 text-rose-400">−{drop}%</span>}
+                    {drop && <span className="text-brand ml-1 font-medium">−{drop}%</span>}
                     {c.favorites > 0 && <span className="text-muted-foreground ml-1">· {tr('favCount', { count: c.favorites })}</span>}
                   </td>
                   <td>{c.city}</td>
                   <td className="whitespace-nowrap">
                     {new Date(c.published_at).toLocaleDateString(locale)}
                     {!c.is_active && (
-                      <span className="admin-badge ml-1 text-amber-400 ring-amber-500/30">{tr('inactiveBadge')}</span>
+                      <span className="admin-badge ml-1 text-amber-700 ring-amber-500/35 dark:text-amber-400">{tr('inactiveBadge')}</span>
                     )}
                   </td>
                   <td>
@@ -254,9 +254,9 @@ async function Users({
                   <span className="font-medium">{u.is_guest ? `#${u.id}` : u.email}</span>
                   <div className="mt-0.5 flex gap-1">
                     {u.is_guest && <span className="admin-badge text-muted-foreground ring-border">{tr('guestBadge')}</span>}
-                    {u.is_blocked && <span className="admin-badge text-rose-400 ring-rose-500/30">{tr('blockedBadge')}</span>}
+                    {u.is_blocked && <span className="admin-badge text-destructive ring-destructive/30">{tr('blockedBadge')}</span>}
                     {!u.is_guest && !u.email_verified && (
-                      <span className="admin-badge text-amber-400 ring-amber-500/30">{tr('unverifiedBadge')}</span>
+                      <span className="admin-badge text-amber-700 ring-amber-500/35 dark:text-amber-400">{tr('unverifiedBadge')}</span>
                     )}
                   </div>
                 </td>
@@ -371,7 +371,7 @@ async function DataQuality({ tr, locale }: { tr: Tr; locale: Locale }) {
     <>
       <Card className="mb-4 flex-row items-center gap-3 p-4">
         {report.carsWithIssues ? (
-          <TriangleAlert className="size-5 shrink-0 text-amber-400" />
+          <TriangleAlert className="size-5 shrink-0 text-amber-600 dark:text-amber-400" />
         ) : (
           <CircleCheck className="text-brand size-5 shrink-0" />
         )}
@@ -393,7 +393,7 @@ async function DataQuality({ tr, locale }: { tr: Tr; locale: Locale }) {
                 <p className="text-sm font-medium">{tr(`dq_${check.code}` as TranslationKey)}</p>
                 <p className="text-muted-foreground text-xs">{tr(`dq_${check.code}_hint` as TranslationKey)}</p>
               </div>
-              <span className={cn('text-xl font-semibold', check.count ? 'text-amber-400' : 'text-muted-foreground')}>
+              <span className={cn('text-xl font-semibold', check.count ? 'text-amber-700 dark:text-amber-400' : 'text-muted-foreground')}>
                 {check.count.toLocaleString(locale)}
               </span>
             </div>
@@ -448,12 +448,12 @@ async function McpLog({ tr, locale }: { tr: Tr; locale: Locale }) {
                     </span>
                   )}
                   {!!call.removedFields?.length && (
-                    <span className="rounded bg-amber-500/15 px-1.5 py-0.5 text-[10px] text-amber-300 ring-1 ring-amber-500/30">
+                    <span className="rounded bg-amber-500/15 px-1.5 py-0.5 text-[10px] text-amber-800 ring-1 ring-amber-500/35 dark:text-amber-300">
                       −{call.removedFields.join(', ')}
                     </span>
                   )}
                   <span>{call.totalDocs ?? 'err'} {tr('mcpCars')}</span>
-                  {!!call.changes?.length && <span className="text-amber-400">{tr('mcpFixed', { n: call.changes.length })}</span>}
+                  {!!call.changes?.length && <span className="text-amber-700 dark:text-amber-400">{tr('mcpFixed', { n: call.changes.length })}</span>}
                   <span className="text-muted-foreground">{call.ms} ms</span>
                 </summary>
                 <div className="border-border grid gap-3 border-t p-3 md:grid-cols-2">
@@ -472,7 +472,7 @@ async function McpLog({ tr, locale }: { tr: Tr; locale: Locale }) {
                       {!!call.removedFields?.length && (
                         <span>
                           <span className="text-muted-foreground">{tr('mcpRemoved')}: </span>
-                          <code className="font-mono text-amber-300">{call.removedFields.join(', ')}</code>
+                          <code className="font-mono text-amber-700 dark:text-amber-300">{call.removedFields.join(', ')}</code>
                         </span>
                       )}
                     </div>

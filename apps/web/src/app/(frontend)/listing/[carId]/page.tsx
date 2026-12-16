@@ -7,11 +7,11 @@ import { Card } from '@/components/ui/card'
 import { Logo } from '@/components/logo'
 import { CarIllustration } from '@/components/car-illustration'
 import { PriceBadge, PriceDropBadge } from '@/components/chat/car-results'
+import { MarketMedianBar } from '@/components/market-median-bar'
 import { formatKm, formatPrice } from '@/lib/car-format'
 import { cookies } from 'next/headers'
 import { LOCALE_COOKIE, parseLocale, translate, translateCarTerm, type TranslationKey } from '@/lib/i18n'
 import { LanguageSwitcher } from '@/components/language-switcher'
-import { ThemeSwitcher } from '@/components/theme-switcher'
 import { BackToChat } from '@/components/back-to-chat'
 
 // Страница «оригинального объявления» вымышленного сервиса. Реальные площадки (otomoto и т.п.)
@@ -45,12 +45,13 @@ export default async function ListingPage({ params }: { params: Promise<{ carId:
 
   return (
     <main className="brand-glow bg-background min-h-screen">
-      <header className="border-border bg-background/80 sticky top-0 z-30 flex h-12 items-center justify-between border-b px-6 backdrop-blur-md">
-        <BackToChat label={tr('backToChat')} />
-        <div className="flex items-center gap-3">
-          <ThemeSwitcher />
-          <LanguageSwitcher compact />
-          <Logo size="sm" />
+      <header className="border-border bg-card/90 sticky top-0 z-30 border-b backdrop-blur-md">
+        <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
+          <BackToChat label={tr('backToChat')} />
+          <div className="flex items-center gap-2.5">
+            <LanguageSwitcher compact />
+            <Logo size="sm" />
+          </div>
         </div>
       </header>
 
@@ -117,9 +118,12 @@ export default async function ListingPage({ params }: { params: Promise<{ carId:
                 </p>
               )}
               {car.market_median && (
-                <p className="text-muted-foreground font-mono text-xs tabular-nums">
-                  {tr('marketMedian', { price: formatPrice(car.market_median) })}
-                </p>
+                <div className="space-y-1.5">
+                  <p className="text-muted-foreground font-mono text-xs tabular-nums">
+                    {tr('marketMedian', { price: formatPrice(car.market_median) })}
+                  </p>
+                  <MarketMedianBar price={car.price_zl} median={car.market_median} />
+                </div>
               )}
               <div className="border-border text-muted-foreground flex flex-wrap gap-3 border-t pt-3 text-xs">
                 {car.city && (
@@ -173,9 +177,9 @@ export default async function ListingPage({ params }: { params: Promise<{ carId:
                       {new Date(h.changed_at).toLocaleDateString(locale)}
                     </span>
                     {down ? (
-                      <TrendingDown className="size-4 text-amber-400" />
+                      <TrendingDown className="text-brand size-4" />
                     ) : (
-                      <TrendingUp className="size-4 text-rose-400" />
+                      <TrendingUp className="text-destructive size-4" />
                     )}
                     <span className="text-muted-foreground font-mono text-xs line-through tabular-nums">
                       {formatPrice(h.old_price)}
@@ -183,7 +187,7 @@ export default async function ListingPage({ params }: { params: Promise<{ carId:
                     <span className="font-mono text-xs font-semibold tabular-nums">
                       {formatPrice(h.new_price)}
                     </span>
-                    <span className={down ? 'font-mono text-xs text-amber-400' : 'font-mono text-xs text-rose-400'}>
+                    <span className={down ? 'text-brand font-mono text-xs font-medium' : 'text-destructive font-mono text-xs font-medium'}>
                       {down ? '−' : '+'}
                       {pct}%
                     </span>

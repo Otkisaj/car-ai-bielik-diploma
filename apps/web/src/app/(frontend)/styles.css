@@ -51,35 +51,257 @@
 }
 
 /* ==========================================================================
-   Темы CarSearch (3 матовые палитры без зелёного и без AI-слопа)
-   1. asphalt — Асфальт и кармин (по умолчанию)
-   2. amber   — Тёплый графит и янтарь
-   3. slate   — Холодный сланец и стальной синий
+   5 палитр CarSearch — Вариант B (Автосалон / Editorial Showroom)
+   1. ivory       — Светлый автосалон (тёплая бумага + кармин/терракота)
+   2. slate-light — Скандинавская сталь (светлый холодный + стальной синий)
+   3. cobalt      — Ночной кобальт (полуночный navy + кобальт + янтарный акцент)
+   4. obsidian    — Тёмный салон Обсидиан (матовый графит + медь/терракота)
+   5. asphalt     — Асфальт и кармин (нейтральный уголь + кармин)
    ========================================================================== */
 
 :root,
-.dark,
+:root[data-theme='ivory'] {
+  color-scheme: light;
+  --radius: 0.65rem;
+  --background: oklch(0.966 0.008 82);
+  --foreground: oklch(0.205 0.009 55);
+  --card: oklch(0.996 0.003 82);
+  --card-foreground: oklch(0.205 0.009 55);
+  --popover: oklch(0.996 0.003 82);
+  --popover-foreground: oklch(0.205 0.009 55);
+  --primary: oklch(0.505 0.168 25);
+  --primary-foreground: oklch(0.99 0.004 80);
+  --brand: oklch(0.505 0.168 25);
+  --brand-foreground: oklch(0.99 0.004 80);
+  --secondary: oklch(0.934 0.011 78);
+  --secondary-foreground: oklch(0.24 0.01 55);
+  --muted: oklch(0.94 0.01 78);
+  --muted-foreground: oklch(0.495 0.014 60);
+  --accent: oklch(0.935 0.012 76);
+  --accent-foreground: oklch(0.205 0.009 55);
+  --destructive: oklch(0.54 0.19 24);
+  --border: oklch(0.22 0.012 55 / 11%);
+  --input: oklch(0.22 0.012 55 / 15%);
+  --ring: oklch(0.505 0.168 25 / 38%);
+  --sidebar: oklch(0.985 0.005 82);
+  --sidebar-foreground: oklch(0.205 0.009 55);
+  --sidebar-primary: oklch(0.505 0.168 25);
+  --sidebar-primary-foreground: oklch(0.99 0.004 80);
+  --sidebar-accent: oklch(0.942 0.01 78);
+  --sidebar-accent-foreground: oklch(0.205 0.009 55);
+  --sidebar-border: oklch(0.22 0.012 55 / 10%);
+  --sidebar-ring: oklch(0.505 0.168 25 / 38%);
+  --chart-1: oklch(0.505 0.168 25);
+  --chart-2: oklch(0.62 0.14 58);
+  --chart-3: oklch(0.50 0.11 245);
+  --chart-4: oklch(0.52 0.02 65);
+  --chart-5: oklch(0.68 0.015 70);
+  --grid-dot: oklch(0.22 0.012 55 / 9%);
+  --stage-sheen: oklch(0.505 0.168 25 / 4.5%);
+  --card-shadow: 0 1px 2px oklch(0.2 0.01 55 / 5%), 0 8px 24px -16px oklch(0.2 0.01 55 / 12%);
+  --card-hover-shadow: 0 12px 30px -14px oklch(0.2 0.01 55 / 18%);
+  --card-sheen: inset 0 1px 0 oklch(1 0 0 / 85%);
+  --badge-good-bg: oklch(0.98 0.006 82 / 94%);
+  --badge-good-fg: oklch(0.47 0.165 25);
+  --badge-good-ring: oklch(0.505 0.168 25 / 30%);
+  --badge-fair-bg: oklch(0.98 0.004 82 / 92%);
+  --badge-fair-fg: oklch(0.36 0.012 60);
+  --badge-fair-ring: oklch(0.22 0.012 55 / 18%);
+  --badge-high-bg: oklch(0.96 0.045 78 / 96%);
+  --badge-high-fg: oklch(0.49 0.145 55);
+  --badge-high-ring: oklch(0.62 0.15 58 / 38%);
+  --badge-drop-bg: oklch(0.505 0.168 25);
+  --badge-drop-fg: oklch(0.99 0.004 80);
+  --badge-drop-ring: oklch(0.505 0.168 25 / 45%);
+}
+
+:root[data-theme='slate-light'] {
+  color-scheme: light;
+  --background: oklch(0.965 0.007 242);
+  --foreground: oklch(0.21 0.02 248);
+  --card: oklch(0.998 0.002 240);
+  --card-foreground: oklch(0.21 0.02 248);
+  --popover: oklch(0.998 0.002 240);
+  --popover-foreground: oklch(0.21 0.02 248);
+  --primary: oklch(0.50 0.145 252);
+  --primary-foreground: oklch(0.99 0.004 240);
+  --brand: oklch(0.50 0.145 252);
+  --brand-foreground: oklch(0.99 0.004 240);
+  --secondary: oklch(0.932 0.012 242);
+  --secondary-foreground: oklch(0.24 0.02 248);
+  --muted: oklch(0.938 0.01 242);
+  --muted-foreground: oklch(0.49 0.022 246);
+  --accent: oklch(0.932 0.014 244);
+  --accent-foreground: oklch(0.21 0.02 248);
+  --destructive: oklch(0.55 0.19 24);
+  --border: oklch(0.24 0.028 248 / 11.5%);
+  --input: oklch(0.24 0.028 248 / 16%);
+  --ring: oklch(0.50 0.145 252 / 38%);
+  --sidebar: oklch(0.985 0.005 242);
+  --sidebar-foreground: oklch(0.21 0.02 248);
+  --sidebar-primary: oklch(0.50 0.145 252);
+  --sidebar-primary-foreground: oklch(0.99 0.004 240);
+  --sidebar-accent: oklch(0.94 0.011 242);
+  --sidebar-accent-foreground: oklch(0.21 0.02 248);
+  --sidebar-border: oklch(0.24 0.028 248 / 10%);
+  --sidebar-ring: oklch(0.50 0.145 252 / 38%);
+  --chart-1: oklch(0.50 0.145 252);
+  --chart-2: oklch(0.60 0.14 48);
+  --chart-3: oklch(0.58 0.10 220);
+  --chart-4: oklch(0.54 0.025 245);
+  --chart-5: oklch(0.70 0.02 245);
+  --grid-dot: oklch(0.24 0.028 248 / 9.5%);
+  --stage-sheen: oklch(0.50 0.145 252 / 5%);
+  --card-shadow: 0 1px 2px oklch(0.18 0.02 248 / 5%), 0 8px 24px -16px oklch(0.18 0.02 248 / 13%);
+  --card-hover-shadow: 0 12px 30px -14px oklch(0.18 0.02 248 / 20%);
+  --card-sheen: inset 0 1px 0 oklch(1 0 0 / 90%);
+  --badge-good-bg: oklch(0.98 0.006 242 / 94%);
+  --badge-good-fg: oklch(0.46 0.145 252);
+  --badge-good-ring: oklch(0.50 0.145 252 / 30%);
+  --badge-fair-bg: oklch(0.98 0.004 242 / 92%);
+  --badge-fair-fg: oklch(0.36 0.02 248);
+  --badge-fair-ring: oklch(0.24 0.028 248 / 18%);
+  --badge-high-bg: oklch(0.96 0.045 64 / 96%);
+  --badge-high-fg: oklch(0.50 0.155 44);
+  --badge-high-ring: oklch(0.60 0.15 48 / 38%);
+  --badge-drop-bg: oklch(0.56 0.165 40);
+  --badge-drop-fg: oklch(0.99 0.004 60);
+  --badge-drop-ring: oklch(0.56 0.165 40 / 42%);
+}
+
+/* Ночной кобальт — глубокий полуночный синий + кобальт #2E7CF6 + янтарный акцент #F5A623 */
+:root[data-theme='cobalt'],
+.dark[data-theme='cobalt'] {
+  color-scheme: dark;
+  --background: oklch(0.162 0.032 258);
+  --foreground: oklch(0.964 0.009 248);
+  --card: oklch(0.214 0.036 258);
+  --card-foreground: oklch(0.964 0.009 248);
+  --popover: oklch(0.228 0.038 258);
+  --popover-foreground: oklch(0.964 0.009 248);
+  --primary: oklch(0.615 0.195 258);
+  --primary-foreground: oklch(0.99 0.005 248);
+  --brand: oklch(0.66 0.185 256);
+  --brand-foreground: oklch(0.99 0.005 248);
+  --secondary: oklch(0.268 0.038 258);
+  --secondary-foreground: oklch(0.955 0.009 248);
+  --muted: oklch(0.252 0.036 258);
+  --muted-foreground: oklch(0.735 0.025 252);
+  --accent: oklch(0.272 0.04 258);
+  --accent-foreground: oklch(0.964 0.009 248);
+  --destructive: oklch(0.67 0.19 24);
+  --border: oklch(0.84 0.045 252 / 14%);
+  --input: oklch(0.84 0.045 252 / 18%);
+  --ring: oklch(0.66 0.185 256 / 52%);
+  --sidebar: oklch(0.184 0.034 258);
+  --sidebar-foreground: oklch(0.964 0.009 248);
+  --sidebar-primary: oklch(0.66 0.185 256);
+  --sidebar-primary-foreground: oklch(0.99 0.005 248);
+  --sidebar-accent: oklch(0.246 0.036 258);
+  --sidebar-accent-foreground: oklch(0.964 0.009 248);
+  --sidebar-border: oklch(0.84 0.045 252 / 13%);
+  --sidebar-ring: oklch(0.66 0.185 256 / 52%);
+  --chart-1: oklch(0.66 0.185 256);
+  --chart-2: oklch(0.78 0.155 76);
+  --chart-3: oklch(0.74 0.095 228);
+  --chart-4: oklch(0.62 0.04 255);
+  --chart-5: oklch(0.46 0.035 258);
+  --grid-dot: oklch(0.84 0.045 252 / 10%);
+  --stage-sheen: oklch(0.62 0.19 258 / 11%);
+  --card-shadow: 0 2px 10px oklch(0.06 0.02 260 / 32%);
+  --card-hover-shadow: 0 14px 32px -12px oklch(0.06 0.02 260 / 55%);
+  --card-sheen: inset 0 1px 0 oklch(0.9 0.04 252 / 7%);
+  --badge-good-bg: oklch(0.22 0.055 258 / 88%);
+  --badge-good-fg: oklch(0.82 0.125 252);
+  --badge-good-ring: oklch(0.66 0.185 256 / 45%);
+  --badge-fair-bg: oklch(0.18 0.03 258 / 88%);
+  --badge-fair-fg: oklch(0.82 0.02 252);
+  --badge-fair-ring: oklch(0.84 0.045 252 / 22%);
+  --badge-high-bg: oklch(0.26 0.06 72 / 90%);
+  --badge-high-fg: oklch(0.86 0.15 80);
+  --badge-high-ring: oklch(0.78 0.155 76 / 44%);
+  --badge-drop-bg: oklch(0.78 0.155 76);
+  --badge-drop-fg: oklch(0.16 0.03 258);
+  --badge-drop-ring: oklch(0.78 0.155 76 / 55%);
+}
+
+:root[data-theme='obsidian'],
+.dark[data-theme='obsidian'] {
+  color-scheme: dark;
+  --background: oklch(0.145 0.008 55);
+  --foreground: oklch(0.958 0.009 75);
+  --card: oklch(0.194 0.01 55);
+  --card-foreground: oklch(0.958 0.009 75);
+  --popover: oklch(0.208 0.01 55);
+  --popover-foreground: oklch(0.958 0.009 75);
+  --primary: oklch(0.635 0.15 44);
+  --primary-foreground: oklch(0.985 0.006 60);
+  --brand: oklch(0.685 0.148 44);
+  --brand-foreground: oklch(0.985 0.006 60);
+  --secondary: oklch(0.25 0.011 55);
+  --secondary-foreground: oklch(0.95 0.009 75);
+  --muted: oklch(0.238 0.01 55);
+  --muted-foreground: oklch(0.695 0.014 66);
+  --accent: oklch(0.248 0.011 55);
+  --accent-foreground: oklch(0.958 0.009 75);
+  --destructive: oklch(0.66 0.185 24);
+  --border: oklch(0.96 0.016 74 / 10.5%);
+  --input: oklch(0.96 0.016 74 / 15%);
+  --ring: oklch(0.685 0.148 44 / 48%);
+  --sidebar: oklch(0.168 0.009 55);
+  --sidebar-foreground: oklch(0.958 0.009 75);
+  --sidebar-primary: oklch(0.685 0.148 44);
+  --sidebar-primary-foreground: oklch(0.985 0.006 60);
+  --sidebar-accent: oklch(0.234 0.01 55);
+  --sidebar-accent-foreground: oklch(0.958 0.009 75);
+  --sidebar-border: oklch(0.96 0.016 74 / 10%);
+  --sidebar-ring: oklch(0.685 0.148 44 / 48%);
+  --chart-1: oklch(0.685 0.148 44);
+  --chart-2: oklch(0.75 0.13 72);
+  --chart-3: oklch(0.70 0.05 85);
+  --chart-4: oklch(0.60 0.02 60);
+  --chart-5: oklch(0.46 0.018 55);
+  --grid-dot: oklch(0.96 0.02 74 / 8.5%);
+  --stage-sheen: oklch(0.685 0.148 44 / 8%);
+  --card-shadow: 0 2px 10px oklch(0 0 0 / 28%);
+  --card-hover-shadow: 0 14px 32px -12px oklch(0 0 0 / 50%);
+  --card-sheen: inset 0 1px 0 oklch(1 0 0 / 5%);
+  --badge-good-bg: oklch(0.22 0.035 44 / 88%);
+  --badge-good-fg: oklch(0.84 0.12 48);
+  --badge-good-ring: oklch(0.685 0.148 44 / 40%);
+  --badge-fair-bg: oklch(0.18 0.01 55 / 88%);
+  --badge-fair-fg: oklch(0.82 0.012 72);
+  --badge-fair-ring: oklch(0.96 0.016 74 / 20%);
+  --badge-high-bg: oklch(0.25 0.045 72 / 90%);
+  --badge-high-fg: oklch(0.86 0.135 76);
+  --badge-high-ring: oklch(0.76 0.14 72 / 40%);
+  --badge-drop-bg: oklch(0.685 0.148 44);
+  --badge-drop-fg: oklch(0.99 0.005 60);
+  --badge-drop-ring: oklch(0.685 0.148 44 / 48%);
+}
+
+:root[data-theme='asphalt'],
 .dark[data-theme='asphalt'] {
-  --radius: 0.55rem;
-  --background: oklch(0.136 0.004 265);
+  color-scheme: dark;
+  --background: oklch(0.138 0.004 265);
   --foreground: oklch(0.962 0.003 265);
-  --card: oklch(0.184 0.005 265);
+  --card: oklch(0.186 0.005 265);
   --card-foreground: oklch(0.962 0.003 265);
-  --popover: oklch(0.194 0.005 265);
+  --popover: oklch(0.198 0.005 265);
   --popover-foreground: oklch(0.962 0.003 265);
-  --primary: oklch(0.555 0.178 21);
+  --primary: oklch(0.56 0.178 21);
   --primary-foreground: oklch(0.985 0.004 20);
   --brand: oklch(0.645 0.18 20);
   --brand-foreground: oklch(0.985 0.004 20);
-  --secondary: oklch(0.24 0.006 265);
+  --secondary: oklch(0.242 0.006 265);
   --secondary-foreground: oklch(0.95 0.004 265);
   --muted: oklch(0.228 0.005 265);
-  --muted-foreground: oklch(0.675 0.007 265);
+  --muted-foreground: oklch(0.68 0.007 265);
   --accent: oklch(0.238 0.006 265);
   --accent-foreground: oklch(0.962 0.003 265);
   --destructive: oklch(0.66 0.195 22);
-  --border: oklch(1 0 0 / 9.5%);
-  --input: oklch(1 0 0 / 13.5%);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 14%);
   --ring: oklch(0.645 0.18 20 / 50%);
   --sidebar: oklch(0.162 0.004 265);
   --sidebar-foreground: oklch(0.962 0.003 265);
@@ -87,102 +309,30 @@
   --sidebar-primary-foreground: oklch(0.985 0.004 20);
   --sidebar-accent: oklch(0.225 0.005 265);
   --sidebar-accent-foreground: oklch(0.962 0.003 265);
-  --sidebar-border: oklch(1 0 0 / 9%);
+  --sidebar-border: oklch(1 0 0 / 9.5%);
   --sidebar-ring: oklch(0.645 0.18 20 / 50%);
   --chart-1: oklch(0.645 0.18 20);
-  --chart-2: oklch(0.72 0.12 58);
+  --chart-2: oklch(0.74 0.13 62);
   --chart-3: oklch(0.68 0.08 245);
   --chart-4: oklch(0.62 0.02 265);
   --chart-5: oklch(0.48 0.02 265);
   --grid-dot: oklch(1 0 0 / 8.5%);
   --stage-sheen: oklch(0.645 0.18 20 / 7.5%);
-  --badge-drop-bg: oklch(0.76 0.145 72 / 14%);
-  --badge-drop-fg: oklch(0.82 0.14 75);
-  --badge-drop-ring: oklch(0.76 0.145 72 / 32%);
-}
-
-:root[data-theme='amber'],
-.dark[data-theme='amber'] {
-  --background: oklch(0.142 0.009 56);
-  --foreground: oklch(0.958 0.009 76);
-  --card: oklch(0.192 0.011 56);
-  --card-foreground: oklch(0.958 0.009 76);
-  --popover: oklch(0.204 0.011 56);
-  --popover-foreground: oklch(0.958 0.009 76);
-  --primary: oklch(0.685 0.142 58);
-  --primary-foreground: oklch(0.155 0.02 52);
-  --brand: oklch(0.745 0.142 62);
-  --brand-foreground: oklch(0.155 0.02 52);
-  --secondary: oklch(0.252 0.012 56);
-  --secondary-foreground: oklch(0.95 0.009 76);
-  --muted: oklch(0.24 0.011 56);
-  --muted-foreground: oklch(0.69 0.015 66);
-  --accent: oklch(0.25 0.012 56);
-  --accent-foreground: oklch(0.958 0.009 76);
-  --destructive: oklch(0.66 0.185 24);
-  --border: oklch(0.96 0.016 74 / 10%);
-  --input: oklch(0.96 0.016 74 / 14.5%);
-  --ring: oklch(0.745 0.142 62 / 50%);
-  --sidebar: oklch(0.168 0.01 56);
-  --sidebar-foreground: oklch(0.958 0.009 76);
-  --sidebar-primary: oklch(0.745 0.142 62);
-  --sidebar-primary-foreground: oklch(0.155 0.02 52);
-  --sidebar-accent: oklch(0.236 0.011 56);
-  --sidebar-accent-foreground: oklch(0.958 0.009 76);
-  --sidebar-border: oklch(0.96 0.016 74 / 9.5%);
-  --sidebar-ring: oklch(0.745 0.142 62 / 50%);
-  --chart-1: oklch(0.745 0.142 62);
-  --chart-2: oklch(0.65 0.13 38);
-  --chart-3: oklch(0.72 0.06 82);
-  --chart-4: oklch(0.60 0.025 60);
-  --chart-5: oklch(0.46 0.02 56);
-  --grid-dot: oklch(0.96 0.02 74 / 8.5%);
-  --stage-sheen: oklch(0.745 0.142 62 / 8%);
-  --badge-drop-bg: oklch(0.67 0.175 24 / 16%);
-  --badge-drop-fg: oklch(0.76 0.165 24);
-  --badge-drop-ring: oklch(0.67 0.175 24 / 34%);
-}
-
-:root[data-theme='slate'],
-.dark[data-theme='slate'] {
-  --background: oklch(0.146 0.016 248);
-  --foreground: oklch(0.962 0.008 240);
-  --card: oklch(0.198 0.019 248);
-  --card-foreground: oklch(0.962 0.008 240);
-  --popover: oklch(0.21 0.02 248);
-  --popover-foreground: oklch(0.962 0.008 240);
-  --primary: oklch(0.585 0.132 244);
-  --primary-foreground: oklch(0.985 0.006 240);
-  --brand: oklch(0.715 0.125 242);
-  --brand-foreground: oklch(0.15 0.02 248);
-  --secondary: oklch(0.256 0.02 248);
-  --secondary-foreground: oklch(0.955 0.008 240);
-  --muted: oklch(0.244 0.019 248);
-  --muted-foreground: oklch(0.71 0.02 242);
-  --accent: oklch(0.256 0.02 248);
-  --accent-foreground: oklch(0.962 0.008 240);
-  --destructive: oklch(0.67 0.185 22);
-  --border: oklch(0.88 0.028 240 / 12%);
-  --input: oklch(0.88 0.028 240 / 16%);
-  --ring: oklch(0.715 0.125 242 / 50%);
-  --sidebar: oklch(0.174 0.018 248);
-  --sidebar-foreground: oklch(0.962 0.008 240);
-  --sidebar-primary: oklch(0.715 0.125 242);
-  --sidebar-primary-foreground: oklch(0.15 0.02 248);
-  --sidebar-accent: oklch(0.24 0.019 248);
-  --sidebar-accent-foreground: oklch(0.962 0.008 240);
-  --sidebar-border: oklch(0.88 0.028 240 / 11%);
-  --sidebar-ring: oklch(0.715 0.125 242 / 50%);
-  --chart-1: oklch(0.715 0.125 242);
-  --chart-2: oklch(0.78 0.055 232);
-  --chart-3: oklch(0.64 0.095 256);
-  --chart-4: oklch(0.62 0.028 244);
-  --chart-5: oklch(0.47 0.024 246);
-  --grid-dot: oklch(0.88 0.03 240 / 9.5%);
-  --stage-sheen: oklch(0.715 0.125 242 / 8.5%);
-  --badge-drop-bg: oklch(0.68 0.175 24 / 15%);
-  --badge-drop-fg: oklch(0.78 0.155 24);
-  --badge-drop-ring: oklch(0.68 0.175 24 / 32%);
+  --card-shadow: 0 2px 10px oklch(0 0 0 / 28%);
+  --card-hover-shadow: 0 14px 32px -12px oklch(0 0 0 / 50%);
+  --card-sheen: inset 0 1px 0 oklch(1 0 0 / 5%);
+  --badge-good-bg: oklch(0.22 0.04 20 / 88%);
+  --badge-good-fg: oklch(0.84 0.14 22);
+  --badge-good-ring: oklch(0.645 0.18 20 / 42%);
+  --badge-fair-bg: oklch(0.17 0.006 265 / 88%);
+  --badge-fair-fg: oklch(0.82 0.008 265);
+  --badge-fair-ring: oklch(1 0 0 / 18%);
+  --badge-high-bg: oklch(0.25 0.05 72 / 90%);
+  --badge-high-fg: oklch(0.86 0.14 76);
+  --badge-high-ring: oklch(0.76 0.145 72 / 40%);
+  --badge-drop-bg: oklch(0.76 0.145 72);
+  --badge-drop-fg: oklch(0.16 0.02 60);
+  --badge-drop-ring: oklch(0.76 0.145 72 / 50%);
 }
 
 @layer base {
@@ -192,21 +342,17 @@
   body {
     @apply bg-background text-foreground font-sans;
   }
-  html {
-    color-scheme: dark;
-  }
 }
 
-/* Плавная смена палитры только в момент переключения темы */
+/* Плавная смена палитры в момент переключения темы */
 .theme-switching,
 .theme-switching * {
   transition-property: background-color, border-color, color, fill, stroke, box-shadow;
-  transition-duration: 220ms;
+  transition-duration: 210ms;
   transition-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 @layer utilities {
-  /* тонкий, малозаметный скроллбар */
   .subtle-scrollbar {
     scrollbar-width: thin;
     scrollbar-color: transparent transparent;
@@ -236,253 +382,177 @@
   }
 }
 
-/* Базовые типографские стили и компоненты интерфейса */
 @layer components {
-  .prose-h1 {
-    @apply mt-6 mb-3 text-2xl font-bold tracking-tight first:mt-0;
-  }
-  .prose-h2 {
-    @apply mt-6 mb-3 text-xl font-semibold tracking-tight first:mt-0;
-  }
-  .prose-h3 {
-    @apply mt-4 mb-2 text-lg font-semibold first:mt-0;
-  }
-  .prose-h4 {
-    @apply mt-4 mb-2 text-base font-semibold first:mt-0;
-  }
+  .prose-h1 { @apply mt-6 mb-3 text-2xl font-bold tracking-tight first:mt-0; }
+  .prose-h2 { @apply mt-6 mb-3 text-xl font-semibold tracking-tight first:mt-0; }
+  .prose-h3 { @apply mt-4 mb-2 text-lg font-semibold first:mt-0; }
+  .prose-h4 { @apply mt-4 mb-2 text-base font-semibold first:mt-0; }
+  .prose-p { @apply my-2 text-[15px] leading-7 first:mt-0 last:mb-0; }
+  .prose-a { @apply font-medium text-brand underline underline-offset-4 hover:no-underline; }
+  .prose-strong { @apply font-semibold; }
+  .prose-em { @apply italic; }
+  .prose-ul { @apply my-3 ml-6 list-disc space-y-1 text-[15px] marker:text-muted-foreground; }
+  .prose-ol { @apply my-3 ml-6 list-decimal space-y-1 text-[15px] marker:text-muted-foreground; }
+  .prose-li { @apply leading-7; }
+  .prose-blockquote { @apply my-4 border-l-2 border-brand/50 pl-4 italic text-muted-foreground; }
+  .prose-hr { @apply my-6 border-border; }
+  .prose-code { @apply rounded bg-muted px-1.5 py-0.5 font-mono text-[13px]; }
+  .prose-pre { @apply my-4 overflow-x-auto rounded-lg border border-border bg-muted/70 p-4 font-mono text-xs; }
+  .prose-table-wrapper { @apply my-4 w-full overflow-x-auto; }
+  .prose-table { @apply w-full border-collapse text-sm; }
+  .prose-thead { @apply border-b border-border; }
+  .prose-tr { @apply border-b border-border last:border-0; }
+  .prose-th { @apply px-3 py-2 text-left font-semibold; }
+  .prose-td { @apply px-3 py-2; }
 
-  .prose-p {
-    @apply my-2 text-[15px] leading-7 first:mt-0 last:mb-0;
+  /* верхние пункты навигации Editorial Showroom */
+  .nav-pill {
+    @apply inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted/80 hover:text-foreground;
   }
-
-  .prose-a {
-    @apply font-medium text-brand underline underline-offset-4 hover:no-underline;
-  }
-
-  .prose-strong {
-    @apply font-semibold;
-  }
-  .prose-em {
-    @apply italic;
-  }
-
-  .prose-ul {
-    @apply my-3 ml-6 list-disc space-y-1 text-[15px] marker:text-muted-foreground;
-  }
-  .prose-ol {
-    @apply my-3 ml-6 list-decimal space-y-1 text-[15px] marker:text-muted-foreground;
-  }
-  .prose-li {
-    @apply leading-7;
-  }
-
-  .prose-blockquote {
-    @apply my-4 border-l-2 border-brand/50 pl-4 italic text-muted-foreground;
-  }
-
-  .prose-hr {
-    @apply my-6 border-border;
-  }
-
-  .prose-code {
-    @apply rounded bg-muted px-1.5 py-0.5 font-mono text-[13px];
-  }
-  .prose-pre {
-    @apply my-4 overflow-x-auto rounded-lg border border-border bg-muted/70 p-4 font-mono text-xs;
-  }
-
-  .prose-table-wrapper {
-    @apply my-4 w-full overflow-x-auto;
-  }
-  .prose-table {
-    @apply w-full border-collapse text-sm;
-  }
-  .prose-thead {
-    @apply border-b border-border;
-  }
-  .prose-tr {
-    @apply border-b border-border last:border-0;
-  }
-  .prose-th {
-    @apply px-3 py-2 text-left font-semibold;
-  }
-  .prose-td {
-    @apply px-3 py-2;
+  .nav-pill-active {
+    @apply bg-muted text-foreground;
   }
 
   /* сообщение пользователя */
   .user-message {
-    @apply ml-auto w-fit max-w-[80%] rounded-2xl rounded-br-md bg-primary px-4 py-2.5 text-[15px] leading-relaxed font-medium text-primary-foreground shadow-sm;
-    box-shadow: inset 0 1px 0 oklch(1 0 0 / 16%), 0 2px 10px oklch(0 0 0 / 22%);
+    @apply ml-auto w-fit max-w-[80%] rounded-2xl rounded-br-sm bg-primary px-4 py-2.5 text-[15px] leading-relaxed font-medium text-primary-foreground;
+    box-shadow: var(--card-shadow);
   }
 
-  /* матовая поверхность карточки с тончайшим верхним бликом — без неона */
+  /* чистая редакционная карточка (работает одинаково хорошо на светлых и тёмных темах) */
   .surface-card {
-    @apply rounded-xl border border-border bg-card/85;
-    box-shadow: inset 0 1px 0 oklch(1 0 0 / 4.5%);
+    @apply rounded-2xl border border-border bg-card;
+    box-shadow: var(--card-sheen), var(--card-shadow);
   }
 
-  /* единая оболочка поля ввода — без «коробки внутри коробки» */
+  /* единая оболочка поля поиска / чата */
   .prompt-shell {
-    @apply relative rounded-2xl border border-border bg-card/90 p-2 transition-all duration-200 focus-within:border-brand/60 focus-within:bg-card focus-within:ring-2 focus-within:ring-brand/20;
-    box-shadow: inset 0 1px 0 oklch(1 0 0 / 5%), 0 6px 24px -10px oklch(0 0 0 / 45%);
+    @apply relative rounded-2xl border border-border bg-card p-2 transition-all duration-200 focus-within:border-brand/65 focus-within:ring-2 focus-within:ring-brand/20;
+    box-shadow: var(--card-sheen), var(--card-shadow);
   }
 
-  /* спокойный редакционный блок пояснений (ограничения данных / подсказки при 0) */
+  /* спокойный редакционный блок пояснений */
   .editorial-callout {
-    @apply mt-3 mb-3 space-y-1.5 rounded-lg border border-border border-l-2 border-l-brand/75 bg-card/80 px-3.5 py-2.5 text-xs leading-relaxed;
+    @apply mt-3 mb-3 space-y-1.5 rounded-xl border border-border border-l-2 border-l-brand bg-card px-4 py-3 text-xs leading-relaxed;
+    box-shadow: var(--card-shadow);
   }
 
-  /* карточки авто */
+  /* сетка и карточки автомобилей — Editorial Showroom */
   .car-grid {
     @apply grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3;
   }
   .car-card {
-    @apply relative gap-0 overflow-hidden rounded-xl bg-card p-0 ring-1 ring-border transition-all duration-200 group-hover:-translate-y-0.5 group-hover:shadow-lg group-hover:shadow-black/30 group-hover:ring-brand/60;
-    box-shadow: inset 0 1px 0 oklch(1 0 0 / 4.5%);
+    @apply relative gap-0 overflow-hidden rounded-2xl border border-border bg-card p-0 transition-all duration-200 group-hover:-translate-y-0.5 group-hover:border-brand/50;
+    box-shadow: var(--card-sheen), var(--card-shadow);
+  }
+  .group:hover .car-card {
+    box-shadow: var(--card-sheen), var(--card-hover-shadow);
   }
   .car-card-media {
-    @apply relative aspect-[16/9] overflow-hidden bg-muted/70;
+    @apply relative aspect-[16/10] overflow-hidden bg-muted/65;
   }
   .car-card-image {
-    @apply transition-transform duration-300 ease-out group-hover:scale-[1.04];
+    @apply transition-transform duration-300 ease-out group-hover:scale-[1.035];
   }
 
-  /* бейдж «оценка цены» относительно рыночной медианы */
+  /* семантические бейджи оценки цены (читаемые и на светлом, и на тёмном) */
   .rating-badge {
-    @apply rounded-md px-2 py-0.5 font-mono text-[10px] font-medium tracking-tight backdrop-blur-sm;
+    @apply rounded-full px-2.5 py-0.5 font-mono text-[10px] font-semibold tracking-tight ring-1 backdrop-blur-sm;
   }
   .rating-good {
-    @apply bg-brand/18 text-brand ring-1 ring-brand/40;
+    background-color: var(--badge-good-bg);
+    color: var(--badge-good-fg);
+    --tw-ring-color: var(--badge-good-ring);
   }
   .rating-fair {
-    @apply bg-background/75 text-muted-foreground ring-1 ring-border;
+    background-color: var(--badge-fair-bg);
+    color: var(--badge-fair-fg);
+    --tw-ring-color: var(--badge-fair-ring);
+  }
+  .rating-high {
+    background-color: var(--badge-high-bg);
+    color: var(--badge-high-fg);
+    --tw-ring-color: var(--badge-high-ring);
   }
   .price-drop-badge {
-    @apply inline-flex items-center gap-1 rounded-md px-2 py-0.5 font-mono text-[10px] font-medium ring-1 backdrop-blur-sm;
+    @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 font-mono text-[10px] font-semibold ring-1 backdrop-blur-sm;
     background-color: var(--badge-drop-bg);
     color: var(--badge-drop-fg);
     --tw-ring-color: var(--badge-drop-ring);
   }
-  .rating-high {
-    @apply bg-amber-500/15 text-amber-300 ring-1 ring-amber-500/30;
-  }
 
   .query-pre {
-    @apply max-h-60 overflow-auto rounded-md border border-border bg-muted/50 p-3 font-mono text-[11px] leading-5 whitespace-pre-wrap break-words;
+    @apply max-h-60 overflow-auto rounded-xl border border-border bg-muted/55 p-3 font-mono text-[11px] leading-5 whitespace-pre-wrap break-words;
   }
 
-  /* статистика базы на пустом экране — как аккуратная приборная полоса */
   .stat-strip {
-    @apply relative grid grid-cols-3 divide-x divide-border rounded-xl border border-border bg-card/80 backdrop-blur-xs;
-    box-shadow: inset 0 1px 0 oklch(1 0 0 / 5%);
+    @apply relative grid grid-cols-3 divide-x divide-border rounded-2xl border border-border bg-card;
+    box-shadow: var(--card-sheen), var(--card-shadow);
   }
   .stat-tile {
-    @apply flex flex-col items-center justify-center px-5 py-3;
+    @apply flex flex-col items-start justify-center px-4 py-3;
   }
 
-  /* приборная плитка метрик (/admin, /insights) */
   .metric-tile {
-    @apply relative gap-1.5 rounded-xl border border-border bg-card/85 p-4 transition-colors hover:border-brand/35;
-    box-shadow: inset 0 1px 0 oklch(1 0 0 / 4.5%);
+    @apply relative gap-1.5 rounded-2xl border border-border bg-card p-4 transition-colors hover:border-brand/40;
+    box-shadow: var(--card-sheen), var(--card-shadow);
   }
   .metric-value {
     @apply font-mono text-2xl font-semibold tracking-tight tabular-nums;
   }
 
-  .car-card-placeholder {
-    @apply flex h-full items-center justify-center text-xs text-muted-foreground;
-  }
-  .car-card-body {
-    @apply flex flex-col gap-1 p-3.5;
-  }
-  .car-card-title {
-    @apply truncate text-sm font-semibold tracking-tight;
-  }
-  .car-card-price {
-    @apply font-mono text-base font-semibold tracking-tight text-brand tabular-nums;
-  }
-  .car-card-specs {
-    @apply truncate font-mono text-[11px] text-muted-foreground;
-  }
+  .car-card-placeholder { @apply flex h-full items-center justify-center text-xs text-muted-foreground; }
+  .car-card-body { @apply flex flex-col gap-2 p-4; }
+  .car-card-title { @apply truncate text-sm font-semibold tracking-tight; }
+  .car-card-price { @apply font-mono text-lg font-bold tracking-tight text-brand tabular-nums; }
+  .car-card-specs { @apply truncate font-mono text-[11px] text-muted-foreground; }
 
   .car-card-badge {
-    @apply absolute bottom-2 left-2 rounded-md bg-background/80 px-2 py-0.5 font-mono text-[10px] text-foreground ring-1 ring-border/70 backdrop-blur-sm;
+    @apply absolute bottom-2.5 left-2.5 rounded-full bg-card/90 px-2.5 py-0.5 font-mono text-[10px] font-medium text-foreground ring-1 ring-border backdrop-blur-sm;
   }
 
-  /* чип применённого фильтра над карточками */
   .filter-chip {
-    @apply rounded-full border border-brand/35 bg-brand/10 px-2.5 py-0.5 font-mono text-[11px] text-foreground;
+    @apply rounded-full border border-brand/35 bg-brand/10 px-2.5 py-0.5 font-mono text-[11px] font-medium text-foreground;
   }
 
-  /* panel administratora */
-  .admin-table {
-    @apply w-full text-left font-mono text-xs;
-  }
-  .admin-table th {
-    @apply border-b border-border bg-muted/30 px-3.5 py-2.5 font-sans text-[11px] font-medium tracking-wide text-muted-foreground uppercase;
-  }
-  .admin-table td {
-    @apply border-b border-border px-3.5 py-2.5 align-middle;
-  }
-  .admin-table tbody tr {
-    @apply transition-colors hover:bg-muted/30;
-  }
-  .admin-table tr:last-child td {
-    @apply border-0;
-  }
-  .admin-badge {
-    @apply inline-flex items-center rounded px-1.5 py-0.5 font-mono text-[10px] font-medium ring-1;
-  }
-  .admin-input {
-    @apply h-8 rounded-lg border border-border bg-background/80 px-2.5 text-sm outline-none transition-colors focus:border-brand/60 focus:ring-2 focus:ring-brand/25;
-  }
-  .admin-btn {
-    @apply inline-flex h-7 items-center gap-1.5 rounded-lg px-2.5 text-xs ring-1 ring-border transition-all hover:bg-muted active:scale-[0.98] disabled:opacity-50;
-  }
-  .admin-btn-danger {
-    @apply text-rose-400 ring-rose-500/30 hover:bg-rose-500/10;
-  }
-  .admin-tabs {
-    @apply inline-flex flex-wrap items-center gap-1 rounded-xl border border-border bg-card/75 p-1;
-  }
-  .admin-tab {
-    @apply rounded-lg px-3 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground;
-  }
-  .admin-tab-active {
-    @apply bg-muted text-foreground shadow-xs ring-1 ring-border;
-  }
+  /* таблицы и контролы админки */
+  .admin-table { @apply w-full text-left font-mono text-xs; }
+  .admin-table th { @apply border-b border-border bg-muted/40 px-3.5 py-2.5 font-sans text-[11px] font-medium tracking-wide text-muted-foreground uppercase; }
+  .admin-table td { @apply border-b border-border px-3.5 py-2.5 align-middle; }
+  .admin-table tbody tr { @apply transition-colors hover:bg-muted/35; }
+  .admin-table tr:last-child td { @apply border-0; }
+  .admin-badge { @apply inline-flex items-center rounded-full px-2 py-0.5 font-mono text-[10px] font-medium ring-1; }
+  .admin-input { @apply h-8 rounded-lg border border-border bg-background px-2.5 text-sm outline-none transition-colors focus:border-brand/60 focus:ring-2 focus:ring-brand/25; }
+  .admin-btn { @apply inline-flex h-7 items-center gap-1.5 rounded-lg px-2.5 text-xs ring-1 ring-border transition-all hover:bg-muted active:scale-[0.98] disabled:opacity-50; }
+  .admin-btn-danger { @apply text-destructive ring-destructive/30 hover:bg-destructive/10; }
+  .admin-tabs { @apply inline-flex flex-wrap items-center gap-1 rounded-xl border border-border bg-card p-1; }
+  .admin-tab { @apply rounded-lg px-3 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground; }
+  .admin-tab-active { @apply bg-muted text-foreground shadow-xs ring-1 ring-border; }
 
-  /* пустое состояние на подстраницах */
   .empty-state {
-    @apply flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-border bg-card/45 px-6 py-10 text-center text-sm text-muted-foreground;
+    @apply flex flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-border bg-card/65 px-6 py-10 text-center text-sm text-muted-foreground;
   }
 
   .sidebar-link {
-    @apply flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-muted/80 hover:text-foreground;
+    @apply flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-muted/80 hover:text-foreground;
   }
 
-  .range-link {
-    @apply rounded-md px-2.5 py-1 text-muted-foreground ring-1 ring-border transition-colors hover:text-foreground;
-  }
-  .range-link-active {
-    @apply bg-brand/15 text-foreground ring-brand/40;
-  }
+  .range-link { @apply rounded-full px-3 py-1 text-muted-foreground ring-1 ring-border transition-colors hover:text-foreground; }
+  .range-link-active { @apply bg-brand/12 text-foreground ring-brand/40 font-medium; }
 
-  /* чип-подсказка на пустом экране */
   .suggestion-chip {
-    @apply inline-flex cursor-pointer items-center gap-2 rounded-full border border-border bg-card/65 px-3.5 py-1.5 text-sm text-muted-foreground transition-all duration-150 hover:-translate-y-0.5 hover:border-brand/55 hover:bg-card hover:text-foreground active:translate-y-0 active:scale-[0.98];
+    @apply inline-flex cursor-pointer items-center gap-2 rounded-full border border-border bg-card px-3.5 py-1.5 text-xs sm:text-sm text-muted-foreground transition-all duration-150 hover:-translate-y-0.5 hover:border-brand/55 hover:text-foreground active:translate-y-0 active:scale-[0.98];
+    box-shadow: var(--card-shadow);
   }
 }
 
 /* ==========================================================================
-   Спокойный архитектурный фон (.brand-glow):
-   еле заметная точечная сетка с затуханием к краям + мягкий верхний отсвет.
+   Спокойный архитектурный фон (.brand-glow)
    ========================================================================== */
 .brand-glow {
   position: relative;
   isolation: isolate;
-  background-image: linear-gradient(180deg, var(--stage-sheen) 0%, transparent 280px);
+  background-image: linear-gradient(180deg, var(--stage-sheen) 0%, transparent 320px);
 }
 
 .brand-glow::before {
@@ -493,11 +563,11 @@
   pointer-events: none;
   background-image: radial-gradient(circle, var(--grid-dot) 1px, transparent 1px);
   background-size: 24px 24px;
-  mask-image: radial-gradient(ellipse 72% 62% at 50% 34%, #000 0%, transparent 78%);
-  -webkit-mask-image: radial-gradient(ellipse 72% 62% at 50% 34%, #000 0%, transparent 78%);
+  mask-image: radial-gradient(ellipse 75% 65% at 50% 30%, #000 0%, transparent 80%);
+  -webkit-mask-image: radial-gradient(ellipse 75% 65% at 50% 30%, #000 0%, transparent 80%);
 }
 
-/* Минимальные угловые засечки (декор в стиле приборной панели) */
+/* Тонкие угловые засечки */
 .corner-ticks::before,
 .corner-ticks::after {
   content: '';
@@ -510,20 +580,20 @@
 .corner-ticks::before {
   top: -1px;
   left: -1px;
-  border-top: 1.5px solid color-mix(in oklch, var(--brand) 60%, transparent);
-  border-left: 1.5px solid color-mix(in oklch, var(--brand) 60%, transparent);
-  border-top-left-radius: 0.75rem;
+  border-top: 1.5px solid color-mix(in oklch, var(--brand) 55%, transparent);
+  border-left: 1.5px solid color-mix(in oklch, var(--brand) 55%, transparent);
+  border-top-left-radius: 1rem;
 }
 
 .corner-ticks::after {
   right: -1px;
   bottom: -1px;
-  border-right: 1.5px solid color-mix(in oklch, var(--brand) 60%, transparent);
-  border-bottom: 1.5px solid color-mix(in oklch, var(--brand) 60%, transparent);
-  border-bottom-right-radius: 0.75rem;
+  border-right: 1.5px solid color-mix(in oklch, var(--brand) 55%, transparent);
+  border-bottom: 1.5px solid color-mix(in oklch, var(--brand) 55%, transparent);
+  border-bottom-right-radius: 1rem;
 }
 
-/* Плавное появление элементов при загрузке экрана и карточек */
+/* Плавное появление элементов */
 @keyframes soft-rise {
   from {
     opacity: 0;
@@ -535,55 +605,33 @@
   }
 }
 
-.hero-rise {
-  animation: soft-rise 380ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
-}
+.hero-rise { animation: soft-rise 360ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.car-card-enter { animation: soft-rise 300ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.msg-enter { animation: soft-rise 220ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 
-.car-card-enter {
-  animation: soft-rise 320ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+@keyframes drawer-in {
+  from { opacity: 0; transform: translateX(-16px); }
+  to { opacity: 1; transform: translateX(0); }
 }
+.drawer-enter { animation: drawer-in 200ms cubic-bezier(0.16, 1, 0.3, 1) both; }
 
-.msg-enter {
-  animation: soft-rise 220ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
-}
-
-/* Спокойный индикатор ожидания ответа (3 точки без лишнего шума) */
+/* Спокойный индикатор ожидания ответа */
 @keyframes dot-pulse {
-  0%, 80%, 100% {
-    opacity: 0.28;
-    transform: scale(0.8);
-  }
-  40% {
-    opacity: 1;
-    transform: scale(1);
-  }
+  0%, 80%, 100% { opacity: 0.28; transform: scale(0.8); }
+  40% { opacity: 1; transform: scale(1); }
 }
-
-.kinetic-dots {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-}
-
+.kinetic-dots { display: inline-flex; align-items: center; gap: 3px; }
 .kinetic-dots span {
-  width: 4px;
-  height: 4px;
-  border-radius: 9999px;
+  width: 4px; height: 4px; border-radius: 9999px;
   background-color: var(--brand);
   animation: dot-pulse 1.1s ease-in-out infinite;
 }
-
-.kinetic-dots span:nth-child(2) {
-  animation-delay: 0.16s;
-}
-
-.kinetic-dots span:nth-child(3) {
-  animation-delay: 0.32s;
-}
+.kinetic-dots span:nth-child(2) { animation-delay: 0.16s; }
+.kinetic-dots span:nth-child(3) { animation-delay: 0.32s; }
 
 /* ==========================================================================
-   Тактильный отклик по клику (ClickEffects):
-   чистое тонкое кольцо + эхо + 4 геометрических штриха, без свечения и слопа
+   Эффект клика Варианта B (Editorial Showroom):
+   мягкая расходящаяся волна + тонкое графичное перекрестие в акценте темы
    ========================================================================== */
 .tap-burst {
   position: fixed;
@@ -598,105 +646,64 @@
   top: 0;
   left: 0;
   border-radius: 9999px;
-  transform: translate(-50%, -50%) scale(0.18);
+  transform: translate(-50%, -50%) scale(0.2);
   will-change: transform, opacity;
 }
 
 .tap-ring {
-  width: 44px;
-  height: 44px;
-  border: 1px solid color-mix(in oklch, var(--brand) 72%, var(--foreground) 28%);
-  animation: tap-ring-out 460ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  width: 48px;
+  height: 48px;
+  border: 1.25px solid color-mix(in oklch, var(--brand) 68%, transparent);
+  animation: tap-ring-out 480ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 .tap-ring-echo {
-  width: 56px;
-  height: 56px;
-  border: 1px solid color-mix(in oklch, var(--brand) 36%, transparent);
-  animation: tap-echo-out 520ms cubic-bezier(0.16, 1, 0.3, 1) 45ms forwards;
+  width: 62px;
+  height: 62px;
+  border: 1px solid color-mix(in oklch, var(--brand) 30%, transparent);
+  animation: tap-echo-out 520ms cubic-bezier(0.16, 1, 0.3, 1) 40ms forwards;
   opacity: 0;
 }
 
-.tap-dot {
+.tap-cross-h,
+.tap-cross-v {
   position: absolute;
   top: 0;
   left: 0;
-  width: 4px;
-  height: 4px;
-  border-radius: 9999px;
-  background-color: var(--brand);
-  transform: translate(-50%, -50%) scale(1);
-  animation: tap-dot-pop 240ms ease-out forwards;
+  background-color: color-mix(in oklch, var(--brand) 78%, var(--foreground) 22%);
+  transform: translate(-50%, -50%) scale(0.45);
+  animation: tap-cross-out 360ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
   will-change: transform, opacity;
 }
 
-.tap-tick {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 5px;
-  height: 1px;
-  border-radius: 9999px;
-  background-color: color-mix(in oklch, var(--brand) 68%, var(--foreground) 32%);
-  transform-origin: center;
-  animation: tap-tick-out 420ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
-  will-change: transform, opacity;
-}
+.tap-cross-h { width: 14px; height: 1px; }
+.tap-cross-v { width: 1px; height: 14px; }
 
 @keyframes tap-ring-out {
-  0% {
-    opacity: 0.62;
-    transform: translate(-50%, -50%) scale(0.18);
-  }
-  100% {
-    opacity: 0;
-    transform: translate(-50%, -50%) scale(1);
-  }
+  0% { opacity: 0.65; transform: translate(-50%, -50%) scale(0.2); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.08); }
 }
 
 @keyframes tap-echo-out {
-  0% {
-    opacity: 0.28;
-    transform: translate(-50%, -50%) scale(0.24);
-  }
-  100% {
-    opacity: 0;
-    transform: translate(-50%, -50%) scale(1);
-  }
+  0% { opacity: 0.32; transform: translate(-50%, -50%) scale(0.25); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.06); }
 }
 
-@keyframes tap-dot-pop {
-  0% {
-    opacity: 0.78;
-    transform: translate(-50%, -50%) scale(1);
-  }
-  100% {
-    opacity: 0;
-    transform: translate(-50%, -50%) scale(0.15);
-  }
-}
-
-@keyframes tap-tick-out {
-  0% {
-    opacity: 0.65;
-    transform: translate(-50%, -50%) rotate(var(--tap-deg)) translateX(7px) scaleX(0.7);
-  }
-  45% {
-    opacity: 0.5;
-  }
-  100% {
-    opacity: 0;
-    transform: translate(-50%, -50%) rotate(var(--tap-deg)) translateX(25px) scaleX(1.1);
-  }
+@keyframes tap-cross-out {
+  0% { opacity: 0.85; transform: translate(-50%, -50%) scale(0.4); }
+  55% { opacity: 0.55; transform: translate(-50%, -50%) scale(1.05); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.3); }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .hero-rise,
   .car-card-enter,
+  .msg-enter,
+  .drawer-enter,
   .tap-ring,
   .tap-ring-echo,
-  .tap-dot,
-  .tap-tick {
+  .tap-cross-h,
+  .tap-cross-v {
     animation: none !important;
   }
 }

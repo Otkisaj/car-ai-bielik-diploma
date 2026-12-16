@@ -122,7 +122,7 @@ export function CreateCarForm() {
           {pending ? <Loader2 className="size-3.5 animate-spin" /> : <Plus className="size-3.5" />}
           {t('addListing')}
         </button>
-        {error && <span className="text-xs text-rose-400">{error}</span>}
+        {error && <span className="text-destructive text-xs">{error}</span>}
       </div>
     </form>
   )

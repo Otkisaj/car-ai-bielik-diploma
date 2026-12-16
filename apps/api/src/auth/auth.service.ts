@@ -124,6 +124,12 @@ export class AuthService {
     return { user: toPublicUser(user), token: await this.sign(user) }
   }
 
+  async changePassword(userId: number, currentPassword: string, newPassword: string): Promise<{ ok: true }> {
+    const changed = await this.users.changePassword(userId, currentPassword, newPassword)
+    if (!changed) throw new BadRequestException('Wrong current password')
+    return { ok: true }
+  }
+
   async me(userId: number): Promise<PublicUser> {
     const user = await this.users.findById(userId)
     if (!user) throw new UnauthorizedException()

@@ -14,7 +14,7 @@ const KEY = ['notifications'] as const
  * Powiadomienia z crona: nowe ogłoszenia pasujące do obserwowanych wyszukiwań
  * i obniżki cen ulubionych aut. Odświeżane co minutę.
  */
-export function NotificationsBell() {
+export function NotificationsBell({ variant = 'header' }: { variant?: 'header' | 'sidebar' }) {
   const { t, locale } = useLanguage()
   const qc = useQueryClient()
   const [open, setOpen] = useState(false)
@@ -35,26 +35,39 @@ export function NotificationsBell() {
   }, [open])
 
   const unread = data?.unread ?? 0
+  const isHeader = variant === 'header'
+
   return (
     <div className="relative" ref={ref}>
       <button
         type="button"
-        className="sidebar-link w-full"
+        className={
+          isHeader
+            ? 'border-border bg-card/85 text-muted-foreground hover:text-foreground hover:border-brand/45 relative inline-flex h-8 items-center gap-1.5 rounded-full border px-2.5 text-xs transition-colors'
+            : 'sidebar-link w-full'
+        }
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
+        aria-label={t('notifications')}
+        title={t('notifications')}
       >
-        {unread ? <BellRing className="text-brand size-4" /> : <Bell className="size-4" />}
-        {t('notifications')}
+        {unread ? <BellRing className="text-brand size-3.5" /> : <Bell className="size-3.5" />}
+        {!isHeader && <span>{t('notifications')}</span>}
         {unread > 0 && (
-          <span className="bg-brand text-brand-foreground ml-auto rounded-full px-1.5 text-[10px] font-semibold">
+          <span className="bg-brand text-brand-foreground rounded-full px-1.5 font-mono text-[10px] font-semibold">
             {unread > 99 ? '99+' : unread}
           </span>
         )}
       </button>
 
       {open && (
-        <div className="bg-popover/95 text-popover-foreground border-border absolute bottom-full left-0 z-50 mb-2 w-80 overflow-hidden rounded-xl border shadow-2xl backdrop-blur-md">
-          <div className="border-border flex items-center justify-between border-b px-3 py-2">
+        <div
+          className={cn(
+            'bg-popover/95 text-popover-foreground border-border absolute z-50 w-80 overflow-hidden rounded-2xl border shadow-2xl backdrop-blur-md',
+            isHeader ? 'top-full right-0 mt-2' : 'bottom-full left-0 mb-2',
+          )}
+        >
+          <div className="border-border flex items-center justify-between border-b px-3.5 py-2.5">
             <span className="text-sm font-semibold">{t('notifications')}</span>
             {unread > 0 && (
               <button
@@ -72,10 +85,10 @@ export function NotificationsBell() {
                 <Link
                   href={n.car_id ? `/listing/${encodeURIComponent(n.car_id)}` : '/saved'}
                   target={n.car_id ? '_blank' : undefined}
-                  className="hover:bg-muted flex gap-2 px-3 py-2.5 text-xs"
+                  className="hover:bg-muted flex gap-2 px-3.5 py-2.5 text-xs"
                 >
                   {n.kind === 'price_drop' ? (
-                    <TrendingDown className="mt-0.5 size-3.5 shrink-0 text-rose-400" />
+                    <TrendingDown className="text-brand mt-0.5 size-3.5 shrink-0" />
                   ) : (
                     <BellRing className="text-brand mt-0.5 size-3.5 shrink-0" />
                   )}

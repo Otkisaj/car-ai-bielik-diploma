@@ -9,7 +9,6 @@ import { Input } from '@/components/ui/input'
 import { Card } from '@/components/ui/card'
 import { Logo } from '@/components/logo'
 import { LanguageSwitcher } from '@/components/language-switcher'
-import { ThemeSwitcher } from '@/components/theme-switcher'
 import { useLanguage } from '@/components/language-provider'
 
 export default function LoginPage() {
@@ -42,7 +41,7 @@ export default function LoginPage() {
 
   return (
     <main className="brand-glow bg-background relative flex min-h-screen flex-col items-center justify-center gap-8 p-8">
-      <div className="absolute right-6 top-6 flex items-center gap-3"><ThemeSwitcher /><LanguageSwitcher /></div>
+      <div className="absolute right-6 top-6 flex items-center gap-3"><LanguageSwitcher /></div>
       <Logo size="lg" />
       <Card className="surface-card corner-ticks relative w-full max-w-sm p-7">
         <h1 className="mb-1 text-xl font-semibold tracking-tight">{t('signIn')}</h1>

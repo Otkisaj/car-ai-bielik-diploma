@@ -27,6 +27,7 @@ import { advisorAnswer, nextQuestion, preferJustAdded } from '@/lib/advisor'
 import { logAiRequest, type ToolTrace } from '@/lib/ai-log'
 import { NOT_A_CAR_REQUEST, type ChatMessage } from '@/lib/chat'
 import type { Locale } from '@/lib/i18n'
+import { replyLanguage } from '@/lib/reply-language'
 
 const MODEL = 'hf.co/gaianet/Bielik-4.5B-v3.0-Instruct-GGUF:Q4_K_M'
 // обычный пробел, а не локальный NBSP: вопрос потом читает readTextFacts при ответе «tak»
@@ -40,6 +41,7 @@ const replies = {
     farewell: 'Do zobaczenia! Powodzenia w wyborze samochodu.',
     need_criteria: 'Napisz proszę trochę więcej, jakiego auta szukasz: markę, budżet, nadwozie, paliwo albo miasto.',
     help: 'Jestem asystentem CarSearch: pomagam wyszukiwać używane auta po marce, modelu, cenie, roczniku, przebiegu, nadwoziu, paliwie, skrzyni, mieście i obniżkach ceny oraz sprawdzam rynkową medianę cen.',
+    reset: 'Zaczynamy od nowa — filtry wyczyszczone. Jakiego auta szukasz: marka, budżet, nadwozie?',
     keepFilters: 'Dobrze, zostawiam filtry bez zmian. Napisz, co chcesz zmienić (np. budżet, nadwozie albo markę).',
     unclear: 'Nie do końca rozumiem tę wiadomość. Doprecyzuj proszę: jakiego samochodu szukasz albo który filtr zmienić?',
     off_topic: 'Pomagam wyłącznie w wyborze używanych samochodów, więc w tym temacie nie pomogę. Jeśli szukasz auta, podaj kryteria.',
@@ -64,6 +66,7 @@ const replies = {
     farewell: 'Goodbye! Good luck choosing your next car.',
     need_criteria: 'Tell me a bit more about the car you want: brand, budget, body type, fuel, or city.',
     help: 'I am the CarSearch assistant: I help search used cars by brand, model, budget, year, mileage, body type, fuel, gearbox, city, and price drops, and check market median prices.',
+    reset: 'Starting over — filters cleared. What are you looking for: brand, budget, body type?',
     keepFilters: 'Okay, keeping the filters as they are. Tell me what you want to change (e.g. budget, body type, or brand).',
     unclear: "I didn't quite understand that message. Could you clarify what car you're looking for or which filter to change?",
     off_topic: "I only help with searching used cars, so I can't assist with that topic. If you want to search for a car, tell me your criteria.",
@@ -88,6 +91,7 @@ const replies = {
     farewell: 'До встречи! Удачи с выбором автомобиля.',
     need_criteria: 'Расскажи чуть подробнее, какую машину ты ищешь: марку, бюджет, кузов, топливо или город.',
     help: 'Я ассистент CarSearch: помогаю искать подержанные авто по марке, модели, бюджету, году, пробегу, кузову, топливу, коробке, городу и снижению цены, а также показываю рыночную медиану цен.',
+    reset: 'Начинаем заново — фильтры сброшены. Что ищем: марку, бюджет, кузов?',
     keepFilters: 'Хорошо, оставляю фильтры как есть. Напиши, что хочешь изменить (например, бюджет, кузов или марку).',
     unclear: 'Не совсем понял сообщение. Уточни, пожалуйста: какую машину ищешь или какой фильтр изменить?',
     off_topic: 'Я помогаю только с подбором подержанных автомобилей и с этой темой не помогу. Если нужна машина — опиши критерии.',
@@ -203,7 +207,7 @@ Zwróć JSON.`
           city: { type: 'string' },
           priceDropped: { type: 'boolean' },
           priceRating: { type: 'string', enum: ['good', 'fair', 'high'] },
-          sort: { type: 'string', enum: ['price_asc', 'price_desc', 'year_desc', 'mileage_asc', 'newest'] },
+          sort: { type: 'string', enum: ['price_asc', 'price_desc', 'year_desc', 'mileage_asc', 'newest', 'horsepower_desc'] },
           limit: { type: 'number' },
         },
       },
@@ -239,8 +243,10 @@ Zwróć JSON.`
   }
 }
 
-export function bielikResponse(messages: ChatMessage[], authToken: string | undefined, locale: Locale): Response {
+export function bielikResponse(messages: ChatMessage[], authToken: string | undefined, siteLocale: Locale): Response {
   const text = dialogContext(messages)
+  // отвечаем на языке пользователя, а не на языке интерфейса
+  const locale = replyLanguage(messages, siteLocale)
   const model = process.env.OLLAMA_MODEL ?? MODEL
   const started = Date.now()
   const trace: ToolTrace[] = []
@@ -313,9 +319,16 @@ export function bielikResponse(messages: ChatMessage[], authToken: string | unde
           : []
         if (toolName === 'none') {
           // Если ассистент предложил снять фильтр, а пользователь ответил «нет» — вежливо оставляем фильтры
-          if (text.offeredRemoval && DECLINE.test(text.userText)) {
+          // «нет» без предложения снять фильтр — тоже просто оставляем всё как есть, а не «не понял»
+          if (DECLINE.test(text.userText)) {
             console.log(`[bielik] decline_offer offeredRemoval=${text.offeredRemoval} user=${JSON.stringify(text.userText)}`)
             say(replies[locale].keepFilters)
+            return
+          }
+          // «сбрось всё», «давай заново» без новых критериев — подтверждаем сброс, а не здороваемся
+          if (newSearch) {
+            console.log(`[bielik] reset user=${JSON.stringify(text.userText)}`)
+            say(replies[locale].reset)
             return
           }
           const chatIntent = resolveChatIntent(text.userText, action.intent)

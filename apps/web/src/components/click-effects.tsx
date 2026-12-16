@@ -6,17 +6,15 @@ type TapBurst = {
   id: number
   x: number
   y: number
-  angle: number
 }
 
-const ANGLES = [18, 57, 31, 74, 12, 46, 82, 25]
 const MAX_BURSTS = 10
-const DURATION_MS = 540
+const DURATION_MS = 520
 
 /**
- * Лёгкий тактильный отклик при клике по экрану: тонкое расходящееся кольцо
- * и 4 геометрических штриха в акценте активной темы. Не перехватывает клики
- * и автоматически отключается при prefers-reduced-motion: reduce.
+ * Тактильный отклик клика в стиле Editorial Showroom:
+ * мягкая расходящаяся волна и тонкое перекрестие в акценте активной темы.
+ * Не мешает кликам и автоматически отключается при prefers-reduced-motion: reduce.
  */
 export function ClickEffects() {
   const [bursts, setBursts] = useState<TapBurst[]>([])
@@ -29,13 +27,7 @@ export function ClickEffects() {
     const onPointerDown = (event: PointerEvent) => {
       if (reduced.matches || event.button > 0) return
       const id = ++seq.current
-      const burst: TapBurst = {
-        id,
-        x: event.clientX,
-        y: event.clientY,
-        angle: ANGLES[id % ANGLES.length],
-      }
-      setBursts((prev) => [...prev.slice(-(MAX_BURSTS - 1)), burst])
+      setBursts((prev) => [...prev.slice(-(MAX_BURSTS - 1)), { id, x: event.clientX, y: event.clientY }])
       const timer = window.setTimeout(() => {
         setBursts((prev) => prev.filter((item) => item.id !== id))
       }, DURATION_MS)
@@ -55,21 +47,11 @@ export function ClickEffects() {
   return (
     <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-50 overflow-hidden">
       {bursts.map((burst) => (
-        <span
-          key={burst.id}
-          className="tap-burst"
-          style={{ left: burst.x, top: burst.y }}
-        >
+        <span key={burst.id} className="tap-burst" style={{ left: burst.x, top: burst.y }}>
           <span className="tap-ring" />
           <span className="tap-ring-echo" />
-          <span className="tap-dot" />
-          {[0, 90, 180, 270].map((offset) => (
-            <span
-              key={offset}
-              className="tap-tick"
-              style={{ ['--tap-deg' as string]: `${burst.angle + offset}deg` }}
-            />
-          ))}
+          <span className="tap-cross-h" />
+          <span className="tap-cross-v" />
         </span>
       ))}
     </div>

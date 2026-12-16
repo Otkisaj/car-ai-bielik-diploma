@@ -9,7 +9,6 @@ import { cn } from '@/lib/utils'
 import { cookies } from 'next/headers'
 import { LOCALE_COOKIE, parseLocale, translate, type TranslationKey } from '@/lib/i18n'
 import { LanguageSwitcher } from '@/components/language-switcher'
-import { ThemeSwitcher } from '@/components/theme-switcher'
 
 // Метрики работы ассистента (tool calling) — для админа и для главы «ewaluacja» в дипломе.
 
@@ -159,7 +158,7 @@ export default async function InsightsPage({
                         <span className="text-brand">{c.tool}</span>
                         <span className="text-muted-foreground">({compact(c.input)})</span>
                         {' → '}
-                        <span className={c.totalDocs === 0 ? 'text-amber-400' : ''}>
+                        <span className={c.totalDocs === 0 ? 'text-amber-700 dark:text-amber-400' : ''}>
                           {c.totalDocs ?? 'err'}
                         </span>
                       </div>
@@ -194,14 +193,16 @@ function compact(input: unknown): string {
 function Shell({ children, backLabel }: { children: React.ReactNode; backLabel: string }) {
   return (
     <main className="brand-glow bg-background min-h-screen">
-      <header className="border-border bg-background/80 sticky top-0 z-30 flex h-12 items-center justify-between border-b px-6 backdrop-blur-md">
-        <Link
-          href="/"
-          className="text-muted-foreground hover:bg-muted/70 hover:text-foreground -ml-2 flex items-center gap-2 rounded-lg px-2.5 py-1 text-sm transition-colors"
-        >
-          <ArrowLeft className="size-4" /> {backLabel}
-        </Link>
-        <div className="flex items-center gap-3"><ThemeSwitcher /><LanguageSwitcher compact /><Logo size="sm" /></div>
+      <header className="border-border bg-card/90 sticky top-0 z-30 border-b backdrop-blur-md">
+        <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
+          <Link href="/" className="nav-pill -ml-2 text-sm">
+            <ArrowLeft className="size-4" /> {backLabel}
+          </Link>
+          <div className="flex items-center gap-2.5">
+            <LanguageSwitcher compact />
+            <Logo size="sm" />
+          </div>
+        </div>
       </header>
       <div className="mx-auto max-w-6xl p-6 sm:p-8">{children}</div>
     </main>
@@ -222,7 +223,7 @@ function Tile({
   return (
     <Card className="metric-tile">
       <p className="text-muted-foreground text-xs">{label}</p>
-      <p className={cn('metric-value', tone === 'warn' ? 'text-amber-400' : 'text-foreground')}>
+      <p className={cn('metric-value', tone === 'warn' ? 'text-amber-700 dark:text-amber-400' : 'text-foreground')}>
         {value}
       </p>
       {hint && <p className="text-muted-foreground font-mono text-[11px]">{hint}</p>}

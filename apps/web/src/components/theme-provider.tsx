@@ -1,7 +1,7 @@
 'use client'
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
-import { DEFAULT_THEME, THEME_COOKIE, THEME_STORAGE_KEY, type Theme } from '@/lib/theme'
+import { DEFAULT_THEME, THEME_COOKIE, THEME_META, THEME_STORAGE_KEY, type Theme } from '@/lib/theme'
 
 type ThemeContextValue = {
   theme: Theme
@@ -10,12 +10,20 @@ type ThemeContextValue = {
 
 const ThemeContext = createContext<ThemeContextValue | null>(null)
 
+function applyThemeToDocument(theme: Theme) {
+  const root = document.documentElement
+  const isDark = THEME_META[theme].isDark
+  root.dataset.theme = theme
+  root.classList.toggle('dark', isDark)
+  root.style.colorScheme = isDark ? 'dark' : 'light'
+}
+
 export function ThemeProvider({ initialTheme = DEFAULT_THEME, children }: { initialTheme?: Theme; children: React.ReactNode }) {
   const [theme, setThemeState] = useState<Theme>(initialTheme)
   const timerRef = useRef<number | null>(null)
 
   useEffect(() => {
-    document.documentElement.dataset.theme = theme
+    applyThemeToDocument(theme)
   }, [theme])
 
   useEffect(() => {
@@ -27,7 +35,7 @@ export function ThemeProvider({ initialTheme = DEFAULT_THEME, children }: { init
   const setTheme = useCallback((next: Theme) => {
     const root = document.documentElement
     root.classList.add('theme-switching')
-    root.dataset.theme = next
+    applyThemeToDocument(next)
     setThemeState(next)
     document.cookie = `${THEME_COOKIE}=${next}; Path=/; Max-Age=31536000; SameSite=Lax`
     try {
@@ -38,7 +46,7 @@ export function ThemeProvider({ initialTheme = DEFAULT_THEME, children }: { init
     if (timerRef.current) window.clearTimeout(timerRef.current)
     timerRef.current = window.setTimeout(() => {
       root.classList.remove('theme-switching')
-    }, 260)
+    }, 240)
   }, [])
 
   const value = useMemo(() => ({ theme, setTheme }), [theme, setTheme])
