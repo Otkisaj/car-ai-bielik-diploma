@@ -5,9 +5,12 @@ import type { CarsService } from '../cars/cars.service'
 const FILTER_GROUPS: Record<string, (keyof CarSearchParams)[]> = {
   brand: ['brands', 'model'],
   price: ['priceMin', 'priceMax'],
+  discount: ['priceDropped'],
+  rating: ['priceRating'],
   year: ['yearMin', 'yearMax'],
-  mileage: ['mileageMax'],
+  mileage: ['mileageMin', 'mileageMax'],
   horsepower: ['horsepowerMin', 'horsepowerMax'],
+  engine: ['engineMin', 'engineMax'],
   fuel: ['fuelTypes'],
   body: ['bodyTypes'],
   gearbox: ['transmission'],

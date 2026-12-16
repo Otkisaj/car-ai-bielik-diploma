@@ -3,11 +3,11 @@
 Дипломный проект: *System doboru samochodów z rynku wtórnego oparty na dialogowym asystencie AI*.
 
 Turborepo (pnpm): **Next.js 16** (`apps/web`) + **NestJS** (`apps/api`) + **PostgreSQL** + общий пакет
-схем `@car/shared` (zod). Чат работает на модели из Groq (локальная Ollama — для сравнения);
-поиск проходит через **MCP-сервер**.
+схем `@car/shared` (zod). Чат работает на локальной модели **Bielik 4.5B** через Ollama
+(Groq, OpenAI и Mistral — по желанию, через `.env`); поиск проходит через **MCP-сервер**.
 
 ```
-браузер ──► web (Next.js, чат) ──► Groq (или локальная Ollama)
+браузер ──► web (Next.js, чат) ──► Ollama: Bielik 4.5B (JSON)
                  │  MCP: searchCars / getPriceStats
                  ▼
                api (NestJS + MCP) ──► PostgreSQL
@@ -18,29 +18,28 @@ Turborepo (pnpm): **Next.js 16** (`apps/web`) + **NestJS** (`apps/api`) + **Post
 ## Запуск через Docker
 
 ```bash
-cp .env.example .env        # вписать GROQ_API_KEY и MCP_TOKEN
-docker compose up -d --build
-```
-
-Локальная модель вместо Groq (нужна для сравнения моделей): `AI_PROVIDER=ollama` в `.env`, затем
-
-```bash
+cp .env.example .env        # вписать MCP_TOKEN, JWT_SECRET и ADMIN_PASSWORD
 docker compose --profile local-ai up -d ollama
-docker compose exec ollama ollama pull qwen3:4b-instruct
+docker compose exec ollama ollama pull hf.co/gaianet/Bielik-4.5B-v3.0-Instruct-GGUF:Q4_K_M   # один раз, ~2,7 ГБ
 docker compose --profile local-ai up -d --build
 ```
 
-Порядок: **postgres** → **api-seed** (схема + 5000 синтетических объявлений, если БД пуста) → **api** → **web**.
+Сервис `ollama` в `docker-compose.yml` рассчитан на видеокарту NVIDIA (`gpus: all`).
+
+Облачная модель вместо локальной: `AI_PROVIDER=groq` и `GROQ_API_KEY` в `.env`, затем
+`docker compose up -d --build` (Ollama не нужна).
+
+Порядок: **postgres** → **api-seed** (схема + `SEED_COUNT` синтетических объявлений, в `.env.example` — 5000, если БД пуста; дальше база растёт через cron-импорт — в рабочей базе сейчас около 13,5 тыс. активных) → **api** → **web**.
 
 - фронт — http://localhost:3000 — открывается сразу чат (гостевая сессия, регистрация не нужна)
 - метрики ассистента — http://localhost:3000/insights (войти как `ADMIN_EMAIL` / `ADMIN_PASSWORD`)
 - API — http://localhost:3001 (`/health`, MCP — `/mcp`)
-- локальная модель (если включена) — http://localhost:11434 (Ollama)
+- локальная модель — http://localhost:11434 (Ollama)
 - сброс БД (нужен после смены генератора данных) — `docker compose down -v`
 
 ## Локальный запуск без Docker
 
-Нужен Postgres на `localhost:5432` (можно `docker compose up postgres`).
+Нужны Postgres на `localhost:5432` (можно `docker compose up postgres`) и Ollama на `localhost:11434` со скачанной Bielik.
 
 ```bash
 pnpm install
@@ -55,12 +54,19 @@ pnpm --filter web dev          # :3000, читает apps/web/.env
 | Что | Где |
 | --- | --- |
 | выбор провайдера (`AI_PROVIDER=ollama\|groq\|openai\|mistral`) | `apps/web/src/lib/ai-model.ts` |
-| системный промпт, определение языка ответа | `apps/web/src/lib/chat-prompt.ts` |
+| чат на Bielik: запрос к модели, выбор инструмента, тексты ответов | `apps/web/src/lib/bielik-chat.ts` |
+| советчик: «какая из них лучше?», «что по пробегу?», «помоги выбрать», следующий вопрос после выдачи | `apps/web/src/lib/advisor.ts` |
+| разговор: прошлые фильтры, «убери цену», «давай», выбор инструмента | `packages/shared/src/query-check/dialog.ts` |
+| системный промпт для остальных моделей | `apps/web/src/lib/chat-prompt.ts` |
 | сервер MCP: инструменты `searchCars`, `getPriceStats`, ключ доступа | `apps/api/src/mcp/`, клиент `apps/web/src/lib/car-mcp.ts` |
 | правила проверки запроса (сленг, опечатки, число людей, цена/пробег/год) | `packages/shared/src/query-check/` |
 | «плоская» схема параметров + перевод в SQL-фильтр | `packages/shared/src/search.ts` |
 
-LLM получает **плоскую** схему с enum-значениями из каталога (марки, топливо, кузов…), а не сырые
+Bielik — готовая модель, мы её **не дообучали**. Ollama не даёт ей tool calling, поэтому она возвращает JSON
+`{tool, arguments}` по заданной схеме, а инструмент вызывает наш код. Короткий ответ тоже составляет код по шаблону:
+модель не может придумать машину или цену.
+
+Модель получает **плоскую** схему с enum-значениями из каталога (марки, топливо, кузов…), а не сырые
 SQL-операторы: так небольшие модели реже ошибаются, а SQL строит наш код по списку разрешённых полей.
 
 MCP даёт модели только два инструмента чтения и пускает только с ключом `MCP_TOKEN`. Сервер сверяет параметры
@@ -70,7 +76,7 @@ MCP даёт модели только два инструмента чтени�
 
 - схема одного запроса своими словами — `docs/request-flow.md`;
 - как всё работает и ответы на вопросы преподавателя — `ЗАЩИТА.md`;
-- один запрос по шагам в терминале — `pnpm --filter web demo:flow`;
+- один запрос по шагам в терминале — `pnpm --filter web demo:flow` (не для Bielik: нужна модель с tool calling);
 - проверка безопасности — `pnpm --filter web check:security`.
 
 Переход на OpenAI: `AI_PROVIDER=openai`, `OPENAI_API_KEY=…`, `OPENAI_MODEL=gpt-4.1-mini` — без правок кода.
@@ -79,9 +85,10 @@ MCP даёт модели только два инструмента чтени�
 
 - **Чат без регистрации.** При первом визите создаётся гостевая сессия (cookie на 7 дней) — по ТЗ
   аккаунты не обязательны. Регистрация опциональна: гость «сохраняет аккаунт» без потери истории.
-- **Многошаговый диалог** с историей в БД (таблицы `chats`, `messages`), уточнения учитывают прошлые фильтры.
+- **Многошаговый диалог** с историей в БД (таблицы `chats`, `messages`), новое сообщение меняет
+  фильтры последнего поиска («только дизель», «добавь Audi», «убери цену», «начнём заново»).
 - **Tool calling:** `searchCars` (поиск) и `getPriceStats` (рыночная статистика: «это хорошая цена?»).
-  Модель сама ослабляет фильтры при 0 результатов.
+  При 0 результатов ассистент называет мешающий фильтр и предлагает его снять («да» — снимает).
 - **Карточки авто:** собственные SVG-иллюстрации по типу кузова и цвету, бейдж оценки цены
   (Good price / Fair / Above market — сравнение с медианой той же модели ±1 год), «Show more» без
   повторного вызова LLM, страница объявления `/listing/<id>`.
@@ -133,10 +140,12 @@ MCP даёт модели только два инструмента чтени�
 
 ```bash
 pnpm --filter web eval:rules                              # без модели: польза нормализации сленга
-pnpm --filter web eval                                    # модель из apps/web/.env
-EVAL_PROVIDERS=ollama,groq pnpm --filter web eval         # сравнить локальную Ollama и Groq
+node eval/bielik-live.mjs                                 # Bielik: сайт → модель → MCP → база (всё должно быть запущено)
+pnpm --filter web eval                                    # модель с tool calling из apps/web/.env (не Bielik)
 EVAL_MCP=1 pnpm --filter web eval                         # через настоящий MCP: какие машины нашлись
 ```
+
+`bielik-live` — 13 отдельных вопросов и 4 разговора по 2–3 реплики, отчёт `docs/eval/bielik-live-latest.md`.
 
 `eval` для каждой модели считает: выбран ли нужный инструмент, сколько запросов верны **без проверки**
 (параметры модели как есть) и **с проверкой MCP**, отказ на опасные запросы, медиану и p95 времени ответа.
@@ -181,8 +190,6 @@ pnpm --filter api cepik:fetch && pnpm --filter api cepik:calibrate
 
 Для настоящих писем укажите `MAIL_TRANSPORT=gmail`, адрес отправителя в `SMTP_USER` и пароль приложения в `SMTP_APP_PASSWORD` корневого `.env`. Затем включите `REQUIRE_EMAIL_VERIFICATION=true` и пересоздайте контейнеры `api` и `web`. Письма подтверждения и сброса пароля отправляются на языке, выбранном в интерфейсе. Режим `ethereal` предназначен только для просмотра тестовых писем в логах API.
 
-## Тесты
-
 Для подтверждения адреса и восстановления пароля через Supabase установите
 `AUTH_EMAIL_PROVIDER=supabase` и заполните `NEXT_PUBLIC_SUPABASE_URL` и
 `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. В Supabase Dashboard → Authentication →
@@ -190,8 +197,11 @@ URL Configuration добавьте `http://localhost:3000/**` для локал�
 Письмо Supabase должно содержать ссылку `{{ .ConfirmationURL }}`.
 Установите свой SMTP в Supabase для отправки за пределы команды проекта.
 
+## Тесты
+
 ```bash
-pnpm --filter api test     # юнит-тесты (транслятор SQL, генератор, маппинг параметров LLM)
+pnpm --filter api test     # правила, диалог, диапазоны, сленг, объём двигателя, SQL, генератор
+pnpm --filter web test     # советчик и формат чипов (встроенный node:test, без новых библиотек)
 ```
 
 ## Перенос каталога машин

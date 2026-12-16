@@ -8,8 +8,8 @@ Może służyć jako materiał do rozdziałów „Projekt systemu” i „Implem
 ```mermaid
 flowchart LR
   U[Użytkownik<br/>przeglądarka] -->|czat, HTTP| W[web<br/>Next.js 16 + React]
-  W -->|streamText + tools| L[(LLM<br/>Groq / Ollama)]
-  L -->|tool call: searchCars / getPriceStats| W
+  W -->|wiadomość + obecne filtry| L[(Ollama<br/>Bielik 4.5B)]
+  L -->|"JSON: narzędzie + argumenty"| W
   W -->|MCP: searchCars / getPriceStats| A[api<br/>NestJS + MCP]
   A -->|SQL parametryzowany| D[(PostgreSQL)]
   C[Harmonogram cron<br/>IngestService] -->|nowe ogłoszenia / sprzedane| D
@@ -21,8 +21,8 @@ flowchart LR
 | `apps/web` | Next.js 16, React 19, TypeScript, AI SDK, TanStack Query, Tailwind | interfejs czatu, karty pojazdów, BFF (server actions), pętla tool calling |
 | `apps/api` | NestJS 11, `pg` (bez ORM) | REST API: wyszukiwanie, statystyki cen, sesje, czaty, metryki, cron |
 | `apps/api/src/mcp/` | MCP SDK | dwa narzędzia tylko do odczytu, klucz dostępu, sprawdzenie parametrów, log wywołań |
-| Groq | gpt-oss-120b (rezerwa: gpt-oss-20b) | główny model czatu, darmowy klucz |
-| Ollama | Qwen3 4B Instruct | lokalny model do porównania, bez limitu zapytań dostawcy |
+| Ollama | Bielik 4.5B v3.0 Instruct, Q4_K_M | główny model czatu, działa lokalnie; model gotowy, bez dostrajania |
+| Groq / OpenAI / Mistral | opcjonalnie, przez `.env` | modele w chmurze z natywnym tool calling |
 | `packages/shared` | zod | wspólne schematy DTO, katalog marek/modeli, mapowanie parametrów LLM → filtr SQL |
 | PostgreSQL 17 | — | ogłoszenia, użytkownicy (w tym goście), czaty, wiadomości, dziennik zapytań AI |
 | Docker Compose | — | `postgres` → `api-seed` (jednorazowo) → `api` → `web`; profil `local-ai` uruchamia Ollama |
@@ -33,23 +33,23 @@ flowchart LR
 sequenceDiagram
   participant U as Użytkownik
   participant W as web (Next.js)
-  participant M as LLM (Groq)
+  participant M as Bielik (Ollama)
   participant S as MCP (w API)
   participant DB as PostgreSQL
   U->>W: „Szukam kombi diesel do 40 tys. zł”
-  W->>W: język interfejsu, prompt systemowy, historia (≤ 10 wiad. dla Ollama)
-  W->>M: messages + definicje narzędzi (JSON Schema)
-  M-->>W: tool call searchCars {bodyTypes:[kombi], fuelTypes:[diesel], priceMax:40000}
-  W->>S: tools/call searchCars {parametry, tekst użytkownika}
-  S->>S: walidacja i korekta jawnego koloru / budżetu
+  W->>W: dialogContext(): nowa wiadomość, filtry ostatniego wyszukiwania, ostatnie pytanie asystenta
+  W->>M: prompt + schemat JSON odpowiedzi
+  M-->>W: JSON {tool: searchCars, arguments: {bodyTypes:[kombi], fuelTypes:[diesel], priceMax:40000}}
+  W->>W: decideTool(): ostateczny wybór narzędzia
+  W->>S: tools/call searchCars {parametry, tekst, previous, offer}
+  S->>S: walidacja i reguły applyQueryRules()
   S->>S: toCarWhere() + buildWhere()
   S->>DB: SELECT … WHERE is_active AND … (parametry $1..$n)
   DB-->>S: wiersze + mediana rynkowa
   S-->>W: PaginatedCars + appliedParams
-  W->>M: skrócony wynik (bez opisów i zdjęć)
-  M-->>W: odpowiedź tekstowa (strumień)
+  W->>W: odpowiedź z szablonu w języku interfejsu
   W-->>U: tekst + karty pojazdów
-  W->>A: POST /analytics/requests (trasa: narzędzia, czasy, tokeny)
+  W->>S: POST /analytics/requests (trasa: narzędzia, czasy, tokeny)
 ```
 
 Kluczowe decyzje:
@@ -59,11 +59,17 @@ Kluczowe decyzje:
    więc model nie musi „zgadywać” polskich słów, a mniejsze modele rzadziej się mylą.
 2. **Filtr SQL buduje kod, nie model.** `toCarWhere()` + `buildWhere()` generują zapytanie
    parametryzowane wyłącznie po polach z białej listy — ochrona przed SQL injection i halucynacjami.
-3. **Samokorekta.** Przy `totalDocs = 0` model łagodzi najmniej istotne kryterium i wyszukuje
-   ponownie (maks. 4 kroki), informując użytkownika, co zmienił.
-4. **Język odpowiedzi** pochodzi z wybranego języka interfejsu i jest wstrzykiwany do promptu.
-5. **Model.** Domyślnie `AI_PROVIDER=groq`. `AI_PROVIDER=ollama` uruchamia Qwen3 lokalnie — używany do porównania modeli (`pnpm --filter web eval`). OpenAI i Mistral są opcjonalne.
-6. **Kontrola MCP.** Serwer sprawdza parametry i poprawia wyraźnie podany kolor lub budżet, gdy mały model się pomyli. Wynik zawiera `appliedParams`, więc karty, dalsze strony i zapisany filtr używają tych samych warunków.
+3. **Pusty wynik.** Przy `totalDocs = 0` serwer liczy, który filtr najbardziej ogranicza wynik, a asystent
+   proponuje jego usunięcie. Odpowiedź „tak” usuwa ten filtr.
+4. **Język odpowiedzi** pochodzi z wybranego języka interfejsu; tekst odpowiedzi składa kod, nie model.
+5. **Model.** `.env.example` ustawia `AI_PROVIDER=ollama` i Bielika. Bielik nie obsługuje tool calling w Ollama,
+   więc zwraca JSON zgodny ze schematem, a narzędzie wywołuje aplikacja (`bielik-chat.ts`). Model nie był dostrajany.
+   Modele z tool calling (Groq, OpenAI, Mistral, Qwen3) działają przez `chat.ts`.
+6. **Kontrola MCP.** Serwer porównuje parametry z tekstem użytkownika i poprawia je, gdy mały model się pomyli. Wynik zawiera `appliedParams`, więc karty, dalsze strony i zapisany filtr używają tych samych warunków.
+
+7. **Stan rozmowy.** Stanem są filtry ostatniego udanego wyszukiwania. Dla każdego pola obowiązuje kolejność:
+   wartość z nowej wiadomości → prośba o usunięcie → wartość z poprzedniego wyszukiwania → brak filtra.
+   Wartości wymyślone przez model nie trafiają do zapytania (`packages/shared/src/query-check/dialog.ts`, `apply-rules.ts`).
 
 ## 3. Model danych
 

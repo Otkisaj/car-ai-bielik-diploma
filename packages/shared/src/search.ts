@@ -33,9 +33,12 @@ export const CarSearchParamsSchema = z.object({
   yearMax: z.number().int().nullish().describe('Production year to (inclusive).'),
   priceMin: z.number().nullish().describe('Minimum price in PLN (zł).'),
   priceMax: z.number().nullish().describe('Maximum price in PLN (zł) — the user budget.'),
+  mileageMin: z.number().nullish().describe('Minimum mileage in km (rarely needed: "mileage from 50 000 km").'),
   mileageMax: z.number().nullish().describe('Maximum mileage in km.'),
   horsepowerMin: z.number().nullish().describe('Minimum power in HP.'),
   horsepowerMax: z.number().nullish().describe('Maximum power in HP.'),
+  engineMin: z.number().nullish().describe('Minimum engine capacity in cm3 (2.0 l = 2000).'),
+  engineMax: z.number().nullish().describe('Maximum engine capacity in cm3.'),
   fuelTypes: z
     .array(z.enum(FUEL_TYPES))
     .nullish()
@@ -53,6 +56,14 @@ export const CarSearchParamsSchema = z.object({
     .string()
     .nullish()
     .describe(`City in Poland, written in Polish. Listings exist in: ${CITIES.join(', ')}.`),
+  priceDropped: z
+    .boolean()
+    .nullish()
+    .describe('True = only listings with a recorded price drop (price_zl < previous_price_zl).'),
+  priceRating: z
+    .enum(['good', 'fair', 'high'])
+    .nullish()
+    .describe('Price vs market median: good (<= 90% median, below market), fair (market price), high (>= 112% median, above market).'),
   sort: z
     .enum(['price_asc', 'price_desc', 'year_desc', 'mileage_asc', 'newest'])
     .nullish()
@@ -97,7 +108,12 @@ export function toCarWhere(p: CarSearchParams): CarWhere {
   if (price) w.price_zl = price
   const hp = range(p.horsepowerMin, p.horsepowerMax)
   if (hp) w.horsepower = hp
-  if (p.mileageMax != null) w.mileage_km = { less_than_or_equal: p.mileageMax }
+  const engine = range(p.engineMin, p.engineMax)
+  if (engine) w.engine_volume_cm3 = engine
+  const mileage = range(p.mileageMin, p.mileageMax)
+  if (mileage) w.mileage_km = mileage
+  if (p.priceDropped) w.price_dropped = { equals: true }
+  if (p.priceRating) w.price_rating = { equals: p.priceRating }
 
   return w
 }

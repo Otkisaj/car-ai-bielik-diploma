@@ -19,7 +19,7 @@ import {
   type CarSearchParams,
   type PaginatedCars,
 } from '@car/shared'
-import { carSpecs, filterChips, formatPrice, listingHref } from '@/lib/car-format'
+import { carSpecs, filterChips, formatEngine, formatPrice, listingHref } from '@/lib/car-format'
 import { cn } from '@/lib/utils'
 import { useLanguage } from '@/components/language-provider'
 import { translateCarTerm, type Locale } from '@/lib/i18n'
@@ -73,8 +73,8 @@ export function CarResults({
   return (
     <div className="mt-4">
       <div className="text-muted-foreground mb-3 flex flex-wrap items-center gap-1.5 text-xs">
-        <SlidersHorizontal className="size-3.5" />
-        <span>
+        <SlidersHorizontal className="text-brand/80 size-3.5" />
+        <span className="font-mono text-[11px] tabular-nums">
           {t('matches', { shown: docs.length, total: output.totalDocs.toLocaleString(locale) })}
         </span>
         {chips.map((c) => (
@@ -85,10 +85,10 @@ export function CarResults({
         {params && <WatchSearchButton params={params} title={chips.join(' · ')} />}
         {params && (
           <button
-            className="hover:text-foreground flex items-center gap-1 transition-colors"
+            className="border-border bg-card/60 hover:border-brand/45 hover:text-foreground inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] transition-colors"
             onClick={() => setShowQuery((v) => !v)}
           >
-            <Code2 className="size-3.5" />
+            <Code2 className="size-3" />
             {showQuery ? t('hideQuery') : t('showQuery')}
           </button>
         )}
@@ -99,8 +99,8 @@ export function CarResults({
       {showQuery && params && <QueryInspector params={params} modelParams={modelParams} notes={notes} />}
 
       <div className="car-grid">
-        {docs.map((car) => (
-          <CarCard car={car} key={car.id} />
+        {docs.map((car, index) => (
+          <CarCard car={car} key={car.id} index={index} />
         ))}
       </div>
 
@@ -137,19 +137,19 @@ function WatchSearchButton({ params, title }: { params: CarSearchParams; title: 
   return (
     <button
       className={cn(
-        'ml-auto flex items-center gap-1 transition-colors',
-        state === 'saved' ? 'text-brand' : 'hover:text-foreground',
+        'border-border bg-card/60 ml-auto inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] transition-colors',
+        state === 'saved' ? 'border-brand/45 bg-brand/12 text-brand' : 'hover:border-brand/45 hover:text-foreground',
       )}
       onClick={save}
       disabled={state === 'saving' || state === 'saved'}
       title={t('watchHint')}
     >
       {state === 'saving' ? (
-        <Loader2 className="size-3.5 animate-spin" />
+        <Loader2 className="size-3 animate-spin" />
       ) : state === 'saved' ? (
-        <BellRing className="size-3.5" />
+        <BellRing className="size-3" />
       ) : (
-        <Bell className="size-3.5" />
+        <Bell className="size-3" />
       )}
       {state === 'saved' ? t('watching') : t('watchSearch')}
     </button>
@@ -166,8 +166,19 @@ function QueryInspector({ params, modelParams, notes }: { params: CarSearchParam
           MCP → checked <span className="text-brand">searchCars</span>
         </p>
         <pre className="query-pre">{JSON.stringify(clean, null, 2)}</pre>
+        {notes?.previousParams && Object.keys(notes.previousParams).length > 0 && (
+          <p className="text-muted-foreground mt-1 font-mono text-[11px]">
+            Previous: {JSON.stringify(notes.previousParams)}
+          </p>
+        )}
+        {notes?.userAction && (
+          <p className="text-muted-foreground mt-1 font-mono text-[11px]">
+            Action: <span className="text-brand">{notes.userAction}</span>
+            {notes.removedFields?.length ? ` · removed: ${notes.removedFields.join(', ')}` : ''}
+          </p>
+        )}
         {modelParams && JSON.stringify(modelParams) !== JSON.stringify(params) && (
-          <p className="text-muted-foreground mt-1 text-[11px]">Model proposed: {JSON.stringify(modelParams)}</p>
+          <p className="text-muted-foreground mt-1 font-mono text-[11px]">Model proposed: {JSON.stringify(modelParams)}</p>
         )}
         {notes?.changes.map((c) => (
           <p key={c.field + c.rule} className="text-muted-foreground mt-1 text-[11px]">
@@ -193,9 +204,9 @@ params: ${JSON.stringify(notes.sql.params)}`
 }
 
 const FILTER_NAMES: Record<Locale, Record<string, string>> = {
-  en: { brand: 'brand/model', price: 'price', year: 'year', mileage: 'mileage', horsepower: 'power', fuel: 'fuel', body: 'body type', gearbox: 'gearbox', color: 'color', city: 'city' },
-  pl: { brand: 'marka/model', price: 'cena', year: 'rocznik', mileage: 'przebieg', horsepower: 'moc', fuel: 'paliwo', body: 'nadwozie', gearbox: 'skrzynia', color: 'kolor', city: 'miasto' },
-  ru: { brand: 'марка/модель', price: 'цена', year: 'год', mileage: 'пробег', horsepower: 'мощность', fuel: 'топливо', body: 'кузов', gearbox: 'коробка', color: 'цвет', city: 'город' },
+  en: { brand: 'brand/model', price: 'price', discount: 'price drop', rating: 'price rating', year: 'year', mileage: 'mileage', horsepower: 'power', engine: 'engine size', fuel: 'fuel', body: 'body type', gearbox: 'gearbox', color: 'color', city: 'city' },
+  pl: { brand: 'marka/model', price: 'cena', discount: 'obniżka ceny', rating: 'ocena ceny', year: 'rocznik', mileage: 'przebieg', horsepower: 'moc', engine: 'pojemność silnika', fuel: 'paliwo', body: 'nadwozie', gearbox: 'skrzynia', color: 'kolor', city: 'miasto' },
+  ru: { brand: 'марка/модель', price: 'цена', discount: 'снижение цены', rating: 'оценка цены', year: 'год', mileage: 'пробег', horsepower: 'мощность', engine: 'объём двигателя', fuel: 'топливо', body: 'кузов', gearbox: 'коробка', color: 'цвет', city: 'город' },
 }
 
 const NOTE_TEXT = {
@@ -217,10 +228,10 @@ function SearchNotesBox({ notes, locale }: { notes: SearchNotes; locale: Locale 
   ]
   if (!lines.length) return null
   return (
-    <div className="mt-3 mb-3 space-y-1 rounded-md border border-amber-500/30 bg-amber-500/5 p-3 text-xs">
+    <div className="editorial-callout">
       {lines.map((line) => (
         <p key={line} className="flex gap-2">
-          <Info className="mt-0.5 size-3.5 shrink-0 text-amber-400" />
+          <Info className="text-brand mt-0.5 size-3.5 shrink-0" />
           <span>{line}</span>
         </p>
       ))}
@@ -264,10 +275,19 @@ export function PriceDropBadge({ car, className }: { car: Car; className?: strin
   )
 }
 
-export function CarCard({ car }: { car: Car }) {
+export function CarCard({ car, index = 0 }: { car: Car; index?: number }) {
   const { locale } = useLanguage()
+  const specs = carSpecs(car, locale)
+  const primarySpecs = specs.slice(0, 2).join(' · ')
+  const secondarySpecs = specs.slice(2).join(' · ')
+
   return (
-    <Link href={listingHref(car)} target="_blank" className="group">
+    <Link
+      href={listingHref(car)}
+      target="_blank"
+      className="car-card-enter group"
+      style={{ animationDelay: `${Math.min(index, 5) * 45}ms` }}
+    >
       <Card className="car-card">
         <div className="car-card-media">
           <CarIllustration
@@ -277,9 +297,10 @@ export function CarCard({ car }: { car: Car }) {
             color={car.color}
             model={car.model}
             description={car.description}
+            priority={index < 6}
             className="car-card-image"
           />
-          <div className="bg-background/70 text-foreground absolute right-2 bottom-2 flex size-7 items-center justify-center rounded-md opacity-0 backdrop-blur transition-opacity group-hover:opacity-100">
+          <div className="bg-background/75 text-foreground ring-border absolute right-2 bottom-2 flex size-7 items-center justify-center rounded-lg opacity-0 ring-1 backdrop-blur transition-opacity group-hover:opacity-100">
             <ExternalLink className="size-3.5" />
           </div>
           <FavoriteButton carId={car.carId} className="absolute top-2 right-2" />
@@ -293,20 +314,23 @@ export function CarCard({ car }: { car: Car }) {
           <h3 className="car-card-title" title={car.name}>
             {car.name}
           </h3>
-          <p className="car-card-price">
-            {formatPrice(car.price_zl)}
+          <p className="car-card-price flex items-baseline gap-2">
+            <span>{formatPrice(car.price_zl)}</span>
             {priceDropPercent(car.price_zl, car.previous_price_zl) && (
-              <span className="text-muted-foreground ml-2 text-xs font-normal line-through">
+              <span className="text-muted-foreground text-xs font-normal line-through">
                 {formatPrice(car.previous_price_zl!)}
               </span>
             )}
           </p>
-          <p className="car-card-specs">{carSpecs(car, locale).join(' · ')}</p>
-          {car.city && (
-            <p className="car-card-specs flex items-center gap-1">
-              <MapPin className="size-3" /> {car.city} · {car.horsepower} HP
-            </p>
-          )}
+          <p className="car-card-specs">{primarySpecs} · {car.engine_volume_cm3 > 0 ? `${formatEngine(car.engine_volume_cm3)} · ` : ''}{car.horsepower} HP</p>
+          <p className="car-card-specs flex items-center justify-between gap-2">
+            <span className="truncate">{secondarySpecs}</span>
+            {car.city && (
+              <span className="inline-flex shrink-0 items-center gap-1">
+                <MapPin className="size-3 opacity-75" /> {car.city}
+              </span>
+            )}
+          </p>
         </div>
       </Card>
     </Link>

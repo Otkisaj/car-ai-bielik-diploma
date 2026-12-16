@@ -36,6 +36,18 @@ const transmissionOperators = z
   })
   .optional()
 
+const booleanOperators = z
+  .object({
+    equals: z.boolean().optional(),
+  })
+  .optional()
+
+const priceRatingOperators = z
+  .object({
+    equals: z.enum(['good', 'fair', 'high']).optional(),
+  })
+  .optional()
+
 // Type defined manually to break the recursive reference (and/or reference CarWhere).
 export interface CarWhere {
   id?: z.infer<typeof numberOperators>
@@ -43,6 +55,8 @@ export interface CarWhere {
   link?: z.infer<typeof stringOperators>
   name?: z.infer<typeof stringOperators>
   price_zl?: z.infer<typeof numberOperators>
+  price_dropped?: z.infer<typeof booleanOperators>
+  price_rating?: z.infer<typeof priceRatingOperators>
   year?: z.infer<typeof numberOperators>
   color?: z.infer<typeof stringOperators>
   horsepower?: z.infer<typeof numberOperators>
@@ -67,6 +81,8 @@ export const CarWhereSchema: z.ZodType<CarWhere> = z.lazy(() =>
     link: stringOperators,
     name: stringOperators,
     price_zl: numberOperators,
+    price_dropped: booleanOperators,
+    price_rating: priceRatingOperators,
     year: numberOperators,
     color: stringOperators,
     horsepower: numberOperators,

@@ -9,17 +9,32 @@ import type { ChatMessage } from '@/lib/chat'
 import { createChat, deleteChat, getChatMessages, getChats, saveMessages } from '@/actions/chats'
 import { getCurrentUser } from '@/actions/auth'
 
+// под этим ключом лежит номер последнего открытого чата (читает кнопка «Назад к чату»)
+export const LAST_CHAT_KEY = 'lastChatId'
+
+const titleOf = (messages: ChatMessage[]) =>
+  messages
+    .find((m) => m.role === 'user')
+    ?.parts.map((p) => (p.type === 'text' ? p.text : ''))
+    .join('')
+    .slice(0, 40) || 'New chat'
+
 // Контроллер чата: владеет состоянием, синхронизацией с БД и хендлерами.
 // Тело Page остаётся тонким — только раскладка из возвращённого API.
 export function useChatSession() {
+  // Номер открытого разговора. Для нового номера useChat создаёт отдельное состояние,
+  // поэтому ответ, который ещё идёт в прежнем чате, не попадёт в открытый сейчас.
+  const [session, setSession] = useState(0)
   const {
     messages,
     sendMessage,
     status,
     error,
     regenerate,
+    stop,
     setMessages: setModelMessages,
   } = useChat<ChatMessage>({
+    id: `session-${session}`,
     transport: new DefaultChatTransport({
       api: '/api/chat',
     }),
@@ -34,65 +49,96 @@ export function useChatSession() {
   const { data: chats = [] } = useQuery({ queryKey: ['chats'], queryFn: getChats })
   const { data: me } = useQuery({ queryKey: ['me'], queryFn: getCurrentUser })
 
-  // какой чат сейчас реально загружен в useChat — отличаем переключение
-  // чата от обычного обновления сообщений в текущем чате
-  const loadedChatIdRef = useRef<number | null>(null)
-  // защита от двойного создания чата, пока async createChat в полёте
-  const creatingRef = useRef(false)
+  const [isLoadingChat, setIsLoadingChat] = useState(false)
+
+  // номер разговора для async-кода: пока шёл запрос, могли открыть другой чат
+  const sessionRef = useRef(0)
+  // разговор, для которого уже создаётся чат, — защита от двойного создания
+  const creatingRef = useRef<number | null>(null)
+  // последние сохранённые или загруженные сообщения — повторно их не пишем
+  const savedRef = useRef<ChatMessage[] | null>(null)
 
   // на throw Unauthorized из любого экшена — отправляем на /login
   const onUnauthorized = useCallback(() => router.push('/login'), [router])
 
+  const createChatWith = useCallback(
+    async (chatMessages: ChatMessage[]) => {
+      const { id } = await createChat(titleOf(chatMessages))
+      await saveMessages(id, chatMessages)
+      queryClient.invalidateQueries({ queryKey: ['chats'] })
+      return id
+    },
+    [queryClient],
+  )
+
+  // Сохраняем разговор, когда ответ закончен
   useEffect(() => {
-    // 1) Переключение чата: currentChatId разошёлся с загруженным.
-    //    Подменяем сообщения в useChat и выходим — на этом тике не сохраняем,
-    //    иначе записали бы сообщения старого чата в новый.
-    if (currentChatId !== loadedChatIdRef.current) {
-      loadedChatIdRef.current = currentChatId
-      if (currentChatId === null) {
-        setModelMessages([])
-      } else {
-        queryClient
-          .fetchQuery({
-            queryKey: ['chatMessages', currentChatId],
-            queryFn: () => getChatMessages(currentChatId),
-          })
-          .then(setModelMessages)
-          .catch(onUnauthorized)
-      }
-      chatPromptRef.current?.focus()
+    if (status !== 'ready' || messages.length === 0 || savedRef.current === messages) return
+
+    if (currentChatId !== null) {
+      savedRef.current = messages
+      void saveMessages(currentChatId, messages).catch(onUnauthorized)
       return
     }
 
-    // 2) Сохранение: сообщения принадлежат текущему загруженному чату.
-    if (status !== 'ready' || messages.length === 0) return
+    // первый ответ в новом разговоре — заводим чат под него
+    if (creatingRef.current === session) return
+    creatingRef.current = session
+    void createChatWith(messages)
+      .then((id) => {
+        if (sessionRef.current !== session) return
+        savedRef.current = messages
+        setCurrentChatId(id)
+      })
+      .catch(onUnauthorized)
+      .finally(() => {
+        if (creatingRef.current === session) creatingRef.current = null
+      })
+  }, [currentChatId, session, messages, status, createChatWith, onUnauthorized])
 
-    if (currentChatId === null) {
-      // первый ответ в новой сессии — заводим чат под него
-      if (creatingRef.current) return
-      creatingRef.current = true
-      const firstUserText =
-        messages
-          .find((m) => m.role === 'user')
-          ?.parts.map((p) => (p.type === 'text' ? p.text : ''))
-          .join('') ?? ''
-      void (async () => {
-        try {
-          const { id } = await createChat(firstUserText.slice(0, 40) || 'New chat')
-          await saveMessages(id, messages)
-          loadedChatIdRef.current = id
-          setCurrentChatId(id)
-          queryClient.invalidateQueries({ queryKey: ['chats'] })
-        } catch {
-          onUnauthorized()
-        } finally {
-          creatingRef.current = false
+  const openSession = useCallback(
+    (id: number | null) => {
+      const next = ++sessionRef.current
+      savedRef.current = null
+      setSession(next)
+      setCurrentChatId(id)
+      setIsLoadingChat(id !== null)
+      chatPromptRef.current?.focus()
+      if (id === null) return
+      getChatMessages(id)
+        .then((loaded) => {
+          if (sessionRef.current !== next) return
+          savedRef.current = loaded
+          setModelMessages(loaded)
+          setIsLoadingChat(false)
+        })
+        .catch(() => {
+          if (sessionRef.current !== next) return
+          // чат удалён или чужой — просто начинаем новый
+          setCurrentChatId(null)
+          setIsLoadingChat(false)
+        })
+    },
+    [setModelMessages],
+  )
+
+  const selectChat = useCallback(
+    (id: number | null) => {
+      if (id !== null && id === currentChatId) return
+      if (status !== 'ready') {
+        // ответ не дождались: останавливаем его, но вопрос пользователя сохраняем
+        void stop()
+        const finished = messages.at(-1)?.role === 'assistant' ? messages.slice(0, -1) : messages
+        if (finished.length) {
+          void (currentChatId === null ? createChatWith(finished) : saveMessages(currentChatId, finished)).catch(
+            onUnauthorized,
+          )
         }
-      })()
-    } else {
-      void saveMessages(currentChatId, messages).catch(onUnauthorized)
-    }
-  }, [currentChatId, messages, status, setModelMessages, queryClient, onUnauthorized])
+      }
+      openSession(id)
+    },
+    [currentChatId, messages, status, stop, createChatWith, openSession, onUnauthorized],
+  )
 
   const submit = useCallback((text: string) => sendMessage({ text }), [sendMessage])
 
@@ -109,11 +155,33 @@ export function useChatSession() {
         onUnauthorized()
         return
       }
-      if (currentChatId === id) setCurrentChatId(null)
+      if (currentChatId === id) {
+        void stop()
+        openSession(null)
+      }
       queryClient.invalidateQueries({ queryKey: ['chats'] })
     },
-    [currentChatId, queryClient, onUnauthorized],
+    [currentChatId, queryClient, stop, openSession, onUnauthorized],
   )
+
+  // Номер открытого чата храним в адресе (/?chat=12) и в localStorage.
+  // Карточка машины открывается в новой вкладке, и её кнопка «Назад к чату»
+  // по этому номеру возвращает в тот же разговор, а не в новый.
+  useEffect(() => {
+    const fromUrl = Number(new URLSearchParams(window.location.search).get('chat'))
+    if (fromUrl > 0) openSession(fromUrl)
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- только при первом открытии страницы
+  }, [])
+
+  useEffect(() => {
+    if (currentChatId === null) {
+      window.history.replaceState(null, '', '/')
+      localStorage.removeItem(LAST_CHAT_KEY)
+    } else {
+      window.history.replaceState(null, '', `/?chat=${currentChatId}`)
+      localStorage.setItem(LAST_CHAT_KEY, String(currentChatId))
+    }
+  }, [currentChatId])
 
   const currentChat = chats.find((c) => c.id === currentChatId)
 
@@ -123,6 +191,7 @@ export function useChatSession() {
     error,
     regenerate,
     chats,
+    isLoadingChat,
     currentChatId,
     currentChat,
     userEmail: me?.email ?? null,
@@ -133,7 +202,7 @@ export function useChatSession() {
     input,
     setInput,
     chatPromptRef,
-    selectChat: setCurrentChatId,
+    selectChat,
     deleteChat: deleteChatById,
     applySuggestion,
     submit,

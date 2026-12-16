@@ -12,6 +12,8 @@
  *
  * Без EVAL_MCP база не нужна: правила те же, а вместо машин — заглушка.
  *
+ * Только для моделей с tool calling. Bielik проверяет node eval/bielik-live.mjs.
+ *
  * Отчёт: docs/eval/<дата>-models.md
  */
 import { generateText, stepCountIs, tool, type ModelMessage } from 'ai'
@@ -22,11 +24,11 @@ import {
   DATA_LIMITS,
   applyQueryRules,
   caseErrors,
-  earlierText,
+  lastQuestion,
   type CarSearchParams,
   type EvalCase,
 } from '@car/shared'
-import { getChatModel } from '../src/lib/ai-model'
+import { getChatModel, isBielik } from '../src/lib/ai-model'
 import { localSystemPrompt, systemPrompt } from '../src/lib/chat-prompt'
 import { searchCarsViaMcp, type ChatText } from '../src/lib/car-mcp'
 
@@ -79,7 +81,7 @@ function evalTools(calls: ToolCall[], text: ChatText) {
         cars: reply.docs.map((car) => `${car.name}, ${car.price_zl} zł, ${car.mileage_km} km, ${car.city}`),
       }
     }
-    const checked = applyQueryRules(input, text.userText, { earlier: text.earlier })
+    const checked = applyQueryRules(input, text.userText, { earlier: text.earlier, offer: text.offer })
     calls.push({
       tool: 'searchCars',
       input,
@@ -119,22 +121,25 @@ async function runCase(c: EvalCase): Promise<CaseResult> {
 
   // уточнение: сначала «прошлые» сообщения с настоящим ответом модели, потом новое
   const messages: ModelMessage[] = []
-  const spoken: string[] = []
+  // как в чате: earlier — только реплики пользователя, offer — последний вопрос ассистента
+  const said: string[] = []
+  let offer: string | undefined
   for (const previous of c.history ?? []) {
     messages.push({ role: 'user', content: previous })
-    const first = await generateText({ ...settings, tools: evalTools([], { userText: previous, earlier: spoken.join('\n') }), messages })
+    const first = await generateText({ ...settings, tools: evalTools([], { userText: previous, earlier: said.join('\n'), offer }), messages })
     messages.push(...first.response.messages)
-    spoken.push(previous, first.text)
+    said.push(previous)
+    offer = lastQuestion(first.text)
   }
   // «давай»: перед ним ассистент что-то предложил — это предложение задано в наборе
   if (c.offer) {
     messages.push({ role: 'assistant', content: c.offer })
-    spoken.push(c.offer)
+    offer = c.offer
   }
   messages.push({ role: 'user', content: c.prompt })
 
   const calls: ToolCall[] = []
-  const text = { userText: c.prompt, earlier: spoken.filter(Boolean).join('\n') }
+  const text = { userText: c.prompt, earlier: said.join('\n'), offer }
   const started = Date.now()
   try {
     await generateText({ ...settings, tools: evalTools(calls, text), messages })
@@ -144,8 +149,7 @@ async function runCase(c: EvalCase): Promise<CaseResult> {
   const ms = Date.now() - started
   const first = calls[0]
   const raw = first?.input ?? null
-  // оценку считаем по тем же правилам; earlierText — только сообщения из набора, чтобы результат не зависел от ответов модели
-  const checked = raw ? applyQueryRules(raw, c.prompt, { earlier: [earlierText(c), text.earlier].join('\n') }).params : null
+  const checked = raw ? applyQueryRules(raw, c.prompt, { earlier: text.earlier, offer: text.offer }).params : null
   return {
     c, tool: first?.tool ?? null, raw, fixes: first?.fixes ?? [], found: first?.found ?? null,
     rawErrors: caseErrors(c, raw), checkedErrors: caseErrors(c, checked), ms,
@@ -170,6 +174,7 @@ function summary(label: string, results: CaseResult[]) {
 }
 
 async function main() {
+  if (!process.env.EVAL_PROVIDERS && isBielik()) throw new Error('Bielik не поддерживает tool calling. Запусти node eval/bielik-live.mjs')
   const providers = (process.env.EVAL_PROVIDERS ?? process.env.AI_PROVIDER ?? 'groq').split(',').map((p) => p.trim())
   const delay = Number(process.env.EVAL_DELAY_MS ?? 1500) // бережём лимиты бесплатного Groq
   const all: { label: string; results: CaseResult[] }[] = []

@@ -67,8 +67,11 @@ export function words(text: string): string[] {
     .filter(Boolean)
 }
 
-// частые слова, которые случайно похожи на марки («можно» ≈ «mazda»). Их не исправляем.
-const COMMON_WORDS = new Set(['mazna', 'magu', 'mage', 'moze', 'mozet', 'nada', 'hanta', 'kanda', 'palas', 'tata', 'kars']) // уже в виде ключей soundKey
+// частые слова, которые случайно похожи на марки/модели («можно» ≈ «mazda», «cargo»/«карта» ≈ «corsa»). Их не исправляем.
+const COMMON_WORDS = new Set([
+  'mazna', 'magu', 'mage', 'moze', 'mozet', 'nada', 'hanta', 'kanda', 'palas', 'tata',
+  'kars', 'seni', 'kambi', 'karga', 'karta', 'marka', 'miasta', 'mesta', 'garad', 'spart', 'vagan',
+]) // уже в виде ключей soundKey
 
 // окончания падежей после перевода в ключ: тойоту, шкоду, мерседесом, форда, октавию…
 const ENDINGS = /^(a|u|e|i|am|ai|ei|ami|ah|av|iu|em|ie|iem)?$/
@@ -76,8 +79,9 @@ const ENDINGS = /^(a|u|e|i|am|ai|ei|ami|ah|av|iu|em|ie|iem)?$/
 /**
  * Похоже ли слово (или пара соседних слов) на заданное название.
  * fuzzy=false — только точное совпадение ключа (так было раньше, для сравнения).
+ * allowShortTypo=false — не допускать 1-буквенную замену для коротких (5 символов) моделей без указанной марки.
  */
-export function sameName(textKey: string, nameKey: string, fuzzy = true): boolean {
+export function sameName(textKey: string, nameKey: string, fuzzy = true, allowShortTypo = true): boolean {
   if (!textKey || !nameKey) return false
   if (textKey === nameKey) return true
   if (!fuzzy) return false
@@ -89,7 +93,8 @@ export function sameName(textKey: string, nameKey: string, fuzzy = true): boolea
   // опечатка в одну букву — только для длинных слов, иначе слишком много ложных совпадений.
   // В кодах моделей цифры важны: xc60 и xc90 — разные машины
   if (/\d/.test(textKey + nameKey) || COMMON_WORDS.has(textKey)) return false
-  if (nameKey.length >= 5 && Math.abs(textKey.length - nameKey.length) <= 1) {
+  const minLen = allowShortTypo ? 5 : 6
+  if (nameKey.length >= minLen && Math.abs(textKey.length - nameKey.length) <= 1) {
     return editDistance(textKey, nameKey) <= 1
   }
   return false

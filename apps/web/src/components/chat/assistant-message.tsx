@@ -1,6 +1,6 @@
 'use client'
 
-import { Car as CarIcon, Loader2, Search } from 'lucide-react'
+import { Car as CarIcon, Search } from 'lucide-react'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import rehypeHighlight from 'rehype-highlight'
@@ -40,8 +40,8 @@ export function AssistantMessage({
   const hasText = parts.some((p) => p.type === 'text' && p.text?.trim())
 
   return (
-    <div className="flex gap-3">
-      <div className="bg-brand/15 text-brand mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-md">
+    <div className="msg-enter flex gap-3.5">
+      <div className="bg-brand/12 text-brand ring-brand/25 mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-lg ring-1 ring-inset">
         <CarIcon className="size-4" />
       </div>
       <div className="min-w-0 flex-1">
@@ -72,8 +72,13 @@ export function AssistantMessage({
 function Thinking() {
   const { t } = useLanguage()
   return (
-    <p className="text-muted-foreground flex items-center gap-2 text-sm">
-      <Loader2 className="size-3.5 animate-spin" /> {t('thinking')}
+    <p className="text-muted-foreground inline-flex items-center gap-2.5 text-sm">
+      <span className="kinetic-dots" aria-hidden="true">
+        <span />
+        <span />
+        <span />
+      </span>
+      <span>{t('thinking')}</span>
     </p>
   )
 }
@@ -82,9 +87,15 @@ function ToolStatus({ part }: { part: AnyPart }) {
   const { t } = useLanguage()
   const label = part.type === 'tool-getPriceStats' ? t('analysingPrices') : t('searchingListings')
   return (
-    <p className="text-muted-foreground mb-2 flex items-center gap-2 text-sm">
-      <Search className="size-3.5 animate-pulse" /> {label}
-    </p>
+    <div className="border-border bg-card/80 text-muted-foreground mb-2.5 inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs">
+      <Search className="text-brand size-3.5" />
+      <span>{label}</span>
+      <span className="kinetic-dots" aria-hidden="true">
+        <span />
+        <span />
+        <span />
+      </span>
+    </div>
   )
 }
 

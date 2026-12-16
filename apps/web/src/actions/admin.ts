@@ -44,6 +44,9 @@ export async function getAdminStats() {
 const McpCallSchema = z.object({
   tool: z.string(),
   input: z.record(z.string(), z.unknown()).nullable(),
+  previous: z.record(z.string(), z.unknown()).nullable().optional(),
+  userAction: z.string().nullable().optional(),
+  removedFields: z.array(z.string()).optional(),
   applied: z.record(z.string(), z.unknown()).optional(),
   changes: z.array(z.object({ field: z.string(), from: z.unknown(), to: z.unknown(), rule: z.string() })).optional(),
   sql: z.object({ where: z.string(), params: z.array(z.unknown()) }).optional(),

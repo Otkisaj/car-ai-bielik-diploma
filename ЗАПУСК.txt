@@ -4,28 +4,26 @@ CarSearch — как запустить (5 минут)
 1. Установить Docker Desktop: https://www.docker.com/products/docker-desktop/
    (после установки запустить его и дождаться зелёного статуса «Engine running»).
 
-2. Вписать ключ Groq (бесплатный: https://console.groq.com/keys → Create API Key).
-   Открыть файл .env в корне папки и вставить ключ после знака «=»:
+2. Скопировать .env.example в .env (в корне папки). Ключ для модели не нужен:
+   чат работает на локальной Bielik 4.5B через Ollama. Нужна видеокарта NVIDIA.
 
-       GROQ_API_KEY=gsk_...
-
-   Ключ в архиве специально стёрт — передаётся отдельно (или создай свой, это бесплатно).
-   Если будешь запускать без Docker — тот же ключ вписать ещё в apps/web/.env и apps/api/.env.
-
-   В том же .env задай MCP_TOKEN — любую длинную случайную строку. Это ключ, по которому
+   В .env задай JWT_SECRET и ADMIN_PASSWORD, а также MCP_TOKEN — любую длинную случайную строку. Это ключ, по которому
    web обращается к поиску (/mcp). Без него сервер пустит запросы только с этого компьютера.
 
 3. В папке проекта открыть терминал и выполнить:
 
-       docker compose up --build
+       docker compose --profile local-ai up -d ollama
+       docker compose exec ollama ollama pull hf.co/gaianet/Bielik-4.5B-v3.0-Instruct-GGUF:Q4_K_M
+       docker compose --profile local-ai up --build
 
-   Первый запуск ~5–10 минут (скачивает образы, собирает проект, создаёт 5000 объявлений).
+   Вторая команда нужна один раз: скачивает модель (~2,7 ГБ).
+   Первый запуск может занять несколько минут (скачивает образы, собирает проект, создаёт 5000 объявлений, дальше их добавляет cron).
    Готово, когда в логах появится web «Ready».
 
 4. Открыть в браузере:
    - чат:              http://localhost:3000   (регистрация не нужна, гостевой вход)
    - метрики AI:       http://localhost:3000/insights
-                       вход: admin@example.com / admin12345
+                       вход: ADMIN_EMAIL и ADMIN_PASSWORD из .env
    - API:              http://localhost:3001/health
 
 Остановить: Ctrl+C.  Сбросить базу (пересоздать объявления): docker compose down -v
@@ -37,8 +35,9 @@ CarSearch — как запустить (5 минут)
   отправки включи REQUIRE_EMAIL_VERIFICATION=true и пересоздай контейнеры:
   docker compose up -d --force-recreate api web
   Пароль приложения не публикуй и не добавляй в git.
-- Лимит бесплатного Groq — 200 000 токенов в сутки на модель. При исчерпании чат сам
-  переключается на запасную модель; на следующий день лимит восстанавливается.
+- Нет видеокарты NVIDIA: в .env поставить AI_PROVIDER=groq и GROQ_API_KEY=gsk_...
+  (бесплатный ключ: https://console.groq.com/keys) и запустить docker compose up --build.
+  Лимит бесплатного Groq — 200 000 токенов в сутки на модель, потом чат берёт запасную.
 - Переход на OpenAI: в .env поставить AI_PROVIDER=openai и OPENAI_API_KEY=sk-...
 - Все объявления синтетические, откалиброваны по открытым данным CEPiK — см. docs/architektura.md.
 - Подробности: README.md (рус.), docs/architektura.md (pl., для дипломной работы).

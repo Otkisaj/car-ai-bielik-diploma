@@ -12,7 +12,7 @@ export function LanguageSwitcher({ compact = false }: { compact?: boolean }) {
         aria-label={t('language')}
         value={locale}
         onChange={(event) => setLocale(event.target.value as Locale)}
-        className="border-border bg-card text-foreground rounded-md border px-2 py-1.5 text-xs"
+        className="border-border bg-card/80 text-foreground hover:border-brand/45 rounded-lg border px-2 py-1 text-xs transition-colors outline-none"
       >
         <option value="pl">Polski</option>
         <option value="en">English</option>

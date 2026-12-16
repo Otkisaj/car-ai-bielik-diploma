@@ -5,8 +5,9 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --font-heading: var(--font-jetbrains-mono);
-  --font-mono: var(--font-jetbrains-mono);
+  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
   --color-brand: var(--brand);
   --color-brand-foreground: var(--brand-foreground);
   --color-sidebar-ring: var(--sidebar-ring);
@@ -49,77 +50,139 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-:root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.508 0.118 165.612);
-  --primary-foreground: oklch(0.979 0.021 166.113);
-  --brand: oklch(0.596 0.145 163.225);
-  --brand-foreground: oklch(0.979 0.021 166.113);
-  --secondary: oklch(0.967 0.001 286.375);
-  --secondary-foreground: oklch(0.21 0.006 285.885);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.785 0.115 274.713);
-  --chart-2: oklch(0.585 0.233 277.117);
-  --chart-3: oklch(0.511 0.262 276.966);
-  --chart-4: oklch(0.457 0.24 277.023);
-  --chart-5: oklch(0.398 0.195 277.366);
-  --radius: 0.45rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.596 0.145 163.225);
-  --sidebar-primary-foreground: oklch(0.979 0.021 166.113);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+/* ==========================================================================
+   Темы CarSearch (3 матовые палитры без зелёного и без AI-слопа)
+   1. asphalt — Асфальт и кармин (по умолчанию)
+   2. amber   — Тёплый графит и янтарь
+   3. slate   — Холодный сланец и стальной синий
+   ========================================================================== */
+
+:root,
+.dark,
+.dark[data-theme='asphalt'] {
+  --radius: 0.55rem;
+  --background: oklch(0.136 0.004 265);
+  --foreground: oklch(0.962 0.003 265);
+  --card: oklch(0.184 0.005 265);
+  --card-foreground: oklch(0.962 0.003 265);
+  --popover: oklch(0.194 0.005 265);
+  --popover-foreground: oklch(0.962 0.003 265);
+  --primary: oklch(0.555 0.178 21);
+  --primary-foreground: oklch(0.985 0.004 20);
+  --brand: oklch(0.645 0.18 20);
+  --brand-foreground: oklch(0.985 0.004 20);
+  --secondary: oklch(0.24 0.006 265);
+  --secondary-foreground: oklch(0.95 0.004 265);
+  --muted: oklch(0.228 0.005 265);
+  --muted-foreground: oklch(0.675 0.007 265);
+  --accent: oklch(0.238 0.006 265);
+  --accent-foreground: oklch(0.962 0.003 265);
+  --destructive: oklch(0.66 0.195 22);
+  --border: oklch(1 0 0 / 9.5%);
+  --input: oklch(1 0 0 / 13.5%);
+  --ring: oklch(0.645 0.18 20 / 50%);
+  --sidebar: oklch(0.162 0.004 265);
+  --sidebar-foreground: oklch(0.962 0.003 265);
+  --sidebar-primary: oklch(0.645 0.18 20);
+  --sidebar-primary-foreground: oklch(0.985 0.004 20);
+  --sidebar-accent: oklch(0.225 0.005 265);
+  --sidebar-accent-foreground: oklch(0.962 0.003 265);
+  --sidebar-border: oklch(1 0 0 / 9%);
+  --sidebar-ring: oklch(0.645 0.18 20 / 50%);
+  --chart-1: oklch(0.645 0.18 20);
+  --chart-2: oklch(0.72 0.12 58);
+  --chart-3: oklch(0.68 0.08 245);
+  --chart-4: oklch(0.62 0.02 265);
+  --chart-5: oklch(0.48 0.02 265);
+  --grid-dot: oklch(1 0 0 / 8.5%);
+  --stage-sheen: oklch(0.645 0.18 20 / 7.5%);
+  --badge-drop-bg: oklch(0.76 0.145 72 / 14%);
+  --badge-drop-fg: oklch(0.82 0.14 75);
+  --badge-drop-ring: oklch(0.76 0.145 72 / 32%);
 }
 
-.dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.432 0.095 166.913);
-  --primary-foreground: oklch(0.979 0.021 166.113);
-  --brand: oklch(0.696 0.17 162.48);
-  --brand-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.274 0.006 286.033);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.785 0.115 274.713);
-  --chart-2: oklch(0.585 0.233 277.117);
-  --chart-3: oklch(0.511 0.262 276.966);
-  --chart-4: oklch(0.457 0.24 277.023);
-  --chart-5: oklch(0.398 0.195 277.366);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.696 0.17 162.48);
-  --sidebar-primary-foreground: oklch(0.262 0.051 172.552);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+:root[data-theme='amber'],
+.dark[data-theme='amber'] {
+  --background: oklch(0.142 0.009 56);
+  --foreground: oklch(0.958 0.009 76);
+  --card: oklch(0.192 0.011 56);
+  --card-foreground: oklch(0.958 0.009 76);
+  --popover: oklch(0.204 0.011 56);
+  --popover-foreground: oklch(0.958 0.009 76);
+  --primary: oklch(0.685 0.142 58);
+  --primary-foreground: oklch(0.155 0.02 52);
+  --brand: oklch(0.745 0.142 62);
+  --brand-foreground: oklch(0.155 0.02 52);
+  --secondary: oklch(0.252 0.012 56);
+  --secondary-foreground: oklch(0.95 0.009 76);
+  --muted: oklch(0.24 0.011 56);
+  --muted-foreground: oklch(0.69 0.015 66);
+  --accent: oklch(0.25 0.012 56);
+  --accent-foreground: oklch(0.958 0.009 76);
+  --destructive: oklch(0.66 0.185 24);
+  --border: oklch(0.96 0.016 74 / 10%);
+  --input: oklch(0.96 0.016 74 / 14.5%);
+  --ring: oklch(0.745 0.142 62 / 50%);
+  --sidebar: oklch(0.168 0.01 56);
+  --sidebar-foreground: oklch(0.958 0.009 76);
+  --sidebar-primary: oklch(0.745 0.142 62);
+  --sidebar-primary-foreground: oklch(0.155 0.02 52);
+  --sidebar-accent: oklch(0.236 0.011 56);
+  --sidebar-accent-foreground: oklch(0.958 0.009 76);
+  --sidebar-border: oklch(0.96 0.016 74 / 9.5%);
+  --sidebar-ring: oklch(0.745 0.142 62 / 50%);
+  --chart-1: oklch(0.745 0.142 62);
+  --chart-2: oklch(0.65 0.13 38);
+  --chart-3: oklch(0.72 0.06 82);
+  --chart-4: oklch(0.60 0.025 60);
+  --chart-5: oklch(0.46 0.02 56);
+  --grid-dot: oklch(0.96 0.02 74 / 8.5%);
+  --stage-sheen: oklch(0.745 0.142 62 / 8%);
+  --badge-drop-bg: oklch(0.67 0.175 24 / 16%);
+  --badge-drop-fg: oklch(0.76 0.165 24);
+  --badge-drop-ring: oklch(0.67 0.175 24 / 34%);
+}
+
+:root[data-theme='slate'],
+.dark[data-theme='slate'] {
+  --background: oklch(0.146 0.016 248);
+  --foreground: oklch(0.962 0.008 240);
+  --card: oklch(0.198 0.019 248);
+  --card-foreground: oklch(0.962 0.008 240);
+  --popover: oklch(0.21 0.02 248);
+  --popover-foreground: oklch(0.962 0.008 240);
+  --primary: oklch(0.585 0.132 244);
+  --primary-foreground: oklch(0.985 0.006 240);
+  --brand: oklch(0.715 0.125 242);
+  --brand-foreground: oklch(0.15 0.02 248);
+  --secondary: oklch(0.256 0.02 248);
+  --secondary-foreground: oklch(0.955 0.008 240);
+  --muted: oklch(0.244 0.019 248);
+  --muted-foreground: oklch(0.71 0.02 242);
+  --accent: oklch(0.256 0.02 248);
+  --accent-foreground: oklch(0.962 0.008 240);
+  --destructive: oklch(0.67 0.185 22);
+  --border: oklch(0.88 0.028 240 / 12%);
+  --input: oklch(0.88 0.028 240 / 16%);
+  --ring: oklch(0.715 0.125 242 / 50%);
+  --sidebar: oklch(0.174 0.018 248);
+  --sidebar-foreground: oklch(0.962 0.008 240);
+  --sidebar-primary: oklch(0.715 0.125 242);
+  --sidebar-primary-foreground: oklch(0.15 0.02 248);
+  --sidebar-accent: oklch(0.24 0.019 248);
+  --sidebar-accent-foreground: oklch(0.962 0.008 240);
+  --sidebar-border: oklch(0.88 0.028 240 / 11%);
+  --sidebar-ring: oklch(0.715 0.125 242 / 50%);
+  --chart-1: oklch(0.715 0.125 242);
+  --chart-2: oklch(0.78 0.055 232);
+  --chart-3: oklch(0.64 0.095 256);
+  --chart-4: oklch(0.62 0.028 244);
+  --chart-5: oklch(0.47 0.024 246);
+  --grid-dot: oklch(0.88 0.03 240 / 9.5%);
+  --stage-sheen: oklch(0.715 0.125 242 / 8.5%);
+  --badge-drop-bg: oklch(0.68 0.175 24 / 15%);
+  --badge-drop-fg: oklch(0.78 0.155 24);
+  --badge-drop-ring: oklch(0.68 0.175 24 / 32%);
 }
 
 @layer base {
@@ -127,12 +190,19 @@
     @apply border-border outline-ring/50;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground font-sans;
   }
   html {
-    @apply font-mono;
     color-scheme: dark;
   }
+}
+
+/* Плавная смена палитры только в момент переключения темы */
+.theme-switching,
+.theme-switching * {
+  transition-property: background-color, border-color, color, fill, stroke, box-shadow;
+  transition-duration: 220ms;
+  transition-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 @layer utilities {
@@ -166,7 +236,7 @@
   }
 }
 
-/* Базовые типографские стили. Переиспользуются в markdown.tsx и где угодно ещё. */
+/* Базовые типографские стили и компоненты интерфейса */
 @layer components {
   .prose-h1 {
     @apply mt-6 mb-3 text-2xl font-bold tracking-tight first:mt-0;
@@ -182,11 +252,11 @@
   }
 
   .prose-p {
-    @apply my-2 leading-7 first:mt-0 last:mb-0;
+    @apply my-2 text-[15px] leading-7 first:mt-0 last:mb-0;
   }
 
   .prose-a {
-    @apply font-medium text-primary underline underline-offset-4 hover:no-underline;
+    @apply font-medium text-brand underline underline-offset-4 hover:no-underline;
   }
 
   .prose-strong {
@@ -197,17 +267,17 @@
   }
 
   .prose-ul {
-    @apply my-3 ml-6 list-disc space-y-1 marker:text-muted-foreground;
+    @apply my-3 ml-6 list-disc space-y-1 text-[15px] marker:text-muted-foreground;
   }
   .prose-ol {
-    @apply my-3 ml-6 list-decimal space-y-1 marker:text-muted-foreground;
+    @apply my-3 ml-6 list-decimal space-y-1 text-[15px] marker:text-muted-foreground;
   }
   .prose-li {
     @apply leading-7;
   }
 
   .prose-blockquote {
-    @apply my-4 border-l-2 border-border pl-4 italic text-muted-foreground;
+    @apply my-4 border-l-2 border-brand/50 pl-4 italic text-muted-foreground;
   }
 
   .prose-hr {
@@ -215,10 +285,10 @@
   }
 
   .prose-code {
-    @apply rounded bg-muted px-1.5 py-0.5 font-mono text-sm;
+    @apply rounded bg-muted px-1.5 py-0.5 font-mono text-[13px];
   }
   .prose-pre {
-    @apply my-4 overflow-x-auto rounded-lg border border-border bg-muted p-4 text-sm;
+    @apply my-4 overflow-x-auto rounded-lg border border-border bg-muted/70 p-4 font-mono text-xs;
   }
 
   .prose-table-wrapper {
@@ -242,7 +312,25 @@
 
   /* сообщение пользователя */
   .user-message {
-    @apply ml-auto w-fit max-w-[80%] rounded-2xl bg-primary px-4 py-2.5 leading-relaxed text-primary-foreground;
+    @apply ml-auto w-fit max-w-[80%] rounded-2xl rounded-br-md bg-primary px-4 py-2.5 text-[15px] leading-relaxed font-medium text-primary-foreground shadow-sm;
+    box-shadow: inset 0 1px 0 oklch(1 0 0 / 16%), 0 2px 10px oklch(0 0 0 / 22%);
+  }
+
+  /* матовая поверхность карточки с тончайшим верхним бликом — без неона */
+  .surface-card {
+    @apply rounded-xl border border-border bg-card/85;
+    box-shadow: inset 0 1px 0 oklch(1 0 0 / 4.5%);
+  }
+
+  /* единая оболочка поля ввода — без «коробки внутри коробки» */
+  .prompt-shell {
+    @apply relative rounded-2xl border border-border bg-card/90 p-2 transition-all duration-200 focus-within:border-brand/60 focus-within:bg-card focus-within:ring-2 focus-within:ring-brand/20;
+    box-shadow: inset 0 1px 0 oklch(1 0 0 / 5%), 0 6px 24px -10px oklch(0 0 0 / 45%);
+  }
+
+  /* спокойный редакционный блок пояснений (ограничения данных / подсказки при 0) */
+  .editorial-callout {
+    @apply mt-3 mb-3 space-y-1.5 rounded-lg border border-border border-l-2 border-l-brand/75 bg-card/80 px-3.5 py-2.5 text-xs leading-relaxed;
   }
 
   /* карточки авто */
@@ -250,99 +338,128 @@
     @apply grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3;
   }
   .car-card {
-    @apply gap-0 overflow-hidden p-0 ring-1 ring-border transition-all duration-200 group-hover:-translate-y-0.5 group-hover:shadow-lg group-hover:shadow-brand/5 group-hover:ring-brand/60;
+    @apply relative gap-0 overflow-hidden rounded-xl bg-card p-0 ring-1 ring-border transition-all duration-200 group-hover:-translate-y-0.5 group-hover:shadow-lg group-hover:shadow-black/30 group-hover:ring-brand/60;
+    box-shadow: inset 0 1px 0 oklch(1 0 0 / 4.5%);
   }
   .car-card-media {
-    @apply relative aspect-[16/9] overflow-hidden bg-muted;
+    @apply relative aspect-[16/9] overflow-hidden bg-muted/70;
   }
   .car-card-image {
-    @apply transition-transform duration-300 group-hover:scale-[1.04];
+    @apply transition-transform duration-300 ease-out group-hover:scale-[1.04];
   }
 
   /* бейдж «оценка цены» относительно рыночной медианы */
   .rating-badge {
-    @apply rounded-md px-2 py-0.5 text-[11px] font-medium backdrop-blur;
+    @apply rounded-md px-2 py-0.5 font-mono text-[10px] font-medium tracking-tight backdrop-blur-sm;
   }
   .rating-good {
-    @apply bg-brand/20 text-brand ring-1 ring-brand/40;
+    @apply bg-brand/18 text-brand ring-1 ring-brand/40;
   }
   .rating-fair {
-    @apply bg-background/70 text-muted-foreground ring-1 ring-border;
+    @apply bg-background/75 text-muted-foreground ring-1 ring-border;
   }
   .price-drop-badge {
-    @apply inline-flex items-center gap-1 rounded-md bg-rose-500/15 px-2 py-0.5 text-[11px] font-medium text-rose-400 ring-1 ring-rose-500/30 backdrop-blur;
+    @apply inline-flex items-center gap-1 rounded-md px-2 py-0.5 font-mono text-[10px] font-medium ring-1 backdrop-blur-sm;
+    background-color: var(--badge-drop-bg);
+    color: var(--badge-drop-fg);
+    --tw-ring-color: var(--badge-drop-ring);
   }
   .rating-high {
-    @apply bg-amber-500/15 text-amber-400 ring-1 ring-amber-500/30;
+    @apply bg-amber-500/15 text-amber-300 ring-1 ring-amber-500/30;
   }
 
   .query-pre {
-    @apply max-h-60 overflow-auto rounded-md border border-border bg-muted/50 p-3 text-[11px] leading-5;
+    @apply max-h-60 overflow-auto rounded-md border border-border bg-muted/50 p-3 font-mono text-[11px] leading-5 whitespace-pre-wrap break-words;
   }
 
-  /* статистика базы на пустом экране */
-  .stat-tile {
-    @apply flex flex-col items-center rounded-lg border border-border bg-card/60 px-4 py-2;
+  /* статистика базы на пустом экране — как аккуратная приборная полоса */
+  .stat-strip {
+    @apply relative grid grid-cols-3 divide-x divide-border rounded-xl border border-border bg-card/80 backdrop-blur-xs;
+    box-shadow: inset 0 1px 0 oklch(1 0 0 / 5%);
   }
+  .stat-tile {
+    @apply flex flex-col items-center justify-center px-5 py-3;
+  }
+
+  /* приборная плитка метрик (/admin, /insights) */
+  .metric-tile {
+    @apply relative gap-1.5 rounded-xl border border-border bg-card/85 p-4 transition-colors hover:border-brand/35;
+    box-shadow: inset 0 1px 0 oklch(1 0 0 / 4.5%);
+  }
+  .metric-value {
+    @apply font-mono text-2xl font-semibold tracking-tight tabular-nums;
+  }
+
   .car-card-placeholder {
     @apply flex h-full items-center justify-center text-xs text-muted-foreground;
   }
   .car-card-body {
-    @apply flex flex-col gap-1 p-3;
+    @apply flex flex-col gap-1 p-3.5;
   }
   .car-card-title {
-    @apply truncate text-sm font-medium;
+    @apply truncate text-sm font-semibold tracking-tight;
   }
   .car-card-price {
-    @apply text-lg font-semibold text-brand;
+    @apply font-mono text-base font-semibold tracking-tight text-brand tabular-nums;
   }
   .car-card-specs {
-    @apply truncate text-xs text-muted-foreground;
+    @apply truncate font-mono text-[11px] text-muted-foreground;
   }
 
   .car-card-badge {
-    @apply absolute bottom-2 left-2 rounded-md bg-background/75 px-2 py-0.5 text-[11px] text-foreground backdrop-blur;
+    @apply absolute bottom-2 left-2 rounded-md bg-background/80 px-2 py-0.5 font-mono text-[10px] text-foreground ring-1 ring-border/70 backdrop-blur-sm;
   }
 
   /* чип применённого фильтра над карточками */
   .filter-chip {
-    @apply rounded-full border border-brand/30 bg-brand/10 px-2 py-0.5 text-foreground;
+    @apply rounded-full border border-brand/35 bg-brand/10 px-2.5 py-0.5 font-mono text-[11px] text-foreground;
   }
 
   /* panel administratora */
   .admin-table {
-    @apply w-full text-left text-xs;
+    @apply w-full text-left font-mono text-xs;
   }
   .admin-table th {
-    @apply border-b border-border px-3 py-2 font-medium text-muted-foreground;
+    @apply border-b border-border bg-muted/30 px-3.5 py-2.5 font-sans text-[11px] font-medium tracking-wide text-muted-foreground uppercase;
   }
   .admin-table td {
-    @apply border-b border-border px-3 py-2 align-middle;
+    @apply border-b border-border px-3.5 py-2.5 align-middle;
+  }
+  .admin-table tbody tr {
+    @apply transition-colors hover:bg-muted/30;
   }
   .admin-table tr:last-child td {
     @apply border-0;
   }
   .admin-badge {
-    @apply inline-flex items-center rounded px-1.5 py-0.5 text-[10px] font-medium ring-1;
+    @apply inline-flex items-center rounded px-1.5 py-0.5 font-mono text-[10px] font-medium ring-1;
   }
   .admin-input {
-    @apply h-8 rounded-md border border-border bg-background px-2 text-sm outline-none focus:ring-2 focus:ring-brand/40;
+    @apply h-8 rounded-lg border border-border bg-background/80 px-2.5 text-sm outline-none transition-colors focus:border-brand/60 focus:ring-2 focus:ring-brand/25;
   }
   .admin-btn {
-    @apply inline-flex h-7 items-center gap-1 rounded-md px-2 text-xs ring-1 ring-border transition-colors hover:bg-muted disabled:opacity-50;
+    @apply inline-flex h-7 items-center gap-1.5 rounded-lg px-2.5 text-xs ring-1 ring-border transition-all hover:bg-muted active:scale-[0.98] disabled:opacity-50;
   }
   .admin-btn-danger {
     @apply text-rose-400 ring-rose-500/30 hover:bg-rose-500/10;
   }
+  .admin-tabs {
+    @apply inline-flex flex-wrap items-center gap-1 rounded-xl border border-border bg-card/75 p-1;
+  }
   .admin-tab {
-    @apply rounded-md px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground;
+    @apply rounded-lg px-3 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground;
   }
   .admin-tab-active {
-    @apply bg-muted text-foreground;
+    @apply bg-muted text-foreground shadow-xs ring-1 ring-border;
+  }
+
+  /* пустое состояние на подстраницах */
+  .empty-state {
+    @apply flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-border bg-card/45 px-6 py-10 text-center text-sm text-muted-foreground;
   }
 
   .sidebar-link {
-    @apply flex items-center gap-2 rounded-md px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground;
+    @apply flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-muted/80 hover:text-foreground;
   }
 
   .range-link {
@@ -354,15 +471,232 @@
 
   /* чип-подсказка на пустом экране */
   .suggestion-chip {
-    @apply inline-flex cursor-pointer items-center gap-2 rounded-full border border-border px-3.5 py-1.5 text-sm text-muted-foreground transition-colors hover:border-brand/60 hover:text-foreground;
+    @apply inline-flex cursor-pointer items-center gap-2 rounded-full border border-border bg-card/65 px-3.5 py-1.5 text-sm text-muted-foreground transition-all duration-150 hover:-translate-y-0.5 hover:border-brand/55 hover:bg-card hover:text-foreground active:translate-y-0 active:scale-[0.98];
   }
 }
 
-/* зелёное радиальное свечение-подложка (hero / auth) */
+/* ==========================================================================
+   Спокойный архитектурный фон (.brand-glow):
+   еле заметная точечная сетка с затуханием к краям + мягкий верхний отсвет.
+   ========================================================================== */
 .brand-glow {
-  background-image: radial-gradient(
-    60% 50% at 50% 0%,
-    color-mix(in oklch, var(--brand) 12%, transparent),
-    transparent
-  );
+  position: relative;
+  isolation: isolate;
+  background-image: linear-gradient(180deg, var(--stage-sheen) 0%, transparent 280px);
+}
+
+.brand-glow::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: radial-gradient(circle, var(--grid-dot) 1px, transparent 1px);
+  background-size: 24px 24px;
+  mask-image: radial-gradient(ellipse 72% 62% at 50% 34%, #000 0%, transparent 78%);
+  -webkit-mask-image: radial-gradient(ellipse 72% 62% at 50% 34%, #000 0%, transparent 78%);
+}
+
+/* Минимальные угловые засечки (декор в стиле приборной панели) */
+.corner-ticks::before,
+.corner-ticks::after {
+  content: '';
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  pointer-events: none;
+}
+
+.corner-ticks::before {
+  top: -1px;
+  left: -1px;
+  border-top: 1.5px solid color-mix(in oklch, var(--brand) 60%, transparent);
+  border-left: 1.5px solid color-mix(in oklch, var(--brand) 60%, transparent);
+  border-top-left-radius: 0.75rem;
+}
+
+.corner-ticks::after {
+  right: -1px;
+  bottom: -1px;
+  border-right: 1.5px solid color-mix(in oklch, var(--brand) 60%, transparent);
+  border-bottom: 1.5px solid color-mix(in oklch, var(--brand) 60%, transparent);
+  border-bottom-right-radius: 0.75rem;
+}
+
+/* Плавное появление элементов при загрузке экрана и карточек */
+@keyframes soft-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.hero-rise {
+  animation: soft-rise 380ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.car-card-enter {
+  animation: soft-rise 320ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.msg-enter {
+  animation: soft-rise 220ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+/* Спокойный индикатор ожидания ответа (3 точки без лишнего шума) */
+@keyframes dot-pulse {
+  0%, 80%, 100% {
+    opacity: 0.28;
+    transform: scale(0.8);
+  }
+  40% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.kinetic-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.kinetic-dots span {
+  width: 4px;
+  height: 4px;
+  border-radius: 9999px;
+  background-color: var(--brand);
+  animation: dot-pulse 1.1s ease-in-out infinite;
+}
+
+.kinetic-dots span:nth-child(2) {
+  animation-delay: 0.16s;
+}
+
+.kinetic-dots span:nth-child(3) {
+  animation-delay: 0.32s;
+}
+
+/* ==========================================================================
+   Тактильный отклик по клику (ClickEffects):
+   чистое тонкое кольцо + эхо + 4 геометрических штриха, без свечения и слопа
+   ========================================================================== */
+.tap-burst {
+  position: fixed;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.tap-ring,
+.tap-ring-echo {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 9999px;
+  transform: translate(-50%, -50%) scale(0.18);
+  will-change: transform, opacity;
+}
+
+.tap-ring {
+  width: 44px;
+  height: 44px;
+  border: 1px solid color-mix(in oklch, var(--brand) 72%, var(--foreground) 28%);
+  animation: tap-ring-out 460ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.tap-ring-echo {
+  width: 56px;
+  height: 56px;
+  border: 1px solid color-mix(in oklch, var(--brand) 36%, transparent);
+  animation: tap-echo-out 520ms cubic-bezier(0.16, 1, 0.3, 1) 45ms forwards;
+  opacity: 0;
+}
+
+.tap-dot {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 4px;
+  height: 4px;
+  border-radius: 9999px;
+  background-color: var(--brand);
+  transform: translate(-50%, -50%) scale(1);
+  animation: tap-dot-pop 240ms ease-out forwards;
+  will-change: transform, opacity;
+}
+
+.tap-tick {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 5px;
+  height: 1px;
+  border-radius: 9999px;
+  background-color: color-mix(in oklch, var(--brand) 68%, var(--foreground) 32%);
+  transform-origin: center;
+  animation: tap-tick-out 420ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform, opacity;
+}
+
+@keyframes tap-ring-out {
+  0% {
+    opacity: 0.62;
+    transform: translate(-50%, -50%) scale(0.18);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+@keyframes tap-echo-out {
+  0% {
+    opacity: 0.28;
+    transform: translate(-50%, -50%) scale(0.24);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+@keyframes tap-dot-pop {
+  0% {
+    opacity: 0.78;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.15);
+  }
+}
+
+@keyframes tap-tick-out {
+  0% {
+    opacity: 0.65;
+    transform: translate(-50%, -50%) rotate(var(--tap-deg)) translateX(7px) scaleX(0.7);
+  }
+  45% {
+    opacity: 0.5;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) rotate(var(--tap-deg)) translateX(25px) scaleX(1.1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-rise,
+  .car-card-enter,
+  .tap-ring,
+  .tap-ring-echo,
+  .tap-dot,
+  .tap-tick {
+    animation: none !important;
+  }
 }

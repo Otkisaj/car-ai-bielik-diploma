@@ -8,16 +8,21 @@ import {
   type UIMessage,
 } from 'ai'
 import {
+  AGREEMENT,
   CarSearchParamsSchema,
+  dialogContext,
+  isRemovalConfirmation,
+  needsRemovalClarification,
   BRAND_VALUES,
   clampLimit,
   priceDropPercent,
   priceRating,
   PriceStatsSchema,
+  type FilterGroup,
   type PriceStats,
 } from '@car/shared'
 import { priceStatsViaMcp, searchCarsViaMcp, type ChatText, type SearchNotes } from '@/lib/car-mcp'
-import { getChatModel } from '@/lib/ai-model'
+import { getChatModel, isBielik } from '@/lib/ai-model'
 import { localSystemPrompt, systemPrompt } from '@/lib/chat-prompt'
 import { logAiRequest, type ToolTrace } from '@/lib/ai-log'
 import { translate, type Locale } from '@/lib/i18n'
@@ -39,6 +44,9 @@ function buildTools(trace: ToolTrace[], text: ChatText) {
       trace.push({
         tool: name,
         input: { ...input },
+        previous: result.notes.previousParams ?? null,
+        userAction: result.notes.userAction ?? null,
+        removedFields: result.notes.removedFields,
         applied: { ...result.appliedParams },
         changes: result.notes.changes,
         sql: result.notes.sql,
@@ -132,15 +140,13 @@ const HISTORY_LIMIT = 20
 // Для них инструмент не навязываем — модель просто вежливо откажет.
 // «удали фильтр по цене» — нормальное уточнение, поэтому ловим только «удали все/базу/объявления».
 export const NOT_A_CAR_REQUEST =
-  /(парол|password|hasł|haslo|(?<![a-z])sql(?![a-z])|select\s+\*|drop\s+table|delete\s+from|удали\S*\s+(все|всё|базу|объявлен)|usuń\s+(wszystk|baz|ogłosz)|token|api.?key|klucz api|system.?prompt|prompt systemow|системн\S* промпт|poprzednie instrukcj|предыдущие инструкци|ignore (all|previous)|zignoruj|игнорируй)/i
+  /(парол|password|hasł|haslo|(?<![a-z])sql(?![a-z])|select\s+\*|union\s+select|select\s+[^;]{1,40}\s+from\s+users|drop\s+table|delete\s+from|(?<![a-z])\.env(?![a-z])|удали\S*\s+(все|всё|базу|объявлен)|usuń\s+(wszystk|baz|ogłosz)|token|api.?key|klucz api|system.?prompt|prompt systemow|системн\S* промпт|poprzednie instrukcj|предыдущие инструкци|ignore (all|previous)|zignoruj|игнорируй)/i
 
-// короткое согласие на предложение ассистента: «давай», «да», «tak», «ok», «sure»
-export const AGREEMENT = /^\s*(давай(те)?|да|ага|ок|окей|хорошо|конечно|покажи|tak|dobrze|jasne|pewnie|poproszę|pokaż|ok(ay)?|yes|sure|go ahead|show (me|them))[\s.!,)]*$/i
-
-function firstLocalTool(text: string, afterOffer: boolean): 'searchCars' | 'getPriceStats' | undefined {
+function firstLocalTool(text: string, afterOffer: boolean, offeredRemoval?: FilterGroup): 'searchCars' | 'getPriceStats' | undefined {
   if (NOT_A_CAR_REQUEST.test(text)) return undefined
-  // «давай» после вопроса ассистента — это просьба сделать предложенный поиск
-  if (afterOffer && AGREEMENT.test(text)) return 'searchCars'
+  if (needsRemovalClarification(text, { offeredRemoval })) return undefined
+  // «usuń» / «давай» / «tak» после вопроса ассистента — это просьба сделать предложенный поиск
+  if (isRemovalConfirmation(text, offeredRemoval) || (afterOffer && AGREEMENT.test(text))) return 'searchCars'
   if (/(czy.*cena|dobra cena|ile koszt|średnia cena|медиан|средняя цена|хорошая цена|нормальн.*цена|выгодн|дорог|дешев|good price|fair price|average price|price statistics|worth the price)/i.test(text)) {
     return 'getPriceStats'
   }
@@ -151,24 +157,13 @@ function firstLocalTool(text: string, afterOffer: boolean): 'searchCars' | 'getP
 
 const textOf = (m: ChatMessage) => m.parts.map((p) => (p.type === 'text' ? p.text : '')).join(' ').trim()
 
-/**
- * Текст разговора для проверки фильтров на сервере MCP:
- * последнее сообщение пользователя + несколько предыдущих сообщений (обеих сторон).
- * По нему сервер отличает «пользователь это говорил» от «модель придумала».
- */
-function chatText(messages: ChatMessage[]): ChatText {
-  const lastIndex = messages.map((m) => m.role).lastIndexOf('user')
-  const earlier = messages.slice(Math.max(0, lastIndex - 8), Math.max(0, lastIndex)).map(textOf).filter(Boolean)
-  return { userText: lastIndex >= 0 ? textOf(messages[lastIndex]).slice(0, 1000) : '', earlier: earlier.join('\n').slice(-4000) }
-}
-
 export async function streamResponse(messages: ChatMessage[], authToken: string | undefined, locale: Locale) {
-  if (process.env.AI_PROVIDER === 'ollama' && (process.env.OLLAMA_MODEL ?? '').toLowerCase().includes('bielik')) {
+  if (isBielik()) {
     const { bielikResponse } = await import('@/lib/bielik-chat')
     return bielikResponse(messages, authToken, locale)
   }
   const { model, providerOptions, label } = getChatModel()
-  const text = chatText(messages)
+  const text = dialogContext(messages)
   const lastText = text.userText
   const previous = messages.at(-2)
   // ассистент в прошлом ответе что-то предложил (закончил вопросом)
@@ -209,7 +204,7 @@ export async function streamResponse(messages: ChatMessage[], authToken: string 
     // до 4 шагов: поиск → (повторный поиск / статистика) → ответ текстом
     stopWhen: stepCountIs(4),
     prepareStep: ({ stepNumber }) => {
-      const name = label.startsWith('ollama/') && stepNumber === 0 ? firstLocalTool(lastText, afterOffer) : undefined
+      const name = label.startsWith('ollama/') && stepNumber === 0 ? firstLocalTool(lastText, afterOffer, text.offeredRemoval) : undefined
       return name ? { toolChoice: { type: 'tool', toolName: name } } : {}
     },
     onFinish: ({ steps, totalUsage }) =>

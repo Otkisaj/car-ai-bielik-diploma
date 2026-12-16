@@ -53,7 +53,7 @@ export function NotificationsBell() {
       </button>
 
       {open && (
-        <div className="bg-popover text-popover-foreground border-border absolute bottom-full left-0 z-50 mb-2 w-80 overflow-hidden rounded-lg border shadow-xl">
+        <div className="bg-popover/95 text-popover-foreground border-border absolute bottom-full left-0 z-50 mb-2 w-80 overflow-hidden rounded-xl border shadow-2xl backdrop-blur-md">
           <div className="border-border flex items-center justify-between border-b px-3 py-2">
             <span className="text-sm font-semibold">{t('notifications')}</span>
             {unread > 0 && (
