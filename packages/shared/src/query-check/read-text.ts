@@ -478,7 +478,7 @@ function findSorts(text: string): TextFacts['sorts'] {
   // «z mniejszym przebiegiem», «с пробегом поменьше», «less mileage» — сначала с меньшим пробегом
   if (/(?:najmniejsz|mniejsz|минимальн|наименьш|меньш)\p{L}*\s+(?:przebieg|пробег)|(?:przebieg|пробег)\p{L}*\s+(?:поменьше|меньше|mniejsz)|(?:lowest|lower|less|low)\s+mileage/iu.test(text)) sorts.push('mileage_asc')
   // «крутые», «мощные», «спортивные», «szybkie», «cool cars» — сначала самые мощные
-  if (/(?:крут|мощн|спортивн|быстр|szybk|sportow|mocn|fajn|powerful|sporty|fast|cool)\p{L}*\s+(?:машин|тачк|авто|samoch|aut|car)|самые\s+мощн|najmocniejsz|most\s+powerful|(?:по)?мощнее|побольше\s+(?:сил|лошад|мощност)|сил\p{L}*\s+под\s+капот|wi[eę]cej\s+(?:mocy|koni)|mocniejsz|more\s+(?:power|horsepower|powerful)/iu.test(text)) sorts.push('horsepower_desc')
+  if (/(?:крут|мощн|спортивн|быстр|szybk|sportow|mocn|fajn|powerful|sporty|fast|cool)\p{L}*\s+(?:машин|тачк|авто|samoch|aut|car)|самые\s+мощн|(?:сначала|вначале)\s+мощн|мощн\p{L}*\s+сначала|najpierw\s+mocn|mocn\p{L}*\s+najpierw|powerful\s+first|najmocniejsz|most\s+powerful|(?:по)?мощнее|побольше\s+(?:сил|лошад|мощност)|сил\p{L}*\s+под\s+капот|wi[eę]cej\s+(?:mocy|koni)|mocniejsz|more\s+(?:power|horsepower|powerful)/iu.test(text)) sorts.push('horsepower_desc')
   if (/najnowsz|новейш|newest|ostatni|последн|свеж|latest|nowe ogłosz/i.test(text)) sorts.push('newest', 'year_desc')
   // «a coś nowszego?», «а поновее?» — сначала более свежие машины (если после слова нет числа — это не граница года)
   else if (/(?:nowsz\p{L}*|поновее|посвежее|newer)(?!\s*(?:niż|od|чем|than)?\s*\d)/iu.test(text)) sorts.push('year_desc')

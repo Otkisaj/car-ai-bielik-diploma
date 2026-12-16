@@ -190,6 +190,24 @@ export function isFreshSearchAfterEmpty(text: string, lastTotalDocs?: number): b
 }
 
 /**
+ * «а покажи просто хонды», «все тойоты», «po prostu hondy», «wszystkie bmw», «just hondas», «all audis» —
+ * новый поиск только по названной марке/модели: старые бюджет, кузов, цвет и сортировка не нужны.
+ * «только / tylko / only» сюда не входят: «tylko diesel» — это уточнение, а не новый поиск.
+ */
+const JUST_THIS = /(?<!\p{L})(?:просто|вс[еёю]|po\s+prostu|wszystkie|just|all)(?!\p{L})/iu
+
+export function isJustThisSearch(text: string): boolean {
+  if (!JUST_THIS.test(text)) return false
+  const f = readTextFacts(text)
+  if (!f.brands.length && !f.models.length) return false
+  // кроме марки/модели ничего не названо
+  return !(
+    f.bodyTypes.length || f.fuelTypes.length || f.transmission || f.colors.length || f.city || f.numbers.length ||
+    f.engine || f.priceDropped || f.priceRating || f.sorts.length || f.family || f.cargo || f.cityCar || f.seats
+  )
+}
+
+/**
  * Новая самостоятельная задача поиска (не уточнение старого):
  * например, после «Audi до 15000 zł» запрос «pokaż mi samochody do przewożenia sprzętu»
  * или «покажи лучше Porsche Cayenne» не должен наследовать старые фильтры.

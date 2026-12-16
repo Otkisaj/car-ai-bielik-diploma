@@ -21,6 +21,7 @@ import {
   activeFilters,
   isActionableOffer,
   isFreshSearchAfterEmpty,
+  isJustThisSearch,
   isNewPurposeSearch,
   isNewSearch,
   isPriceQuestion,
@@ -111,7 +112,9 @@ export function applyQueryRules(input: CarSearchParams, text: string, opts: Rule
     const modelDiffers = namedModels.length > 0 && (!state.model || !namedModels.includes(state.model))
     return brandDiffers || modelDiffers
   })()
-  const resetsState = isNewSearch(text) || freshAfterEmpty || newPurpose || freshPriceLookup
+  // «покажи просто хонды» — только марка, остальные фильтры не наследуем
+  const justThis = !acceptsRemoval && !acceptsOtherOffer && isJustThisSearch(text)
+  const resetsState = isNewSearch(text) || freshAfterEmpty || newPurpose || freshPriceLookup || justThis
 
   const userAction: DialogAction = acceptsRemoval
     ? 'accept_remove_offer'

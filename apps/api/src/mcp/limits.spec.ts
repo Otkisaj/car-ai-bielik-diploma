@@ -134,3 +134,25 @@ describe('польский сленг тысяч: klocki, patyki, kafle', () => 
     expect(params('4 klocki hamulcowe').priceMax ?? null).toBeNull()
   })
 })
+
+describe('«покажи просто хонды» — новый поиск только по марке', () => {
+  const before = { brands: ['bmw'], priceMax: 15000, bodyTypes: ['sedan'], colors: ['czarny'], sort: 'horsepower_desc' }
+  it.each(['а покажи просто хонды', 'все хонды', 'pokaż po prostu hondy', 'just hondas'])('%s', (text) => {
+    // всё, кроме марки, сброшено (null = фильтра нет)
+    const p = params(text, before) as Record<string, unknown>
+    expect(Object.entries(p).filter(([, v]) => v != null)).toEqual([['brands', ['honda']]])
+  })
+  it('«а теперь хонда» по-прежнему уточнение: бюджет остаётся', () => {
+    expect(params('а теперь хонда', before)).toMatchObject({ brands: ['honda'], priceMax: 15000 })
+  })
+  it('«tylko diesel» — уточнение, а не новый поиск', () => {
+    expect(params('tylko diesel', before)).toMatchObject({ brands: ['bmw'], priceMax: 15000, fuelTypes: ['diesel'] })
+  })
+})
+
+describe('«сначала мощные» одной фразой — сортировка, а не приветствие', () => {
+  it.each(['сначала мощные', 'najpierw mocniejsze', 'powerful first'])('%s', (text) => {
+    expect(readTextFacts(text).sorts).toContain('horsepower_desc')
+    expect(decideTool(text, 'none', { hasSearch: true })).toBe('searchCars')
+  })
+})
