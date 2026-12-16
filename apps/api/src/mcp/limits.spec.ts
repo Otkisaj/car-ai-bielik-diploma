@@ -1,4 +1,4 @@
-import { applyQueryRules, readTextFacts, toCarWhere } from '@car/shared'
+import { applyQueryRules, decideTool, readTextFacts, toCarWhere, toSort } from '@car/shared'
 import { buildWhere } from '../cars/car-where.translator'
 
 /** Снятые ограничения: пробег «от», возраст машины в годах, «business class», «klasa a / klasa c». */
@@ -49,5 +49,88 @@ describe('модели и «класс»', () => {
     ['mercedes c-class', ['mercedes-benz/klasa c']],
   ])('%s → только %j', (text, models) => {
     expect(readTextFacts(text).models).toEqual(models)
+  })
+})
+
+describe('«давай заново» и «крутые машины»', () => {
+  const prev = { brands: ['mercedes-benz'], priceMax: 65000, bodyTypes: ['dostawczy' as const], city: 'Warszawa' }
+
+  it.each(['давай заново, покажи мне какие то крутые машины', 'заново', 'давай по новой', 'zacznijmy od nowa', 'start again'])(
+    '%s — старые фильтры сброшены',
+    (text) => {
+      const p = params(text, prev)
+      expect(p.brands ?? null).toBeNull()
+      expect(p.city ?? null).toBeNull()
+      expect(p.priceMax ?? null).toBeNull()
+    },
+  )
+
+  it.each(['покажи крутые машины', 'хочу крутую машину', 'самые мощные', 'побольше сил под капотом', 'а помощнее есть?', 'pokaż szybkie auta', 'coś mocniejszego', 'show me cool cars', 'more power'])('%s → сначала самые мощные', (text) => {
+    expect(params(text).sort).toBe('horsepower_desc')
+  })
+
+  it('«быстрая доставка» — не про мощность и не сброс', () => {
+    const p = params('мне нужна быстрая доставка', prev)
+    expect(p.sort ?? null).toBeNull()
+    expect(p.city).toBe('Warszawa')
+  })
+
+  it('сортировка по мощности доходит до SQL', () => {
+    expect(toSort({ sort: 'horsepower_desc' })).toBe('-horsepower')
+  })
+})
+
+describe('бюджет без «тысяч», опечатки и «коммерческий»', () => {
+  it.each([
+    ['бюджет 100 касарей', 100000],
+    ['бюджет 100', 100000],
+    ['budżet 60', 60000],
+    ['бюджет около 50', 50000],
+  ])('%s → до %d zł', (text, max) => {
+    expect(params(text, { city: 'Słupsk' })).toMatchObject({ priceMax: max, city: 'Słupsk' })
+  })
+
+  it('«покажи 10 штук» — не цена', () => {
+    expect(params('покажи 10 штук').priceMax ?? null).toBeNull()
+  })
+
+  it('«мерседес коммерческий» → фургоны Mercedes', () => {
+    expect(params('мерседес коммерческий')).toMatchObject({ brands: ['mercedes-benz'], bodyTypes: ['dostawczy'] })
+  })
+})
+
+describe('мощность, когда слово стоит после числа', () => {
+  const prev = { brands: ['toyota'], priceMax: 60000 }
+
+  it.each([
+    ['teraz zostaw tylko powyżej 120 mocy', 120, null],
+    ['more than 150 horsepower', 150, null],
+    ['do 200 mocy', null, 200],
+    ['powyżej 120 koni', 120, null],
+  ])('%s', (text, min, max) => {
+    const p = params(text, prev)
+    expect(p.horsepowerMin ?? null).toBe(min)
+    expect(p.horsepowerMax ?? null).toBe(max)
+    expect(p.brands).toEqual(['toyota'])
+  })
+
+  it('«zostaw tylko powyżej 120 mocy» — это поиск, а не «не по теме»', () => {
+    expect(decideTool('teraz zostaw tylko powyżej 120 mocy', 'none', { hasSearch: true })).toBe('searchCars')
+  })
+})
+
+describe('польский сленг тысяч: klocki, patyki, kafle', () => {
+  it.each([
+    ['pokaż samochód dobry do 20 klocków', 20000],
+    ['bmw do 20 klocków', 20000],
+    ['audi za 30 patyków', 30000],
+    ['do 50 kafli', 50000],
+  ])('%s → до %d zł', (text, max) => {
+    expect(params(text).priceMax).toBe(max)
+    expect(decideTool(text, 'none', { hasSearch: false })).toBe('searchCars')
+  })
+
+  it('«4 klocki hamulcowe» — это тормозные колодки, а не цена', () => {
+    expect(params('4 klocki hamulcowe').priceMax ?? null).toBeNull()
   })
 })

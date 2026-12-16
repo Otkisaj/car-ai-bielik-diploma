@@ -106,7 +106,7 @@ export const BODY_WORDS: Record<BodyType, string[]> = {
   coupe: ['coupe', 'coupé', 'купе'],
   kabriolet: ['kabriolet', 'кабриолет', 'convertible', 'cabrio', 'roadster', 'родстер'],
   minivan: ['minivan', 'минивэн', 'минивен', 'mpv', 'микроавтобус'],
-  dostawczy: ['dostawcz', 'фургон', 'грузов', 'cargo van', 'delivery van', 'бус', 'bus(?:a|em|ie|ik|y)?(?!\\p{L})'],
+  dostawczy: ['dostawcz', 'фургон', 'коммерческ', 'komercyjn', 'commercial', 'грузов', 'cargo van', 'delivery van', 'бус', 'bus(?:a|em|ie|ik|y)?(?!\\p{L})'],
 }
 
 /** Для семьи без числа людей подходят эти кузова — один минивэн навязывать нельзя. */

@@ -78,3 +78,21 @@ test('чипы: объём двигателя и пробег «от – до»'
   assert.ok(chips.includes('3.0 l'), chips.join(' | '))
   assert.ok(chips.some((c) => c.includes('50') && c.includes('90')), chips.join(' | '))
 })
+
+test('«а какие города есть?» — список городов, а не «не понял»', () => {
+  for (const [text, locale] of [['а какие города есть?', 'ru'], ['w jakich miastach?', 'pl'], ['which cities do you have?', 'en']] as const) {
+    const answer = advisorAnswer(text, chat, locale) ?? ''
+    assert.match(answer, /Warszawa/, text)
+    assert.match(answer, /Gdańsk/, text)
+  }
+})
+
+test('«в Гданьске» — это фильтр, а не вопрос про список городов', () => {
+  assert.equal(advisorAnswer('в гданьске', chat, 'ru'), null)
+})
+
+test('чипы мощности: «от», «до» и диапазон', () => {
+  assert.ok(filterChips({ horsepowerMin: 120 }, 'pl').includes('≥ 120 HP'))
+  assert.ok(filterChips({ horsepowerMax: 200 }, 'pl').includes('≤ 200 HP'))
+  assert.ok(filterChips({ horsepowerMin: 120, horsepowerMax: 200 }, 'pl').includes('120 – 200 HP'))
+})

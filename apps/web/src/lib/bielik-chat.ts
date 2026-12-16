@@ -27,6 +27,7 @@ import { advisorAnswer, nextQuestion, preferJustAdded } from '@/lib/advisor'
 import { logAiRequest, type ToolTrace } from '@/lib/ai-log'
 import { NOT_A_CAR_REQUEST, type ChatMessage } from '@/lib/chat'
 import type { Locale } from '@/lib/i18n'
+import { replyLanguage } from '@/lib/reply-language'
 
 const MODEL = 'hf.co/gaianet/Bielik-4.5B-v3.0-Instruct-GGUF:Q4_K_M'
 // обычный пробел, а не локальный NBSP: вопрос потом читает readTextFacts при ответе «tak»
@@ -203,7 +204,7 @@ Zwróć JSON.`
           city: { type: 'string' },
           priceDropped: { type: 'boolean' },
           priceRating: { type: 'string', enum: ['good', 'fair', 'high'] },
-          sort: { type: 'string', enum: ['price_asc', 'price_desc', 'year_desc', 'mileage_asc', 'newest'] },
+          sort: { type: 'string', enum: ['price_asc', 'price_desc', 'year_desc', 'mileage_asc', 'newest', 'horsepower_desc'] },
           limit: { type: 'number' },
         },
       },
@@ -239,8 +240,10 @@ Zwróć JSON.`
   }
 }
 
-export function bielikResponse(messages: ChatMessage[], authToken: string | undefined, locale: Locale): Response {
+export function bielikResponse(messages: ChatMessage[], authToken: string | undefined, siteLocale: Locale): Response {
   const text = dialogContext(messages)
+  // отвечаем на языке пользователя, а не на языке интерфейса
+  const locale = replyLanguage(messages, siteLocale)
   const model = process.env.OLLAMA_MODEL ?? MODEL
   const started = Date.now()
   const trace: ToolTrace[] = []

@@ -65,7 +65,7 @@ export const CarSearchParamsSchema = z.object({
     .nullish()
     .describe('Price vs market median: good (<= 90% median, below market), fair (market price), high (>= 112% median, above market).'),
   sort: z
-    .enum(['price_asc', 'price_desc', 'year_desc', 'mileage_asc', 'newest'])
+    .enum(['price_asc', 'price_desc', 'year_desc', 'mileage_asc', 'newest', 'horsepower_desc'])
     .nullish()
     .describe('Sort order. Default year_desc (newest cars within the filters). Use price_asc only when the user asks for the cheapest. newest = most recently published listings.'),
   // без min/max в схеме: Groq валидирует аргументы на своей стороне и роняет весь ответ;
@@ -81,6 +81,7 @@ const SORTS: Record<NonNullable<CarSearchParams['sort']>, string> = {
   year_desc: '-year',
   mileage_asc: 'mileage_km',
   newest: '-published_at',
+  horsepower_desc: '-horsepower',
 }
 
 /** Детерминированный перевод плоских параметров в CarWhere (без участия LLM). */

@@ -300,10 +300,12 @@ const SLANG_NUMBERS: [RegExp, string][] = [
   [/(?<!\p{L})сорокет\p{L}*/gu, '40 тыс'],
   [/(?<!\p{L})(?:полтос|полтинник)\p{L}*/gu, '50 тыс'],
   [/(?<!\p{L})(?<!\d\s*)(тыс\p{L}*|тыщ\p{L}*)\s+(\d{1,3})(?![\d\s]*(?:тыс|тыщ|zł|zl|злот|км|km))/gu, '$2 тыс'],
-  // «до 30 косарей», «50 кусков» — русский сленг для тысяч
-  [/(?<![\p{L}\d])(\d{1,3})\s*(?:косар\p{L}*|косых|кус(?:ок|ка|ков))(?!\p{L})/gu, '$1 тыс'],
+  // «до 30 косарей» (и с опечаткой «касарей»), «50 кусков» — русский сленг для тысяч
+  [/(?<![\p{L}\d])(\d{1,3})\s*(?:к[оа]сар\p{L}*|к[оа]сых|кус(?:ок|ка|ков))(?!\p{L})/gu, '$1 тыс'],
   // «40 koła», «budżet koło 40 koła» — польский сленг: koło = тысяча злотых
   [/(?<![\p{L}\d])(\d{2,3})\s*ko[łl]a(?!\p{L})/gu, '$1 tys'],
+  // «do 20 klocków», «30 patyków», «50 kafli» — тоже польский сленг для тысяч
+  [/(?<![\p{L}\d])(\d{2,3})\s*(?:klock\p{L}*|kloc(?:ek|ki)|patyk\p{L}*|patol\p{L}*|kafl\p{L}*|kafel)(?!\p{L})/gu, '$1 tys'],
 ]
 export function normalizeNumbers(text: string): string {
   let t = text.toLowerCase().replace(/\u00a0/g, ' ') // неразрывный пробел (40 000 из Worda) → обычный
@@ -320,7 +322,7 @@ function findNumbers(text: string): TextFacts['numbers'] {
   const out: TextFacts['numbers'] = []
   const t = normalizeNumbers(text)
   // число + (тыс.) + единица; слово перед числом подсказывает «до» или «от»
-  const re = /(\d{1,3}(?:[ .,]\d{3})+|\d+(?:[.,]\d+)?)\s*(тыс\p{L}*\.?|тыщ\p{L}*|tys\p{L}*\.?|[kк](?![\p{L}\p{N}])|thousand|grand)?\s*(zł|zl\b|pln|злот\p{L}*|złot\p{L}*|км|km|л\.?\s?с\.?|hp\b|koni|кс\b|лошад\p{L}*(?:\s+сил\p{L}*)?|сил(?!\p{L})|год\p{L}*|г\.|rok\p{L}*|r\.|лет(?!\p{L})|lat(?!\p{L})|year)?/giu
+  const re = /(\d{1,3}(?:[ .,]\d{3})+|\d+(?:[.,]\d+)?)\s*(тыс\p{L}*\.?|тыщ\p{L}*|tys\p{L}*\.?|[kк](?![\p{L}\p{N}])|thousand|grand)?\s*(zł|zl\b|pln|злот\p{L}*|złot\p{L}*|км|km|л\.?\s?с\.?|hp\b|koni|moc[yąa]?(?!\p{L})|horse\s?power|кс\b|лошад\p{L}*(?:\s+сил\p{L}*)?|сил(?!\p{L})|год\p{L}*|г\.|rok\p{L}*|r\.|лет(?!\p{L})|lat(?!\p{L})|year)?/giu
   const ranges = findRanges(t)
   for (const m of t.matchAll(re)) {
     // числа внутри найденного диапазона уже разобраны вместе
@@ -349,7 +351,7 @@ function findNumbers(text: string): TextFacts['numbers'] {
     if (/zł|zl|pln|злот|złot/.test(unit)) field = 'price'
     // «до 150 тыщ пробег» — слово «пробег» стоит после числа
     else if (/^\s*(?:пробег|przebieg|mileage)/u.test(after)) field = 'mileage'
-    else if (/л\.?\s?с|hp|koni|кс|лошад|сил/.test(unit)) field = 'horsepower'
+    else if (/л\.?\s?с|hp|koni|moc|horse|кс|лошад|сил/.test(unit)) field = 'horsepower'
     else if (/км|km/.test(unit)) {
       // польское «KM» после небольшого числа — это лошадиные силы («115 KM»)
       field = value < 1000 && !/пробег|przebieg|mileage/.test(before) ? 'horsepower' : 'mileage'
@@ -357,7 +359,11 @@ function findNumbers(text: string): TextFacts['numbers'] {
     else if (/(пробег|przebieg|mileage)\p{L}*\s*(?:до|do|не\s+больше|не\s+более|меньше|менее|ниже|max\p{L}*|maks\p{L}*|poniżej|mniej|up\s+to|under|below|less\s+than)?$/u.test(before)) field = 'mileage'
     else if (!m[2] && value >= 1950 && value <= 2035 && Number.isInteger(value)) field = 'year'
     else if (/(мощн\p{L}*|moc\p{L}*|power)\s*(?:от|od|больше|более|выше|не\s+меньше|не\s+менее|min\p{L}*|powyżej|więcej|from|over|above|more\s+than|at\s+least)?$/u.test(before)) field = 'horsepower'
-    else if (m[2] || value >= 1000) field = 'price'
+    // «бюджет 100» без «тысяч» — машину за 100 zł никто не ищет, значит это тысячи
+    else if (value >= 5 && value < 1000 && /(?:бюджет|budżet|budzet|budget)\p{L}*[\s:]*(?:до|do|около|примерно|ok\.?|około|about|around|up\s+to)?$/u.test(before)) {
+      value *= 1000
+      field = 'price'
+    } else if (m[2] || value >= 1000) field = 'price'
     if (!field) continue
 
     let bound: 'min' | 'max' | 'exact' = 'exact'
@@ -471,6 +477,8 @@ function findSorts(text: string): TextFacts['sorts'] {
   if (/najdroż|самые дорог|most expensive|(?<!не)дорогие/i.test(text)) sorts.push('price_desc')
   // «z mniejszym przebiegiem», «с пробегом поменьше», «less mileage» — сначала с меньшим пробегом
   if (/(?:najmniejsz|mniejsz|минимальн|наименьш|меньш)\p{L}*\s+(?:przebieg|пробег)|(?:przebieg|пробег)\p{L}*\s+(?:поменьше|меньше|mniejsz)|(?:lowest|lower|less|low)\s+mileage/iu.test(text)) sorts.push('mileage_asc')
+  // «крутые», «мощные», «спортивные», «szybkie», «cool cars» — сначала самые мощные
+  if (/(?:крут|мощн|спортивн|быстр|szybk|sportow|mocn|fajn|powerful|sporty|fast|cool)\p{L}*\s+(?:машин|тачк|авто|samoch|aut|car)|самые\s+мощн|najmocniejsz|most\s+powerful|(?:по)?мощнее|побольше\s+(?:сил|лошад|мощност)|сил\p{L}*\s+под\s+капот|wi[eę]cej\s+(?:mocy|koni)|mocniejsz|more\s+(?:power|horsepower|powerful)/iu.test(text)) sorts.push('horsepower_desc')
   if (/najnowsz|новейш|newest|ostatni|последн|свеж|latest|nowe ogłosz/i.test(text)) sorts.push('newest', 'year_desc')
   // «a coś nowszego?», «а поновее?» — сначала более свежие машины (если после слова нет числа — это не граница года)
   else if (/(?:nowsz\p{L}*|поновее|посвежее|newer)(?!\s*(?:niż|od|чем|than)?\s*\d)/iu.test(text)) sorts.push('year_desc')

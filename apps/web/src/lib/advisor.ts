@@ -11,7 +11,7 @@
  *  4. «вот эта первая норм?» — оценивает одну карточку: цена против рынка и пробег за год;
  *  5. после выдачи задаёт следующий вопрос, если важного критерия (бюджет, назначение) ещё нет.
  */
-import { FILTER_GROUPS, readTextFacts, type Car, type CarSearchParams } from '@car/shared'
+import { CITIES, FILTER_GROUPS, readTextFacts, type Car, type CarSearchParams } from '@car/shared'
 import type { ChatMessage } from '@/lib/chat'
 import type { Locale } from '@/lib/i18n'
 
@@ -202,6 +202,18 @@ const HELP_AGAIN: Record<Locale, string> = {
   en: 'Got it. Then the main thing is the budget: roughly how much do you want to spend?',
 }
 
+/** «какие города есть?», «в каких городах?», «jakie miasta?», «which cities?» */
+const CITIES_QUESTION = /(как\p{L}*\s+город|в\s+как\p{L}*\s+город|список\s+город|jaki\p{L}*\s+miast|w\s+jaki\p{L}*\s+miast|lista\s+miast|(?:which|what)\s+cities|list\s+of\s+cities)/iu
+
+function citiesAnswer(locale: Locale): string {
+  const list = CITIES.join(", ")
+  return {
+    ru: `Машины есть в этих городах: ${list}. Напиши нужный — отфильтрую.`,
+    pl: `Auta są w tych miastach: ${list}. Napisz, które miasto — zawężę wyniki.`,
+    en: `There are cars in these cities: ${list}. Tell me which one and I will filter.`,
+  }[locale]
+}
+
 /** Тексты прошлых ответов ассистента — чтобы не повторять одни и те же вопросы. */
 function assistantTexts(messages: readonly ChatMessage[]): string[] {
   return messages
@@ -216,6 +228,8 @@ function assistantTexts(messages: readonly ChatMessage[]): string[] {
 export function advisorAnswer(userText: string, messages: readonly ChatMessage[], locale: Locale): string | null {
   const cars = lastShownCars(messages)
   const filters = hasFilters(userText)
+
+  if (CITIES_QUESTION.test(userText)) return citiesAnswer(locale)
 
   if (cars.length && !filters && BEST_PICK.test(userText)) return bestPickAnswer(cars, locale)
   const index = askedCarIndex(userText)
