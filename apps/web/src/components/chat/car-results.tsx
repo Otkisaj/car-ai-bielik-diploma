@@ -9,6 +9,7 @@ import { CarIllustration } from '@/components/car-illustration'
 import { searchForCars } from '@/actions/cars'
 import { saveSearch } from '@/actions/account'
 import { FavoriteButton } from '@/components/favorite-button'
+import { MarketMedianBar } from '@/components/market-median-bar'
 import {
   clampLimit,
   priceDropPercent,
@@ -280,6 +281,7 @@ export function CarCard({ car, index = 0 }: { car: Car; index?: number }) {
   const specs = carSpecs(car, locale)
   const primarySpecs = specs.slice(0, 2).join(' · ')
   const secondarySpecs = specs.slice(2).join(' · ')
+  const hasDrop = Boolean(priceDropPercent(car.price_zl, car.previous_price_zl))
 
   return (
     <Link
@@ -300,14 +302,16 @@ export function CarCard({ car, index = 0 }: { car: Car; index?: number }) {
             priority={index < 6}
             className="car-card-image"
           />
-          <div className="bg-background/75 text-foreground ring-border absolute right-2 bottom-2 flex size-7 items-center justify-center rounded-lg opacity-0 ring-1 backdrop-blur transition-opacity group-hover:opacity-100">
-            <ExternalLink className="size-3.5" />
-          </div>
-          <FavoriteButton carId={car.carId} className="absolute top-2 right-2" />
-          {car.body_type && <span className="car-card-badge">{translateCarTerm(locale, car.body_type)}</span>}
-          <div className="absolute top-2 left-2 flex flex-col items-start gap-1">
+          <div className="absolute top-2.5 left-2.5">
             <PriceBadge car={car} />
-            <PriceDropBadge car={car} />
+          </div>
+          <div className="absolute top-2.5 right-2.5 flex items-center gap-1.5">
+            {hasDrop && <PriceDropBadge car={car} />}
+            <FavoriteButton carId={car.carId} />
+          </div>
+          {car.body_type && <span className="car-card-badge">{translateCarTerm(locale, car.body_type)}</span>}
+          <div className="bg-card/85 text-foreground ring-border absolute right-2.5 bottom-2.5 flex size-7 items-center justify-center rounded-full opacity-0 ring-1 backdrop-blur transition-opacity group-hover:opacity-100">
+            <ExternalLink className="size-3.5" />
           </div>
         </div>
         <div className="car-card-body">
@@ -316,21 +320,27 @@ export function CarCard({ car, index = 0 }: { car: Car; index?: number }) {
           </h3>
           <p className="car-card-price flex items-baseline gap-2">
             <span>{formatPrice(car.price_zl)}</span>
-            {priceDropPercent(car.price_zl, car.previous_price_zl) && (
+            {hasDrop && (
               <span className="text-muted-foreground text-xs font-normal line-through">
                 {formatPrice(car.previous_price_zl!)}
               </span>
             )}
           </p>
-          <p className="car-card-specs">{primarySpecs} · {car.engine_volume_cm3 > 0 ? `${formatEngine(car.engine_volume_cm3)} · ` : ''}{car.horsepower} HP</p>
-          <p className="car-card-specs flex items-center justify-between gap-2">
-            <span className="truncate">{secondarySpecs}</span>
-            {car.city && (
-              <span className="inline-flex shrink-0 items-center gap-1">
-                <MapPin className="size-3 opacity-75" /> {car.city}
-              </span>
-            )}
-          </p>
+          <MarketMedianBar price={car.price_zl} median={car.market_median} />
+          <div className="border-border space-y-1 border-t pt-2">
+            <p className="car-card-specs">
+              {primarySpecs} · {car.engine_volume_cm3 > 0 ? `${formatEngine(car.engine_volume_cm3)} · ` : ''}
+              {car.horsepower} HP
+            </p>
+            <p className="car-card-specs flex items-center justify-between gap-2">
+              <span className="truncate">{secondarySpecs}</span>
+              {car.city && (
+                <span className="inline-flex shrink-0 items-center gap-1">
+                  <MapPin className="size-3 opacity-75" /> {car.city}
+                </span>
+              )}
+            </p>
+          </div>
         </div>
       </Card>
     </Link>

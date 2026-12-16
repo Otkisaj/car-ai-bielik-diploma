@@ -121,6 +121,19 @@ export async function resendVerification(input: { email: string }): Promise<{ ok
   return { ok: true }
 }
 
+export async function changePassword(input: {
+  currentPassword: string
+  newPassword: string
+}): Promise<{ ok: true } | { error: string }> {
+  try {
+    await apiFetch('/auth/change-password', OkSchema, { method: 'POST', body: JSON.stringify(input) })
+    return { ok: true }
+  } catch (e) {
+    const wrong = e instanceof Error && /wrong current password/i.test(e.message)
+    return { error: await authError(wrong ? 'wrongPassword' : 'passwordChangeFailed') }
+  }
+}
+
 export async function logout(): Promise<void> {
   const store = await cookies()
   store.delete(AUTH_COOKIE)

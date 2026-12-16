@@ -35,3 +35,9 @@ test('сменил язык посреди разговора — отвечае
 test('ничего не понятно — язык сайта', () => {
   assert.equal(replyLanguage([user('bmw'), user('123')], 'en'), 'en')
 })
+
+test('«a druga?» и «dzieki» — польский, а не английский', () => {
+  assert.equal(detectLanguage('a druga?'), 'pl')
+  assert.equal(detectLanguage('dzieki'), 'pl')
+  assert.equal(detectLanguage('show me a car'), 'en')
+})

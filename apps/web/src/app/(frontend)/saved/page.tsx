@@ -52,7 +52,7 @@ export default function SavedPage() {
                 <div className="flex items-start justify-between gap-3">
                   <p className="font-semibold tracking-tight">{s.title}</p>
                   <button
-                    className="text-muted-foreground hover:bg-muted shrink-0 rounded-md p-1 transition-colors hover:text-rose-400"
+                    className="text-muted-foreground hover:bg-muted hover:text-destructive shrink-0 rounded-md p-1 transition-colors"
                     aria-label={t('deleteSearch')}
                     title={t('deleteSearch')}
                     onClick={() => remove.mutate(s.id)}

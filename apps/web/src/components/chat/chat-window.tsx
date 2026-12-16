@@ -42,7 +42,7 @@ export function ChatWindow({
       onScroll={handleScroll}
       className="subtle-scrollbar flex-1 overflow-y-auto overflow-x-hidden scrollbar-gutter-both"
     >
-      <div className="mx-auto flex max-w-4xl flex-col gap-8 px-8 py-6">
+      <div className="mx-auto flex max-w-5xl flex-col gap-8 px-4 py-6 sm:px-6 lg:px-8">
         {messages.map((message) =>
           message.role === 'user' ? (
             <UserMessage key={message.id} message={message} />

@@ -58,8 +58,8 @@ export function FavoriteButton({
       }}
       className={cn(
         variant === 'overlay'
-          ? 'bg-background/75 hover:bg-background flex size-8 items-center justify-center rounded-full backdrop-blur transition-colors'
-          : 'border-border hover:border-brand/60 inline-flex h-9 items-center gap-2 rounded-md border px-3 text-sm transition-colors',
+          ? 'bg-card/85 hover:bg-card ring-border flex size-8 items-center justify-center rounded-full ring-1 backdrop-blur transition-colors'
+          : 'border-border bg-card hover:border-brand/60 inline-flex h-9 items-center gap-2 rounded-xl border px-3 text-sm transition-colors',
         className,
       )}
     >

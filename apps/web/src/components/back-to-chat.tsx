@@ -19,7 +19,7 @@ export function BackToChat({ label }: { label: string }) {
   return (
     <Link
       href={href}
-      className="text-muted-foreground hover:bg-muted/70 hover:text-foreground -ml-2 flex items-center gap-2 rounded-lg px-2.5 py-1 text-sm transition-colors"
+      className="nav-pill -ml-2 text-sm"
     >
       <ArrowLeft className="size-4" /> {label}
     </Link>

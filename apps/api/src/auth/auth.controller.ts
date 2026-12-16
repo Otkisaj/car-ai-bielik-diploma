@@ -1,5 +1,7 @@
 import { Body, Controller, Get, Headers, Post, UseGuards } from '@nestjs/common'
 import {
+  ChangePasswordInput,
+  ChangePasswordSchema,
   ForgotInput,
   ForgotSchema,
   LoginInput,
@@ -53,6 +55,15 @@ export class AuthController {
   @UseGuards(JwtAuthGuard)
   me(@CurrentUser() user: AuthUser) {
     return this.auth.me(user.sub)
+  }
+
+  @Post('change-password')
+  @UseGuards(JwtAuthGuard)
+  changePassword(
+    @Body(new ZodValidationPipe(ChangePasswordSchema)) body: ChangePasswordInput,
+    @CurrentUser() user: AuthUser,
+  ) {
+    return this.auth.changePassword(user.sub, body.currentPassword, body.newPassword)
   }
 
   @Post('logout')

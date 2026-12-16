@@ -82,6 +82,10 @@ export class UsersRepository {
     return res.rows[0] ?? null
   }
 
+  async setPassword(id: number, passwordHash: string): Promise<void> {
+    await this.pool.query(`UPDATE users SET password = $1, updated_at = now() WHERE id = $2`, [passwordHash, id])
+  }
+
   async setVerificationToken(userId: number, hash: string, expires: Date): Promise<void> {
     await this.pool.query(
       `UPDATE users SET verification_token_hash = $1, verification_token_expires = $2, updated_at = now() WHERE id = $3`,

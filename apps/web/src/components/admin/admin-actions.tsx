@@ -36,7 +36,7 @@ function useAdminAction() {
 
 function Msg({ message }: { message: { ok: boolean; text: string } | null }) {
   if (!message) return null
-  return <span className={cn('text-xs', message.ok ? 'text-brand' : 'text-rose-400')}>{message.text}</span>
+  return <span className={cn('text-xs', message.ok ? 'text-brand' : 'text-destructive')}>{message.text}</span>
 }
 
 // ───────────────────────── przegląd

@@ -29,6 +29,13 @@ export const ResendSchema = z.object({
   email: z.string().email(),
 })
 
+// смена пароля из меню профиля: старый пароль + новый
+export const ChangePasswordSchema = z.object({
+  currentPassword: z.string().min(1),
+  newPassword: z.string().min(6),
+})
+
+export type ChangePasswordInput = z.infer<typeof ChangePasswordSchema>
 export type RegisterInput = z.infer<typeof RegisterSchema>
 export type LoginInput = z.infer<typeof LoginSchema>
 export type ForgotInput = z.infer<typeof ForgotSchema>

@@ -8,9 +8,9 @@ import type { Locale } from '@/lib/i18n'
 
 const POLISH_LETTERS = /[ąćęłńśźż]/i
 const POLISH_WORDS =
-  /(?<!\p{L})(szukam|szukasz|chc[eę]|pokaż|pokaz|jaki\p{L}*|kt[oó]r\p{L}*|samoch\p{L}*|auta|aut|tylko|albo|czy|mo[zż]e|dla|tys|zł|zl|cena|cen[eęy]|budżet|budzet|rodzin\p{L}*|benzyn\p{L}*|teraz|zostaw|usu[nń]|ile|mam|nie|jest|s[aą]|tak|dzi[eę]kuj\p{L}*|cze[sś][cć]|dzie[nń] dobry|prosz[eę]|ok[oó]ło|powy[zż]ej|poni[zż]ej|miasto|przebieg\p{L}*|skrzyni\p{L}*|mocy|koni)(?!\p{L})/giu
+  /(?<!\p{L})(szukam|szukasz|chc[eę]|pokaż|pokaz|jaki\p{L}*|kt[oó]r\p{L}*|samoch\p{L}*|auta|aut|tylko|albo|czy|mo[zż]e|dla|tys|zł|zl|cena|cen[eęy]|budżet|budzet|rodzin\p{L}*|benzyn\p{L}*|teraz|zostaw|usu[nń]|ile|mam|nie|jest|s[aą]|tak|dzi[eę]kuj\p{L}*|cze[sś][cć]|dzie[nń] dobry|prosz[eę]|ok[oó]ło|powy[zż]ej|poni[zż]ej|miasto|przebieg\p{L}*|skrzyni\p{L}*|mocy|koni|dzi[eę]ki|drug\p{L}*|pierwsz\p{L}*|trzeci\p{L}*|najl\p{L}*|lepsz\p{L}*|jej|niej|ma)(?!\p{L})/giu
 const ENGLISH_WORDS =
-  /(?<!\p{L})(i|want|show|looking|for|car|cars|under|over|cheap|cheaper|the|a|an|need|with|without|what|which|how|please|me|my|family|budget|best|only|less|more|than|and|or|is|are|any|some|hello|hi|thanks|thank|price|mileage|gearbox|fuel|city|remove|keep)(?!\p{L})/giu
+  /(?<!\p{L})(want|show|looking|for|car|cars|under|over|cheap|cheaper|the|an|need|with|without|what|which|how|please|me|my|family|budget|best|only|less|more|than|and|or|is|are|any|some|hello|hi|thanks|thank|price|mileage|gearbox|fuel|city|remove|keep)(?!\p{L})/giu
 
 function count(re: RegExp, text: string): number {
   return text.match(re)?.length ?? 0
