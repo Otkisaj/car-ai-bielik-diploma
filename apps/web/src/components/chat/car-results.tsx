@@ -49,9 +49,10 @@ export function CarResults({
   const [loading, setLoading] = useState(false)
   const [showQuery, setShowQuery] = useState(false)
 
-  const chips = filterChips(params, locale)
+  const replyLocale = locale
+  const chips = filterChips(params, replyLocale)
   // машин нет — показываем только объяснение, почему
-  if (!docs.length) return notes ? <SearchNotesBox notes={notes} locale={locale} /> : null
+  if (!docs.length) return notes ? <SearchNotesBox notes={notes} locale={replyLocale} /> : null
 
   const loadMore = async () => {
     if (!params) return
@@ -95,7 +96,7 @@ export function CarResults({
         )}
       </div>
 
-      {notes && <SearchNotesBox notes={notes} locale={locale} />}
+      {notes && <SearchNotesBox notes={notes} locale={replyLocale} />}
 
       {showQuery && params && <QueryInspector params={params} modelParams={modelParams} notes={notes} />}
 
@@ -205,15 +206,11 @@ params: ${JSON.stringify(notes.sql.params)}`
 }
 
 const FILTER_NAMES: Record<Locale, Record<string, string>> = {
-  en: { brand: 'brand/model', price: 'price', discount: 'price drop', rating: 'price rating', year: 'year', mileage: 'mileage', horsepower: 'power', engine: 'engine size', fuel: 'fuel', body: 'body type', gearbox: 'gearbox', color: 'color', city: 'city' },
   pl: { brand: 'marka/model', price: 'cena', discount: 'obniżka ceny', rating: 'ocena ceny', year: 'rocznik', mileage: 'przebieg', horsepower: 'moc', engine: 'pojemność silnika', fuel: 'paliwo', body: 'nadwozie', gearbox: 'skrzynia', color: 'kolor', city: 'miasto' },
-  ru: { brand: 'марка/модель', price: 'цена', discount: 'снижение цены', rating: 'оценка цены', year: 'год', mileage: 'пробег', horsepower: 'мощность', engine: 'объём двигателя', fuel: 'топливо', body: 'кузов', gearbox: 'коробка', color: 'цвет', city: 'город' },
 }
 
 const NOTE_TEXT = {
-  en: { missing: 'Not in our listings: {list}.', blocker: 'Most limiting filter: {filter} (without it — {count} cars).' },
   pl: { missing: 'Brak w naszych ogłoszeniach: {list}.', blocker: 'Najbardziej ogranicza filtr: {filter} (bez niego — {count} aut).' },
-  ru: { missing: 'В наших объявлениях нет: {list}.', blocker: 'Больше всего мешает фильтр: {filter} (без него — {count} машин).' },
 }
 
 /** Честные пояснения под результатом: ограничения данных и почему пусто. */

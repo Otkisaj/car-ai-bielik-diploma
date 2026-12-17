@@ -246,6 +246,18 @@ describe('разговорные реплики и непонятный ввод
     expect(awd.limits).toContain('drive')
   })
 
+  it('«nie pasuje mi, coś innego: sedan czarny do 40 tys» не тащит прежнюю марку', () => {
+    const other = applyQueryRules(
+      { brands: ['bmw'], bodyTypes: ['sedan'], colors: ['czarny'], priceMax: 40000 },
+      'mam takie wrażenie że nie pasuje mi takie auto, znaleziemy coś innego jakiś sedan czarny do 40 tys',
+      { previous: { brands: ['bmw'] } },
+    )
+    expect(other.userAction).toBe('new_search')
+    expect(other.params.brands).toBeNull()
+    expect(other.params.bodyTypes).toEqual(['sedan'])
+    expect(other.params.priceMax).toBe(40000)
+  })
+
   it('«передумал» сбрасывает прежний цвет и цену; «а Audi A4?» после вопроса о цене остаётся getPriceStats', () => {
     const mindChange = applyQueryRules(
       { brands: ['audi'], colors: ['żółty'], priceMax: 15000 },

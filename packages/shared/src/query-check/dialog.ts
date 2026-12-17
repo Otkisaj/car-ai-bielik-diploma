@@ -166,6 +166,8 @@ const STANDALONE_SEARCH_START = new RegExp(
 const LEAD_IN_START = new RegExp(`^\\s*${LEAD_IN}[\\s,]+`, 'iu')
 const PIVOT_NEW_CAR = /(?<!\p{L})(?:(?:покаж\p{L}*|давай)\s+лучше|лучше\s+покаж\p{L}*|poka[zż]\p{L}*\s+lepiej|lepiej\s+poka[zż]\p{L}*|actually\s+(?:show|find|looking\s+for))(?!\p{L})/iu
 const REFINE_MARKER = /(?<!\p{L})(теперь|только|ещ[её]|добав\p{L}*|также|тоже|вместо|подешевле|дешевле|дороже|новее|teraz|tylko|jeszcze|dodaj\p{L}*|te[zż]|równie[zż]|zamiast|tańsz\p{L}*|nowsz\p{L}*|now|only|also|add|instead|cheaper|newer)(?!\p{L})/iu
+/** «coś innego», «nie pasuje mi», «inne auto» — клиент отказался от прежней машины и хочет другую. */
+const OTHER_CAR = /(?<!\p{L})(?:co[sś]\s+inn\p{L}*|inn\p{L}*\s+(?:auto|samoch[oó]d|w[oó]z)|nie\s+pasuje|что[-\s]?(?:то|нибудь)\s+друг\p{L}*|друг\p{L}*\s+машин\p{L}*|не\s+подходит|something\s+else|another\s+car)(?!\p{L})/iu
 const GENERIC_CAR_NOUN = /(?<!\p{L})(машин\p{L}*|авто(?:мобил\p{L}*)?|samoch[oó]d\p{L}*|aut(?:a|o|ko)?|cars?|vehicles?)(?!\p{L})/iu
 
 /**
@@ -219,6 +221,10 @@ export function isNewPurposeSearch(text: string, previous?: CarSearchParams): bo
   const prevBrands = previous.brands ?? []
   const repeatsBrand = Boolean(f.brands.length && f.brands.some((b) => prevBrands.includes(b as never)))
   if (repeatsBrand) return false
+  // «nie pasuje mi, znajdźmy coś innego: sedan czarny do 40 tys» — старая марка не нужна, берём только новое
+  if (OTHER_CAR.test(text) && (f.brands.length || f.models.length || f.bodyTypes.length || f.fuelTypes.length || f.colors.length || f.numbers.length || f.transmission || f.family || f.cargo || f.cityCar)) {
+    return true
+  }
   // Явный разворот на другую марку/модель: «покажи лучше Porsche Cayenne», «actually show me ...»
   if (PIVOT_NEW_CAR.test(text) && (f.brands.length || f.models.length || f.missingBrands.length || f.bodyTypes.length || f.family || f.cargo || f.cityCar)) {
     return true
@@ -286,13 +292,15 @@ export type NonSearchIntent = Exclude<ChatIntent, 'car_search' | 'price_stats'> 
 const GREETING_CORE = String.raw`прив(?:ет)?|здравствуй(?:те)?|добрый\s+(?:день|вечер)|доброе\s+утро|хай|cześć|hej|siema|siemka|dzień\s+dobry|dobry\s+wieczór|hello|hi|hey(?:\s+there)?|good\s+(?:morning|afternoon|evening)`
 const THANKS_CORE = String.raw`(?:(?:понял|поняла|ок|окей|хорошо)[\s,]+)?(?:(?:большое|огромное)\s+)?(?:спасибо|благодарю|спс|мерси|dzięki|dziękuję|dzieki|dziekuje|thanks|thank\s+you|thx|cheers)(?:\s+(?:большое|огромное|тебе|вам|bardzo|wielkie|a\s+lot|so\s+much|very\s+much))?`
 const FAREWELL_CORE = String.raw`пока(?:-пока)?|до\s+свидания|до\s+встречи|всего\s+доброго|прощай|pa+|na\s+razie|do\s+zobaczenia|do\s+widzenia|żegnaj|bye(?:-?bye)?|goodbye|see\s+you|take\s+care`
-const HOW_ARE_YOU_CORE = String.raw`как\s+(?:у\s+(?:тебя|вас)\s+|твои\s+|ваши\s+)?дела|как\s+поживаешь|что\s+нового|jak\s+(?:się\s+masz|tam|leci)|co\s+(?:słychać|tam)|how\s+are\s+you|how(?:'s|\s+is)\s+it\s+going`
+// «jak sprawy», «как сам», «what's up» — тоже вопрос «как дела»
+const HOW_ARE_YOU_CORE = String.raw`как\s+(?:у\s+(?:тебя|вас)\s+|твои\s+|ваши\s+)?дела|как\s+поживаешь|как\s+(?:сам|жизнь|ты)|что\s+нового|jak\s+(?:się\s+masz|tam|leci|sprawy|życie|zycie|się\s+czujesz)|co\s+(?:słychać|tam)|co\s+u\s+(?:ciebie|was)|how\s+are\s+you|how(?:'s|\s+is)\s+it\s+going|how'?s\s+life|what'?s\s+up`
 const HELP_CORE = String.raw`кто\s+ты|что\s+ты\s+умеешь|как\s+ты\s+работаешь|помоги|помощь|kim\s+jesteś|co\s+potrafisz|jak\s+działasz|pomoc(?:y)?|who\s+are\s+you|what\s+can\s+you\s+do|how\s+do\s+you\s+work|help`
 
-const RE_FAREWELL = new RegExp(`^\\s*(?:(?:${THANKS_CORE})[\\s,!.]*)?(?:${FAREWELL_CORE})(?:[\\s,!.]*(?:${THANKS_CORE}))?[?!.\\s]*$`, 'iu')
-const RE_THANKS = new RegExp(`^\\s*(?:${THANKS_CORE})[?!.\\s]*$`, 'iu')
-const RE_HOW_ARE_YOU = new RegExp(`^\\s*(?:(?:${GREETING_CORE})[\\s,!.]*)?(?:${HOW_ARE_YOU_CORE})[?!.\\s]*$`, 'iu')
-const RE_GREETING = new RegExp(`^\\s*(?:${GREETING_CORE})[?!.\\s]*$`, 'iu')
+// в конце может стоять что угодно, кроме букв и цифр: «спасибо))», «jak sprawy?/», «привет 👋»
+const RE_FAREWELL = new RegExp(`^\\s*(?:(?:${THANKS_CORE})[\\s,!.]*)?(?:${FAREWELL_CORE})(?:[\\s,!.]*(?:${THANKS_CORE}))?[^\\p{L}\\d]*$`, 'iu')
+const RE_THANKS = new RegExp(`^\\s*(?:${THANKS_CORE})[^\\p{L}\\d]*$`, 'iu')
+const RE_HOW_ARE_YOU = new RegExp(`^\\s*(?:(?:${GREETING_CORE})[\\s,!.]*)?(?:${HOW_ARE_YOU_CORE})[^\\p{L}\\d]*$`, 'iu')
+const RE_GREETING = new RegExp(`^\\s*(?:${GREETING_CORE})[^\\p{L}\\d]*$`, 'iu')
 const RE_HELP = new RegExp(`^\\s*(?:${HELP_CORE})[?!.\\s]*$`, 'iu')
 const BARE_UNACTIONABLE = /^\s*(?:нет|неа|ау|не\s+знаю|nie|no|nope|\d{1,4})[?!.\s]*$/iu
 
@@ -310,6 +318,8 @@ export function resolveChatIntent(text: string, modelIntent?: ChatIntent): NonSe
   if (RE_GREETING.test(t)) return 'greeting'
   if (RE_HELP.test(t)) return 'help'
   if (CAR_WORDS.test(t) && !ANOTHER_TASK.test(t)) return 'need_criteria'
+  // «расскажи анекдот», «napisz wiersz» — ясная просьба не про машины: «не по теме», а не «не понял»
+  if (ANOTHER_TASK.test(t)) return 'off_topic'
   // Короткое «ок» / «да» / «нет» / «давай» / «123» без активного предложения ассистента — уточняем, а не «не по теме»
   if (AGREEMENT.test(t) || BARE_UNACTIONABLE.test(t)) return 'unclear'
   if (modelIntent && modelIntent !== 'car_search' && modelIntent !== 'price_stats') return modelIntent
@@ -327,7 +337,7 @@ export const isPriceQuestion = (text: string) => {
 
 const GIVE_UP = /^\s*(?:ну\s+)?(?:ладно|и\s+ладно|ок|окей|хорошо|ok(?:ay)?|okej|dobra|trudno|no\s+to|fine|alright)[\s,!.]+(?:тогда\s+|wtedy\s+|then\s+)?(?:без|bez|without)\s+\p{L}+(?:\s+\p{L}+)?[\s.!]*$/iu
 const CAR_WORDS = /(?<!\p{L})(машин|авто(?!р)|тачк|fur(?:a|ę|ka|kę|y)(?!\p{L})|bryk\p{L}*|объявлен|предложен|вариант|samoch|aut(?:o|a|em)?(?!\p{L})|pojazd|ogłosze|ofert|cars?(?!\p{L})|vehicle|listing)/iu
-const ANOTHER_TASK = /(?<!\p{L})(стих|анекдот|рецепт|песн|сочинен|перевед|wiersz|żart|przepis|piosenk|przetłumacz|poem|joke|recipe|song|essay|translate)/iu
+const ANOTHER_TASK = /(?<!\p{L})(стих|анекдот|рецепт|песн|сочинен|перевед|wiersz|żart|kawa[łl]|przepis|piosenk|przetłumacz|poem|joke|recipe|song|essay|translate)/iu
 
 export type SearchTool = 'searchCars' | 'getPriceStats'
 

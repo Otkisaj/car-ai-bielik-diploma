@@ -11,7 +11,6 @@ import { MarketMedianBar } from '@/components/market-median-bar'
 import { formatKm, formatPrice } from '@/lib/car-format'
 import { cookies } from 'next/headers'
 import { LOCALE_COOKIE, parseLocale, translate, translateCarTerm, type TranslationKey } from '@/lib/i18n'
-import { LanguageSwitcher } from '@/components/language-switcher'
 import { BackToChat } from '@/components/back-to-chat'
 
 // Страница «оригинального объявления» вымышленного сервиса. Реальные площадки (otomoto и т.п.)
@@ -49,7 +48,6 @@ export default async function ListingPage({ params }: { params: Promise<{ carId:
         <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
           <BackToChat label={tr('backToChat')} />
           <div className="flex items-center gap-2.5">
-            <LanguageSwitcher compact />
             <Logo size="sm" />
           </div>
         </div>

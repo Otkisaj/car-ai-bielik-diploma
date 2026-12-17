@@ -67,6 +67,10 @@ const BUSINESS_CLASS = /(?:business|biznes\p{L}*|бизнес)[\s-]*(?:class|kla
 
 export function findBrandsAndModels(text: string, fuzzy = true) {
   text = text.replace(BUSINESS_CLASS, ' ')
+  // «C klasa», «klasy C» → «klasa c»: иначе на слух «c klasa» совпадает с «klasa a» (c→k, двойные буквы схлопываются)
+  text = text
+    .replace(/(?<!\p{L})klas\p{L}*\s+([acegsv])(?!\p{L})/giu, 'klasa $1')
+    .replace(/(?<!\p{L})([cegsv]|a-)\s*-?\s*klas\p{L}*(?!\p{L})/giu, (_: string, letter: string) => `klasa ${letter[0]}`)
   const phrases = phraseKeys(text)
   const rawWords = words(text).map(fold)
   const has = (name: string, allowShortTypo = true) => {
@@ -177,7 +181,8 @@ function findFuelTypes(text: string): FuelType[] {
   const list = words(text)
   const found = new Set<FuelType>()
   list.forEach((word) => {
-    if (/^(diesel|diesl|дизел|ropniak|(?:tdi|hdi|cdi)$)/u.test(word)) found.add('diesel')
+    // опечатки и сленг: «dizel», «w dizlu», «disel», «na ropę», «solarka»
+    if (/^(diesel|diesl|dizel|dizl|disel|дизел|ropniak|solark|соляр|(?:rop[aęey]|ropie|tdi|hdi|cdi)$)/u.test(word)) found.add('diesel')
     if (/^(benzyn|бензин|petrol|gasoline)/u.test(word)) found.add('benzyna')
     if (/^(hybryd|гибрид|hybrid)/u.test(word)) found.add('hybryda')
     if (/^(elektrycz|elektryk|электромоб|электрич|электрокар|electric|(?:ev|электро)$)/u.test(word)) found.add('elektryczny')
@@ -250,7 +255,7 @@ function isCargoPurpose(text: string) {
 }
 
 function isCityCar(text: string) {
-  return /(?<!\p{L})(?:(?:для|по)\s+город[аеу]?|городск\p{L}*|маленьк\p{L}*\s+(?:машин|авто)|компактн\p{L}*|do\s+miasta|miejsk\p{L}*|mał\p{L}*\s+(?:aut|samoch)|city\s+car|city\s+driving|driving\s+in\s+(?:the\s+)?city|for\s+(?:the\s+)?city|po\s+mie[śs]cie|small\s+car|compact\s+car)/iu.test(text)
+  return /(?<!\p{L})(?:(?:для|по)\s+город[аеу]?|в\s+город(?!\p{L})|в\s+городе(?=\s*(?:$|[,.!?;]))|(?:маленьк|небольш)\p{L}*\s+тачк|маленьк(?:ая|ую)(?!\s+(?:цен|скидк|разниц))|^\s*(?:город|miasto|city)\s*[.!]?\s*$|городск\p{L}*|маленьк\p{L}*\s+(?:машин|авто)|компактн\p{L}*|do\s+miasta|miejsk\p{L}*|mał\p{L}*\s+(?:aut|samoch)|city\s+car|city\s+driving|driving\s+in\s+(?:the\s+)?city|for\s+(?:the\s+)?city|po\s+mie[śs]cie|small\s+car|compact\s+car)/iu.test(text)
 }
 
 function isPriceDropped(text: string) {
@@ -479,7 +484,8 @@ function findSorts(text: string): TextFacts['sorts'] {
   if (/(?:najmniejsz|mniejsz|минимальн|наименьш|меньш)\p{L}*\s+(?:przebieg|пробег)|(?:przebieg|пробег)\p{L}*\s+(?:поменьше|меньше|mniejsz)|(?:lowest|lower|less|low)\s+mileage/iu.test(text)) sorts.push('mileage_asc')
   // «крутые», «мощные», «спортивные», «szybkie», «cool cars» — сначала самые мощные
   if (/(?:крут|мощн|спортивн|быстр|szybk|sportow|mocn|fajn|powerful|sporty|fast|cool)\p{L}*\s+(?:машин|тачк|авто|samoch|aut|car)|самые\s+мощн|(?:сначала|вначале)\s+мощн|мощн\p{L}*\s+сначала|najpierw\s+mocn|mocn\p{L}*\s+najpierw|powerful\s+first|najmocniejsz|most\s+powerful|(?:по)?мощнее|побольше\s+(?:сил|лошад|мощност)|сил\p{L}*\s+под\s+капот|wi[eę]cej\s+(?:mocy|koni)|mocniejsz|more\s+(?:power|horsepower|powerful)/iu.test(text)) sorts.push('horsepower_desc')
-  if (/najnowsz|новейш|newest|ostatni|последн|свеж|latest|nowe ogłosz/i.test(text)) sorts.push('newest', 'year_desc')
+  // «свежие объявления» — по дате объявления; «посвежее» про машину — это моложе, ниже year_desc
+  if (/najnowsz|новейш|newest|ostatni|последн|(?<!по)свеж(?!ее)|latest|nowe ogłosz/i.test(text)) sorts.push('newest', 'year_desc')
   // «a coś nowszego?», «а поновее?» — сначала более свежие машины (если после слова нет числа — это не граница года)
   else if (/(?:nowsz\p{L}*|поновее|посвежее|newer)(?!\s*(?:niż|od|чем|than)?\s*\d)/iu.test(text)) sorts.push('year_desc')
   return sorts

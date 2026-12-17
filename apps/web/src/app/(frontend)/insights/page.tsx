@@ -8,7 +8,6 @@ import { Logo } from '@/components/logo'
 import { cn } from '@/lib/utils'
 import { cookies } from 'next/headers'
 import { LOCALE_COOKIE, parseLocale, translate, type TranslationKey } from '@/lib/i18n'
-import { LanguageSwitcher } from '@/components/language-switcher'
 
 // Метрики работы ассистента (tool calling) — для админа и для главы «ewaluacja» в дипломе.
 
@@ -199,7 +198,6 @@ function Shell({ children, backLabel }: { children: React.ReactNode; backLabel: 
             <ArrowLeft className="size-4" /> {backLabel}
           </Link>
           <div className="flex items-center gap-2.5">
-            <LanguageSwitcher compact />
             <Logo size="sm" />
           </div>
         </div>

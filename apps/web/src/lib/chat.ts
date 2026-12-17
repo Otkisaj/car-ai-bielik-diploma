@@ -160,7 +160,7 @@ const textOf = (m: ChatMessage) => m.parts.map((p) => (p.type === 'text' ? p.tex
 export async function streamResponse(messages: ChatMessage[], authToken: string | undefined, locale: Locale) {
   if (isBielik()) {
     const { bielikResponse } = await import('@/lib/bielik-chat')
-    return bielikResponse(messages, authToken, locale)
+    return bielikResponse(messages, authToken)
   }
   const { model, providerOptions, label } = getChatModel()
   const text = dialogContext(messages)

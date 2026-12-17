@@ -1,10 +1,7 @@
-/** Ассистент отвечает на языке сообщения, а не на языке интерфейса. */
+/** Serwis mówi tylko po polsku: na wiadomość po rosyjsku albo angielsku odpowiadamy, że rozmawiamy po polsku. */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import type { ChatMessage } from '@/lib/chat'
-import { detectLanguage, replyLanguage } from '@/lib/reply-language'
-
-const user = (text: string): ChatMessage => ({ id: text, role: 'user', parts: [{ type: 'text', text }] }) as ChatMessage
+import { detectLanguage, writesNotPolish } from '@/lib/reply-language'
 
 test('язык по одному сообщению', () => {
   const cases: [string, string | null][] = [
@@ -24,20 +21,22 @@ test('язык по одному сообщению', () => {
   for (const [text, lang] of cases) assert.equal(detectLanguage(text), lang, text)
 })
 
-test('«bmw» после польского сообщения — ответ по-польски, даже если сайт на русском', () => {
-  assert.equal(replyLanguage([user('szukam auta do 50 tys'), user('bmw')], 'ru'), 'pl')
-})
-
-test('сменил язык посреди разговора — отвечаем на новом', () => {
-  assert.equal(replyLanguage([user('szukam auta do 50 tys'), user('а дизельные есть?')], 'pl'), 'ru')
-})
-
-test('ничего не понятно — язык сайта', () => {
-  assert.equal(replyLanguage([user('bmw'), user('123')], 'en'), 'en')
+test('po rosyjsku i angielsku — „rozmawiam tylko po polsku”; krótkie «bmw», «ok» i polski — normalnie', () => {
+  for (const text of ['хочу бмв до 30 тысяч', 'show me cheap diesel cars']) assert.equal(writesNotPolish(text), true, text)
+  for (const text of ['szukam auta do 50 tys', 'bmw', 'ok', '123', 'toyota corolla automat']) assert.equal(writesNotPolish(text), false, text)
 })
 
 test('«a druga?» и «dzieki» — польский, а не английский', () => {
   assert.equal(detectLanguage('a druga?'), 'pl')
   assert.equal(detectLanguage('dzieki'), 'pl')
   assert.equal(detectLanguage('show me a car'), 'en')
+})
+
+test('польская болтовня без польских букв — тоже польский', () => {
+  for (const text of ['JAK SpraWy?/', 'jak leci', 'siema, co tam', 'hej, co słychać', 'dobra, jeszcze tańsze']) {
+    assert.equal(detectLanguage(text), 'pl', text)
+  }
+  // английское и русское не ломаем
+  assert.equal(detectLanguage('how are you?'), 'en')
+  assert.equal(detectLanguage('как дела?'), 'ru')
 })

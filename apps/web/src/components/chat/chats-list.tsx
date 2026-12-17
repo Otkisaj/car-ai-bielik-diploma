@@ -8,7 +8,6 @@ import { Logo } from '@/components/logo'
 import { cn } from '@/lib/utils'
 import { logout } from '@/actions/auth'
 import { useLanguage } from '@/components/language-provider'
-import { LanguageSwitcher } from '@/components/language-switcher'
 import { NotificationsBell } from '@/components/notifications-bell'
 
 type Chat = { id: number; title: string | null }
@@ -47,9 +46,6 @@ export function ChatsList({
     <aside className="bg-sidebar text-sidebar-foreground border-border flex w-64 shrink-0 flex-col border-r">
       <div className="border-border flex h-12 items-center border-b px-3">
         <Logo size="sm" />
-        <div className="ml-auto">
-          <LanguageSwitcher compact />
-        </div>
       </div>
 
       <div className="p-3">

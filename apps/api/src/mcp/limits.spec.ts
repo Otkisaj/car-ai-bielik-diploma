@@ -1,4 +1,4 @@
-import { applyQueryRules, decideTool, readTextFacts, toCarWhere, toSort } from '@car/shared'
+import { applyQueryRules, decideTool, readTextFacts, resolveChatIntent, toCarWhere, toSort } from '@car/shared'
 import { buildWhere } from '../cars/car-where.translator'
 
 /** Снятые ограничения: пробег «от», возраст машины в годах, «business class», «klasa a / klasa c». */
@@ -154,5 +154,68 @@ describe('«сначала мощные» одной фразой — сорти
   it.each(['сначала мощные', 'najpierw mocniejsze', 'powerful first'])('%s', (text) => {
     expect(readTextFacts(text).sorts).toContain('horsepower_desc')
     expect(decideTool(text, 'none', { hasSearch: true })).toBe('searchCars')
+  })
+})
+
+describe('Mercedes «C klasa» и «маленькая тачка в город»', () => {
+  it.each([
+    ['ile kosztuje średnio mercedes c klasa?', 'klasa c'],
+    ['mercedesa klasy C', 'klasa c'],
+    ['e-klasa', 'klasa e'],
+    ['klasa a', 'klasa a'],
+    ['a klasa e', 'klasa e'],
+  ])('%s → %s', (text, model) => {
+    expect(readTextFacts(text).models).toEqual([`mercedes-benz/${model}`])
+  })
+  it.each(['нужна тачка в город для жены, маленькая, автомат', 'маленькую машину', 'город', 'ездить в городе'])('%s → городская', (text) => {
+    expect(readTextFacts(text).cityCar).toBe(true)
+  })
+  it.each(['маленький пробег', 'маленькая скидка', 'в городе Краков'])('%s — не городская машина', (text) => {
+    expect(readTextFacts(text).cityCar).toBe(false)
+  })
+})
+
+describe('«расскажи анекдот» — не по теме, а не «не понял»', () => {
+  it.each(['расскажи анекдот', 'opowiedz kawał', 'tell me a joke'])('%s', (text) => {
+    expect(resolveChatIntent(text, 'unclear')).toBe('off_topic')
+  })
+})
+
+describe('дизель с опечатками и сленгом', () => {
+  it.each(['dłuższe trasy, musi być w dizlu', 'dizel', 'disel', 'na ropę', 'solarka'])('%s → diesel', (text) => {
+    expect(readTextFacts(text).fuelTypes).toEqual(['diesel'])
+  })
+  it.each(['Europa', 'dislike'])('%s — не дизель', (text) => {
+    expect(readTextFacts(text).fuelTypes).toEqual([])
+  })
+})
+
+describe('«посвежее» — моложе машина, «свежие объявления» — по дате объявления; «на соляре» — дизель', () => {
+  it('посвежее → year_desc', () => expect(readTextFacts('а что-нибудь посвежее?').sorts[0]).toBe('year_desc'))
+  it('свежие объявления → newest', () => expect(readTextFacts('покажи свежие объявления').sorts[0]).toBe('newest'))
+  it('на соляре → diesel', () => expect(readTextFacts('седан на соляре').fuelTypes).toEqual(['diesel']))
+})
+
+describe('offroad и бездорожье → SUV', () => {
+  it.each(['chce samochód dla ofroad', 'no dla ofroad do 40 tys', 'off-road car', 'szukam terenówki', 'auto w teren', 'coś 4x4', 'тачка для бездорожья', 'нужен оффроуд', 'машина 4х4'])(
+    '%s → suv',
+    (text) => expect(readTextFacts(text).bodyTypes).toEqual(['suv']),
+  )
+  it.each(['jeżdżę w terenie zabudowanym', 'sedan', 'roadster'])('%s — не SUV', (text) => {
+    expect(readTextFacts(text).bodyTypes).not.toContain('suv')
+  })
+})
+
+describe('болтовня: «jak sprawy?/», «как сам», «спасибо))»', () => {
+  it.each([
+    ['JAK SpraWy?/', 'how_are_you'],
+    ['как сам?', 'how_are_you'],
+    ['co u ciebie?', 'how_are_you'],
+    ["what's up", 'how_are_you'],
+    ['спасибо))', 'thanks'],
+    ['привет!!', 'greeting'],
+    ['как ты работаешь?', 'help'],
+  ])('%s → %s', (text, intent) => {
+    expect(resolveChatIntent(text)).toBe(intent)
   })
 })

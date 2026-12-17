@@ -36,6 +36,8 @@ export const SearchNotesSchema = z.object({
   userAction: z.string().optional(),
   removedFields: z.array(z.string()).default([]),
   sql: z.object({ where: z.string(), params: z.array(z.unknown()) }).optional(),
+  /** язык ответа чата: подсказки и чипы под ответом пишем на нём же, а не на языке сайта */
+  replyLocale: z.enum(['en', 'pl', 'ru']).optional(),
 })
 export type SearchNotes = z.infer<typeof SearchNotesSchema>
 

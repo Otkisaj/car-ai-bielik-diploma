@@ -6,7 +6,6 @@ import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Logo } from '@/components/logo'
-import { LanguageSwitcher } from '@/components/language-switcher'
 import { NotificationsBell } from '@/components/notifications-bell'
 import { ProfileMenu } from '@/components/chat/profile-menu'
 import { logout } from '@/actions/auth'
@@ -135,7 +134,6 @@ export function EditorialNav({
           {/* Правая часть: уведомления, язык, аккаунт */}
           <div className="flex shrink-0 items-center gap-2">
             <NotificationsBell variant="header" />
-            <LanguageSwitcher compact />
             <ProfileMenu
               userEmail={userEmail}
               isGuest={isGuest}

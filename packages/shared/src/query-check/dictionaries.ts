@@ -101,7 +101,9 @@ export const CITY_RU: Record<string, string[]> = {
 export const BODY_WORDS: Record<BodyType, string[]> = {
   sedan: ['седан', 'sedan', 'limuzyn'],
   kombi: ['kombi', 'универсал', 'estate', 'wagon', 'touring'],
-  suv: ['suv', 'внедорожник', 'кроссовер', 'джип', 'crossover', 'terenow'],
+  // «offroad», «ofroad», «off-road», «terenówka», «auto w teren», «4x4», «для бездорожья»
+  suv: ['suv', 'внедорожник', 'кроссовер', 'джип', 'crossover', 'terenow', 'terenówk', 'of+[- ]?road', 'оф+[- ]?ро[уа]д', 'бездорож',
+    'w teren(?!\\p{L})', 'w terenie(?!\\p{L})(?!\\s+zabudowan)', '4[x×х]4(?!\\d)'],
   hatchback: ['hatchback', 'хэтчбек', 'хетчбек', 'хечбек', 'hatch'],
   coupe: ['coupe', 'coupé', 'купе'],
   kabriolet: ['kabriolet', 'кабриолет', 'convertible', 'cabrio', 'roadster', 'родстер'],

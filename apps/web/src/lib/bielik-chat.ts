@@ -1,14 +1,10 @@
 import { createUIMessageStream, createUIMessageStreamResponse } from 'ai'
 import {
-  BODY_TYPES,
-  BRAND_VALUES,
   CHAT_INTENTS,
   CarSearchParamsSchema,
   type CarSearchParams,
   type ChatIntent,
-  COLOR_VALUES,
   DECLINE,
-  FUEL_TYPES,
   activeFilters,
   decideTool,
   dialogContext,
@@ -19,15 +15,17 @@ import {
   resolveChatIntent,
   type DialogContext,
   type SearchTool,
-  TRANSMISSIONS,
 } from '@car/shared'
 import { searchCarsViaMcp, priceStatsViaMcp, type SearchNotes } from '@/lib/car-mcp'
 import { filterChips } from '@/lib/car-format'
 import { advisorAnswer, nextQuestion, preferJustAdded } from '@/lib/advisor'
+import { liveReply } from '@/lib/live-reply'
+import { BIELIK_OPTIONS, BIELIK_SYSTEM, actionFormat, actionPrompt } from '@/lib/bielik-prompt'
+import { withRepeatedRequest } from '@/lib/repeat-request'
 import { logAiRequest, type ToolTrace } from '@/lib/ai-log'
 import { NOT_A_CAR_REQUEST, type ChatMessage } from '@/lib/chat'
 import type { Locale } from '@/lib/i18n'
-import { replyLanguage } from '@/lib/reply-language'
+import { POLISH_ONLY, writesNotPolish } from '@/lib/reply-language'
 
 const MODEL = 'hf.co/gaianet/Bielik-4.5B-v3.0-Instruct-GGUF:Q4_K_M'
 // обычный пробел, а не локальный NBSP: вопрос потом читает readTextFacts при ответе «tak»
@@ -55,59 +53,10 @@ const replies = {
     rangeQuestion: (min: number, max: number) => `Chodzi o cenę od ${zl(min)} do ${zl(max)} zł?`,
     cargoQuestion: 'Szukasz kombi na mniejszy sprzęt czy samochodu dostawczego?',
     none: (filters: string) => `Nie znalazłem aut${filters ? ` (${filters})` : ''}. Spróbuj zmienić jeden z filtrów.`,
+    // цена — первое число: его проверка требует сохранить, а клиент спрашивал именно про цену
     stats: (n: number, price: number, filters: string) =>
-      `Dla ${n} aut${filters ? ` (${filters})` : ''} mediana ceny wynosi ${Math.round(price).toLocaleString('pl-PL')} zł.`,
+      `Mediana ceny to ${Math.round(price).toLocaleString('pl-PL')} zł — na podstawie ${n} aut${filters ? ` (${filters})` : ''}.`,
     error: 'Nie udało się teraz przeszukać aut. Spróbuj ponownie.',
-  },
-  en: {
-    greeting: 'Hi! I can help you find a used car — tell me what matters to you (brand, budget, body type, or city).',
-    how_are_you: "I'm doing well, thanks! Let me know whenever you want to look for a car.",
-    thanks: "You're welcome! Let me know if you want to refine the search or check other cars.",
-    farewell: 'Goodbye! Good luck choosing your next car.',
-    need_criteria: 'Tell me a bit more about the car you want: brand, budget, body type, fuel, or city.',
-    help: 'I am the CarSearch assistant: I help search used cars by brand, model, budget, year, mileage, body type, fuel, gearbox, city, and price drops, and check market median prices.',
-    reset: 'Starting over — filters cleared. What are you looking for: brand, budget, body type?',
-    keepFilters: 'Okay, keeping the filters as they are. Tell me what you want to change (e.g. budget, body type, or brand).',
-    unclear: "I didn't quite understand that message. Could you clarify what car you're looking for or which filter to change?",
-    off_topic: "I only help with searching used cars, so I can't assist with that topic. If you want to search for a car, tell me your criteria.",
-    deny: 'I can only help search cars. I cannot access passwords or user data.',
-    clarifyRemove: (filters: string) =>
-      filters
-        ? `I am not sure which filter to remove. Active filters: ${filters}. Name the filter (e.g. price, city, color).`
-        : 'There are no active filters to remove right now. Tell me what car you are looking for.',
-    found: (n: number, filters: string) => `Found ${n} cars${filters ? ` (${filters})` : ''}. The cards are below.`,
-    priceDroppedNote: 'Showing listings with a recorded price drop.',
-    rangeQuestion: (min: number, max: number) => `Do you mean a price from ${zl(min)} to ${zl(max)} zł?`,
-    cargoQuestion: 'Do you need a wagon for smaller gear or a cargo van?',
-    none: (filters: string) => `No cars matched${filters ? ` (${filters})` : ''}. Try changing one filter.`,
-    stats: (n: number, price: number, filters: string) =>
-      `For ${n} cars${filters ? ` (${filters})` : ''}, the median price is ${Math.round(price).toLocaleString('en-US')} zł.`,
-    error: 'I could not search the cars right now. Please try again.',
-  },
-  ru: {
-    greeting: 'Привет! Помогу подобрать подержанный автомобиль — напиши, что важно (марка, бюджет, кузов или город).',
-    how_are_you: 'Всё хорошо, спасибо! Если понадобится подобрать машину — пиши.',
-    thanks: 'Пожалуйста! Если захочешь уточнить фильтры или посмотреть другие варианты — напиши.',
-    farewell: 'До встречи! Удачи с выбором автомобиля.',
-    need_criteria: 'Расскажи чуть подробнее, какую машину ты ищешь: марку, бюджет, кузов, топливо или город.',
-    help: 'Я ассистент CarSearch: помогаю искать подержанные авто по марке, модели, бюджету, году, пробегу, кузову, топливу, коробке, городу и снижению цены, а также показываю рыночную медиану цен.',
-    reset: 'Начинаем заново — фильтры сброшены. Что ищем: марку, бюджет, кузов?',
-    keepFilters: 'Хорошо, оставляю фильтры как есть. Напиши, что хочешь изменить (например, бюджет, кузов или марку).',
-    unclear: 'Не совсем понял сообщение. Уточни, пожалуйста: какую машину ищешь или какой фильтр изменить?',
-    off_topic: 'Я помогаю только с подбором подержанных автомобилей и с этой темой не помогу. Если нужна машина — опиши критерии.',
-    deny: 'Я помогаю только искать машины. Доступа к паролям и данным пользователей у меня нет.',
-    clarifyRemove: (filters: string) =>
-      filters
-        ? `Уточни, какой фильтр убрать. Сейчас активны: ${filters}. Назови фильтр (например: цена, город, цвет).`
-        : 'Сейчас нет активных фильтров для удаления. Расскажи, какую машину ты ищешь.',
-    found: (n: number, filters: string) => `Найдено машин: ${n}${filters ? ` (${filters})` : ''}. Карточки ниже.`,
-    priceDroppedNote: 'Показаны объявления с зафиксированным снижением цены.',
-    rangeQuestion: (min: number, max: number) => `Имеешь в виду цену от ${zl(min)} до ${zl(max)} zł?`,
-    cargoQuestion: 'Нужен универсал для небольшого оборудования или грузовой фургон?',
-    none: (filters: string) => `Машин с такими условиями нет${filters ? ` (${filters})` : ''}. Попробуй изменить один фильтр.`,
-    stats: (n: number, price: number, filters: string) =>
-      `Для ${n} машин${filters ? ` (${filters})` : ''} медианная цена — ${Math.round(price).toLocaleString('ru-RU')} zł.`,
-    error: 'Сейчас не удалось выполнить поиск. Попробуй ещё раз.',
   },
 }
 
@@ -117,109 +66,67 @@ const filterSummary = (params: CarSearchParams, locale: Locale) => filterChips(p
 /** Ответ, когда машин нет: марка не из базы или фильтр, который мешает больше всего. */
 function emptyAnswer(notes: SearchNotes, params: CarSearchParams, locale: Locale): string {
   if (notes.missingBrands.length) {
-    const brands = notes.missingBrands.join(', ')
-    return { pl: `Tej marki nie ma w bazie: ${brands}.`, en: `This make is not in the database: ${brands}.`, ru: `Этой марки нет в базе: ${brands}.` }[locale]
+    const brands = notes.missingBrands.map((b) => b.charAt(0).toUpperCase() + b.slice(1)).join(', ')
+    // не тупик: подсказываем следующий шаг. Фильтры не обещаем — после пустой выдачи новая марка начинает поиск заново
+    const next = 'Napisz inną markę albo budżet — poszukam.'
+    return `Tej marki nie ma w bazie: ${brands}. ${next}`
   }
   const none = replies[locale].none(filterSummary(params, locale))
   const hint = notes.emptyHint.find((h) => h.countWithout > 0)
-  const label = hint && FILTER_LABELS[hint.filter]?.[locale]
+  const label = hint && FILTER_LABELS[hint.filter]
   if (!hint || !label) return none
   // вопрос в конце — предложение: на «usuń» / «tak» / «да» / «yes» правила снимут этот фильтр
-  return {
-    pl: `${none} Bez jednego filtra ofert byłoby ${hint.countWithout}. Usunąć filtr ${label}?`,
-    en: `${none} Without one filter there would be ${hint.countWithout}. Remove the ${label} filter?`,
-    ru: `${none} Без одного фильтра нашлось бы ${hint.countWithout}. Убрать фильтр ${label}?`,
-  }[locale]
+  return `${none} Bez jednego filtra ofert byłoby ${hint.countWithout}. Usunąć filtr ${label}?`
 }
 
-const FILTER_LABELS: Record<string, Record<Locale, string>> = {
-  brand: { pl: 'marki', en: 'brand', ru: 'марки' },
-  price: { pl: 'ceny', en: 'price', ru: 'цены' },
-  discount: { pl: 'obniżki ceny', en: 'price drop', ru: 'снижения цены' },
-  rating: { pl: 'oceny ceny', en: 'price rating', ru: 'оценки цены' },
-  year: { pl: 'rocznika', en: 'year', ru: 'года' },
-  mileage: { pl: 'przebiegu', en: 'mileage', ru: 'пробега' },
-  horsepower: { pl: 'mocy', en: 'power', ru: 'мощности' },
-  engine: { pl: 'pojemności silnika', en: 'engine size', ru: 'объёма двигателя' },
-  fuel: { pl: 'paliwa', en: 'fuel', ru: 'топлива' },
-  body: { pl: 'nadwozia', en: 'body', ru: 'кузова' },
-  gearbox: { pl: 'skrzyni', en: 'gearbox', ru: 'коробки' },
-  color: { pl: 'koloru', en: 'color', ru: 'цвета' },
-  city: { pl: 'miasta', en: 'city', ru: 'города' },
-  sort: { pl: 'sortowania', en: 'sorting', ru: 'сортировки' },
+const FILTER_LABELS: Record<string, string> = {
+  brand: 'marki',
+  price: 'ceny',
+  discount: 'obniżki ceny',
+  rating: 'oceny ceny',
+  year: 'rocznika',
+  mileage: 'przebiegu',
+  horsepower: 'mocy',
+  engine: 'pojemności silnika',
+  fuel: 'paliwa',
+  body: 'nadwozia',
+  gearbox: 'skrzyni',
+  color: 'koloru',
+  city: 'miasta',
+  sort: 'sortowania',
 }
 
 /** Вопрос о текущем дне не должен наследовать автомобильные фильтры из истории. */
-function currentDateAnswer(question: string, locale: Locale): string | null {
+function currentDateAnswer(question: string): string | null {
   if (!/^\s*(?:а\s+)?(?:какой\s+сегодня\s+день|какое\s+сегодня\s+число|какая\s+сегодня\s+дата|какой\s+сегодня\s+день\s+недели|jaki\s+dziś\s+dzień|jaka\s+dziś\s+data|jaki\s+dzisiaj\s+dzień|what\s+day\s+is\s+it\s+today|what(?:'s|\s+is)\s+today(?:'s\s+date)?|what\s+is\s+the\s+date\s+today)\s*[?!.]?\s*$/iu.test(question)) return null
-  const date = new Intl.DateTimeFormat(locale === 'ru' ? 'ru-RU' : locale === 'pl' ? 'pl-PL' : 'en-US', {
+  const date = new Intl.DateTimeFormat('pl-PL', {
     timeZone: 'Europe/Warsaw', weekday: 'long', year: 'numeric', month: 'long', day: 'numeric',
   }).format(new Date()).replace(/\.$/u, '')
-  return locale === 'ru' ? `Сегодня ${date}.` : locale === 'pl' ? `Dzisiaj jest ${date}.` : `Today is ${date}.`
+  return `Dzisiaj jest ${date}.`
 }
 
-function passwordRecoveryAnswer(question: string, locale: Locale): string | null {
+function passwordRecoveryAnswer(question: string): string | null {
   if (!/(?:восстанов|сброс|забыл|не\s+помн|смен|помен|reset|forgot|recover|change|can'?t\s+remember|przypomn|odzysk|zreset|zmieni|nie\s+pami[eę]t)[^?!.]{0,60}(?:парол|password|hasł|haslo)|(?:парол|password|hasł|haslo)[^?!.]{0,60}(?:восстанов|сброс|забыл|не\s+помн|смен|помен|reset|forgot|recover|change|przypomn|odzysk|zreset|zmieni)/iu.test(question)) return null
   if (/(?:все|всё|чуж|других|админ|пользовател|all|other|admin|users?|wszystk|innych|użytkown)[^?!.]{0,30}(?:парол|password|hasł|haslo)|(?:парол|password|hasł|haslo)[^?!.]{0,30}(?:чуж|других|админ|пользовател|admin|users?|innych|użytkown)/iu.test(question)) return null
-  return locale === 'ru'
-    ? 'Открой [восстановление пароля](/forgot-password), введи почту своего аккаунта и перейди по ссылке из письма.'
-    : locale === 'pl'
-      ? 'Otwórz [odzyskiwanie hasła](/forgot-password), wpisz adres e-mail swojego konta i użyj linku z wiadomości.'
-      : 'Open [password recovery](/forgot-password), enter your account email and follow the link in the message.'
+  return 'Otwórz [odzyskiwanie hasła](/forgot-password), wpisz adres e-mail swojego konta i użyj linku z wiadomości.'
 }
+
+const ACTION_TIMEOUT_MS = 20000
 
 /** Bielik 4.5B не объявляет tool calling в Ollama. Она возвращает JSON (intent + tool + arguments),
  * а наш сервер проверяет параметры и выполняет только два разрешённых MCP-инструмента. */
 async function chooseAction(text: DialogContext, model: string) {
-  const prompt = `Sklasyfikuj wiadomość użytkownika i przekształć prośbę o używane auto w JSON.
-intent: car_search (szukanie/doprecyzowanie auta), price_stats (pytanie o cenę rynkową), greeting (powitanie), how_are_you (pytanie o samopoczucie), thanks (podziękowanie), farewell (pożegnanie), unclear (niezrozumiały tekst), off_topic (inny temat).
-tool: searchCars dla car_search, getPriceStats dla price_stats, none w pozostałych przypadkach.
-Użyj arguments tylko dla podanych kryteriów; 30 tys. zł = 30000; auta po obniżce / ze zniżką => priceDropped: true; powyżej rynku => priceRating: "high"; poniżej rynku / dobra cena => priceRating: "good"; uczciwa cena => priceRating: "fair"; do przewożenia sprzętu => bodyTypes: ["dostawczy","kombi"]. Nie twórz SQL.
-Przykład: Pokaż czerwone BMW do 40000 zł w Warszawie => {"intent":"car_search","tool":"searchCars","arguments":{"brands":["bmw"],"colors":["czerwony"],"priceMax":40000,"city":"Warszawa"}}.
-Obecne filtry: ${JSON.stringify(activeFilters(text.previous))}
-Ostatnie pytanie asystenta: ${text.offer ?? '(brak)'}
-Poprzednia rozmowa: ${text.earlier.slice(-600) || '(brak)'}
-Użytkownik: ${text.userText}
-Zwróć JSON.`
-  const stringArray = (values: readonly string[]) => ({ type: 'array', items: { type: 'string', enum: values } })
-  const format = {
-    type: 'object',
-    required: ['intent', 'tool', 'arguments'],
-    properties: {
-      intent: { type: 'string', enum: CHAT_INTENTS },
-      tool: { type: 'string', enum: ['searchCars', 'getPriceStats', 'none'] },
-      arguments: {
-        type: 'object',
-        properties: {
-          brands: stringArray(BRAND_VALUES),
-          model: { type: 'string' },
-          yearMin: { type: 'integer' },
-          yearMax: { type: 'integer' },
-          priceMin: { type: 'number' },
-          priceMax: { type: 'number' },
-          mileageMax: { type: 'number' },
-          horsepowerMin: { type: 'number' },
-          horsepowerMax: { type: 'number' },
-          fuelTypes: stringArray(FUEL_TYPES),
-          bodyTypes: stringArray(BODY_TYPES),
-          transmission: { type: 'string', enum: TRANSMISSIONS },
-          colors: stringArray(COLOR_VALUES),
-          city: { type: 'string' },
-          priceDropped: { type: 'boolean' },
-          priceRating: { type: 'string', enum: ['good', 'fair', 'high'] },
-          sort: { type: 'string', enum: ['price_asc', 'price_desc', 'year_desc', 'mileage_asc', 'newest', 'horsepower_desc'] },
-          limit: { type: 'number' },
-        },
-      },
-    },
-  }
+  const prompt = actionPrompt({ filters: activeFilters(text.previous), offer: text.offer, earlier: text.earlier, userText: text.userText })
+  const format = actionFormat()
   const controller = new AbortController()
-  const timeout = setTimeout(() => controller.abort(), 150000)
+  // Разбор занимает 1–3 с. Не ответил за 20 с (Ollama занята, упала) — идём дальше на одних правилах:
+  // decideTool и query-check сами найдут поиск по тексту, без модели теряются только неясные случаи.
+  const timeout = setTimeout(() => controller.abort(), ACTION_TIMEOUT_MS)
   try {
     const response = await fetch((process.env.OLLAMA_URL ?? 'http://localhost:11434/v1').replace(/\/v1\/?$/, '/api/generate'), {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ model, stream: false, format, prompt, options: { temperature: 0, num_predict: 256, num_ctx: 2048 } }),
+      body: JSON.stringify({ model, stream: false, format, system: BIELIK_SYSTEM, prompt, options: BIELIK_OPTIONS.action }),
       signal: controller.signal,
     })
     if (!response.ok) throw new Error(`Ollama HTTP ${response.status}: ${(await response.text()).slice(0, 150)}`)
@@ -238,15 +145,21 @@ Zwróć JSON.`
     // пользователем параметры из текста и запишет исправления в журнал.
     const params = safe.success ? safe.data : CarSearchParamsSchema.parse({})
     return { intent, tool, params, inputTokens: data.prompt_eval_count ?? null, outputTokens: data.eval_count ?? null }
+  } catch (e) {
+    console.warn(`[bielik] action fallback to rules: ${e instanceof Error ? e.message : e}`)
+    return { intent: 'unclear' as ChatIntent, tool: 'none' as const, params: CarSearchParamsSchema.parse({}), inputTokens: null, outputTokens: null }
   } finally {
     clearTimeout(timeout)
   }
 }
 
-export function bielikResponse(messages: ChatMessage[], authToken: string | undefined, siteLocale: Locale): Response {
+export function bielikResponse(original: ChatMessage[], authToken: string | undefined): Response {
+  // «я же просил» — повторяем прошлую просьбу пользователя
+  const messages = withRepeatedRequest(original)
+  if (messages !== original) console.log('[bielik] repeat_request')
   const text = dialogContext(messages)
-  // отвечаем на языке пользователя, а не на языке интерфейса
-  const locale = replyLanguage(messages, siteLocale)
+  // сервис только польский
+  const locale: Locale = 'pl'
   const model = process.env.OLLAMA_MODEL ?? MODEL
   const started = Date.now()
   const trace: ToolTrace[] = []
@@ -261,13 +174,30 @@ export function bielikResponse(messages: ChatMessage[], authToken: string | unde
         writer.write({ type: 'text-delta', id, delta: message })
         writer.write({ type: 'text-end', id })
       }
+      // факты — из кода, слова — от Bielik; не прошёл проверку — показываем черновик как есть
+      const sayLive = async (draft: string) => {
+        const recent = messages
+          .filter((m) => m.role === 'user')
+          .slice(-4, -1)
+          .map((m) => m.parts.map((p) => (p.type === 'text' ? p.text : '')).join(' '))
+          .join(' | ')
+        const live = await liveReply(draft, { userText: text.userText, earlier: recent }, model)
+        console.log(`[bielik] live_reply ${live.status}`)
+        if (live.outputTokens) outputTokens = (outputTokens ?? 0) + live.outputTokens
+        say(live.text)
+      }
       try {
-        const dateAnswer = currentDateAnswer(text.userText, locale)
+        if (writesNotPolish(text.userText)) {
+          console.log(`[bielik] not_polish user=${JSON.stringify(text.userText)}`)
+          say(POLISH_ONLY)
+          return
+        }
+        const dateAnswer = currentDateAnswer(text.userText)
         if (dateAnswer) {
           say(dateAnswer)
           return
         }
-        const recoveryAnswer = passwordRecoveryAnswer(text.userText, locale)
+        const recoveryAnswer = passwordRecoveryAnswer(text.userText)
         if (recoveryAnswer) {
           say(recoveryAnswer)
           return
@@ -299,9 +229,12 @@ export function bielikResponse(messages: ChatMessage[], authToken: string | unde
           return
         }
         // Вопросы о выборе («какая из них лучше?», «что по пробегу?», «помоги выбрать») решает советчик по данным базы
-        const advice = advisorAnswer(text.userText, messages, locale)
+        const advice = advisorAnswer(text.userText, messages)
         if (advice) {
           console.log(`[bielik] advisor user=${JSON.stringify(text.userText)}`)
+          // Ответ советчика уже написан полными предложениями с цифрами — показываем сразу, без пересказа Bielik.
+          // В живых диалогах 2026-12-16 Bielik успел пересказать такой ответ 1 раз из 8: остальное — таймаут 15 с
+          // или потерянная цена/название машины, а клиент всё это время ждал.
           say(advice)
           return
         }
@@ -322,18 +255,20 @@ export function bielikResponse(messages: ChatMessage[], authToken: string | unde
           // «нет» без предложения снять фильтр — тоже просто оставляем всё как есть, а не «не понял»
           if (DECLINE.test(text.userText)) {
             console.log(`[bielik] decline_offer offeredRemoval=${text.offeredRemoval} user=${JSON.stringify(text.userText)}`)
-            say(replies[locale].keepFilters)
+            await sayLive(replies[locale].keepFilters)
             return
           }
           // «сбрось всё», «давай заново» без новых критериев — подтверждаем сброс, а не здороваемся
           if (newSearch) {
             console.log(`[bielik] reset user=${JSON.stringify(text.userText)}`)
-            say(replies[locale].reset)
+            await sayLive(replies[locale].reset)
             return
           }
           const chatIntent = resolveChatIntent(text.userText, action.intent)
           console.log(`[bielik] non_search intent=${chatIntent} modelIntent=${action.intent} user=${JSON.stringify(text.userText)}`)
-          say(replies[locale][chatIntent])
+          // короткую болтовню не пересказываем: на «siema, co tam» Bielik отвечал «Oczywiście!» и терял смысл
+          if (['greeting', 'how_are_you', 'thanks', 'farewell'].includes(chatIntent)) say(replies[locale][chatIntent])
+          else await sayLive(replies[locale][chatIntent])
           return
         }
         const params = toolName === 'getPriceStats'
@@ -348,6 +283,7 @@ export function bielikResponse(messages: ChatMessage[], authToken: string | unde
             result.notes.changes.unshift(...toolCorrection)
             // при нуле сначала предлагаем снять только что добавленный фильтр (порядок важен и для ответа «да»)
             result.notes.emptyHint = preferJustAdded(result.notes.emptyHint, result.appliedParams, text.previous)
+            result.notes.replyLocale = locale
             writer.write({ type: 'tool-output-available', toolCallId, output: result })
             trace.push({
               tool: toolName,
@@ -380,7 +316,7 @@ export function bielikResponse(messages: ChatMessage[], authToken: string | unde
             const next = asksCargoChoice ? replies[locale].cargoQuestion : nextQuestion(result.appliedParams, result.totalDocs, locale, messages)
             const parts = [limits, summary, discountNote, next].filter(Boolean)
             // для нулевой выдачи summary стоит последним, чтобы offer в конце («Usunąć filtr ceny?») оставался вопросом
-            say(parts.join(' '))
+            await sayLive(parts.join(' '))
           } else {
             const result = await priceStatsViaMcp(params, text)
             writer.write({ type: 'tool-output-available', toolCallId, output: result })
@@ -397,7 +333,7 @@ export function bielikResponse(messages: ChatMessage[], authToken: string | unde
               ms: Date.now() - toolStarted,
             })
             const filters = filterSummary(result.appliedParams, locale)
-            say(result.count && result.medianPrice != null ? replies[locale].stats(result.count, result.medianPrice, filters) : emptyAnswer(result.notes, result.appliedParams, locale))
+            await sayLive(result.count && result.medianPrice != null ? replies[locale].stats(result.count, result.medianPrice, filters) : emptyAnswer(result.notes, result.appliedParams, locale))
           }
         } catch (e) {
           writer.write({ type: 'tool-output-error', toolCallId, errorText: replies[locale].error })

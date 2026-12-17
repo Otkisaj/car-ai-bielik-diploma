@@ -29,81 +29,89 @@ const shown = [
   car('Fiat Panda', 20000, 21000, 2015, 300000),
   car('Kia Rio', 35000, 34000, 2019, 60000),
 ]
-const chat = [user('toyota do 40 tys'), searchResult(shown, 'Найдено машин: 3.')]
+const chat = [user('toyota do 40 tys'), searchResult(shown, 'Znaleziono ofert: 3.')]
+// rozmowa po radzie «która najlepsza?» — do pytań «pokaż ją», «dlaczego ta?»
+const afterAdvice = (id: string) => {
+  const advice = advisorAnswer('która najlepsza?', chat)!
+  return [...chat, user('która najlepsza?'), { id, role: 'assistant', parts: [{ type: 'text', text: advice }] } as ChatMessage]
+}
 
-test('«какая лучше?» выбирает самую выгодную и не берёт машину с огромным пробегом', () => {
-  const answer = advisorAnswer('какая из них лучше?', chat, 'ru')
+test('«która najlepsza?» wybiera najkorzystniejszą i nie bierze auta z ogromnym przebiegiem', () => {
+  const answer = advisorAnswer('która z nich najlepsza?', chat)
   assert.ok(answer?.includes('Toyota Yaris'), answer ?? '')
 })
 
-test('«какая лучше» с опечатками: najleprza, лутше', () => {
-  for (const q of ['która z nich najleprza', 'ktora najlepsza?', 'która lepiej?', 'какая из них лутше']) {
-    assert.ok(advisorAnswer(q, chat, 'pl')?.includes('Toyota Yaris'), q)
+test('«która najlepsza» z literówkami i innymi słowami', () => {
+  for (const q of ['jak sam myslisz jakie jest najleprze ze znalezionych', 'które najlepsze spośród pokazanych', 'która z nich najleprza', 'ktora najlepsza?', 'która lepiej?', 'ktura najlebsza']) {
+    assert.ok(advisorAnswer(q, chat)?.includes('Toyota Yaris'), q)
   }
 })
 
-test('«pokaż ją» после совета даёт ссылку на ту машину, которую назвал советчик', () => {
-  const advice = advisorAnswer('która najlepsza?', chat, 'pl')!
-  const withAdvice = [...chat, user('która najlepsza?'), { id: 'a', role: 'assistant', parts: [{ type: 'text', text: advice }] } as ChatMessage]
-  for (const q of ['a pokaż ją', 'покажи её', 'show it']) {
-    assert.ok(advisorAnswer(q, withAdvice, 'pl')?.includes('/listing/'), q)
+test('«pokaż ją» po radzie daje link do auta, które wskazał doradca', () => {
+  for (const q of ['a pokaż ją', 'pokaż']) {
+    assert.ok(advisorAnswer(q, afterAdvice('a'))?.includes('/listing/Toyota%20Yaris'), q)
   }
-  // без названной машины — переспрашиваем, какую показать
-  assert.ok(advisorAnswer('a pokaż ją', chat, 'pl')?.startsWith('Które auto'))
+  // auto nie zostało wskazane — dopytujemy, które pokazać
+  assert.ok(advisorAnswer('a pokaż ją', chat)?.startsWith('Które auto'))
+  assert.ok(advisorAnswer('pokaż drugą', chat)?.includes('/listing/Fiat%20Panda'))
 })
 
-test('живые диалоги: «ktura najlebsza», «покажи» одним словом, «покажи вторую», «сколько ей лет?»', () => {
-  assert.ok(advisorAnswer('ktura najlebsza', chat, 'pl')?.includes('Toyota Yaris'))
-  const advice = advisorAnswer('какая лучше?', chat, 'ru')!
-  const withAdvice = [...chat, user('какая лучше?'), { id: 'b', role: 'assistant', parts: [{ type: 'text', text: advice }] } as ChatMessage]
-  assert.ok(advisorAnswer('покажи', withAdvice, 'ru')?.includes('/listing/Toyota%20Yaris'))
-  assert.ok(advisorAnswer('а сколько ей лет?', withAdvice, 'ru')?.startsWith('Toyota Yaris'))
-  assert.ok(advisorAnswer('pokaż drugą', chat, 'pl')?.includes('/listing/Fiat%20Panda'))
-  // машину не называли — переспрашиваем, а не здороваемся
-  assert.ok(advisorAnswer('покажи эту', chat, 'ru')?.startsWith('Какую именно'))
-})
-
-test('две машины с одним названием — ссылка на ту, чью цену назвал советчик', () => {
+test('dwa auta o tej samej nazwie — link do tego, którego cenę podał doradca', () => {
   const twins = [car('Dacia Jogger', 43500, 43700, 2022, 56000), { ...car('Dacia Jogger', 38400, 43700, 2022, 42000), carId: 'cheap' } as Car]
   const talk = [user('kombi'), searchResult(twins, 'Znaleziono: 2.')]
-  const advice = advisorAnswer('która najlepsza?', talk, 'pl')!
+  const advice = advisorAnswer('która najlepsza?', talk)!
   const withAdvice = [...talk, user('która najlepsza?'), { id: 'c', role: 'assistant', parts: [{ type: 'text', text: advice }] } as ChatMessage]
-  assert.ok(advisorAnswer('pokaż ją', withAdvice, 'pl')?.includes('/listing/cheap'))
+  assert.ok(advisorAnswer('pokaż ją', withAdvice)?.includes('/listing/cheap'))
 })
 
-test('«покажи самую дешёвую» — ссылка на самую дешёвую из показанных; совет заканчивается конкретным предложением', () => {
-  assert.ok(advisorAnswer('покажи самую дешёвую', chat, 'ru')?.includes('/listing/Fiat%20Panda'))
-  assert.ok(advisorAnswer('какая лучше?', chat, 'ru')?.endsWith('Ограничить пробег до 100 000 км?'))
+test('«pokaż najtańszą» — link do najtańszej; rada kończy się konkretną propozycją', () => {
+  assert.ok(advisorAnswer('pokaż najtańszą', chat)?.includes('/listing/Fiat%20Panda'))
+  assert.ok(advisorAnswer('która najlepsza?', chat)?.endsWith('Ograniczyć przebieg do 100 000 km?'))
 })
 
-test('«вот эта первая норм?» оценивает первую карточку, «а вторая?» — вторую', () => {
-  assert.ok(advisorAnswer('вот эта первая норм?', chat, 'ru')?.startsWith('Toyota Yaris'))
-  assert.ok(advisorAnswer('а вторая?', chat, 'ru')?.startsWith('Fiat Panda'))
+test('«dlaczego ta?» wyjaśnia wybór; drożej niż rynek — tak piszemy', () => {
+  for (const q of ['dlaczego ta?', 'czemu akurat ta?']) {
+    assert.ok(advisorAnswer(q, afterAdvice('w'))?.startsWith('Porównuję'), q)
+  }
+  const pricey = [car('Honda Civic', 141600, 122650, 2026, 1493)]
+  const talk = [user('honda'), searchResult(pricey, 'Znaleziono: 1.')]
+  assert.ok(advisorAnswer('która najlepsza?', talk)?.includes('15% drożej niż mediana'))
 })
 
-test('«что по пробегу у них?» отвечает по показанным машинам', () => {
-  const answer = advisorAnswer('а чё по пробегу у них?', chat, 'ru') ?? ''
+test('slang: «która spoko», «co bierzemy», «dawaj link»', () => {
+  for (const q of ['która spoko?', 'co bierzemy', 'co byś wziął?']) {
+    assert.ok(advisorAnswer(q, chat)?.includes('Toyota Yaris'), q)
+  }
+  assert.ok(advisorAnswer('dawaj link', afterAdvice('s'))?.includes('/listing/'))
+})
+
+test('«a nr 2 warto?» ocenia drugą kartę', () => {
+  assert.ok(advisorAnswer('a nr 2 warto?', chat)?.includes('Fiat Panda'))
+})
+
+test('«jaki mają przebieg?» odpowiada o pokazanych autach', () => {
+  const answer = advisorAnswer('a jaki mają przebieg?', chat) ?? ''
   assert.match(answer, /60 000/)
   assert.match(answer, /300 000/)
 })
 
-test('обычный поиск — не вопрос к советчику', () => {
-  assert.equal(advisorAnswer('а дизельные?', chat, 'ru'), null)
+test('zwykłe szukanie — to nie pytanie do doradcy', () => {
+  assert.equal(advisorAnswer('a diesle?', chat), null)
 })
 
-test('следующий вопрос: сначала бюджет, и второй раз его не задаём', () => {
-  assert.equal(nextQuestion({}, 500, 'ru', []), 'Какой у тебя бюджет?')
-  const asked = [searchResult([], 'Найдено машин: 500. Какой у тебя бюджет?')]
-  assert.notEqual(nextQuestion({}, 500, 'ru', asked), 'Какой у тебя бюджет?')
+test('następne pytanie: najpierw budżet i drugi raz go nie zadajemy', () => {
+  assert.equal(nextQuestion({}, 500, 'pl', []), 'Jaki masz budżet?')
+  const asked = [searchResult([], 'Znaleziono ofert: 500. Jaki masz budżet?')]
+  assert.notEqual(nextQuestion({}, 500, 'pl', asked), 'Jaki masz budżet?')
 })
 
-test('«сузить» не предлагает уже выбранную коробку', () => {
-  const q = nextQuestion({ priceMax: 30000, bodyTypes: ['kombi'], transmission: 'Automatic' }, 500, 'ru', [])
-  assert.ok(q.startsWith('Вариантов много'), q)
-  assert.ok(!q.includes('коробка'), q)
+test('«zawęzić» nie proponuje już wybranej skrzyni', () => {
+  const q = nextQuestion({ priceMax: 30000, bodyTypes: ['kombi'], transmission: 'Automatic' }, 500, 'pl', [])
+  assert.ok(q.startsWith('Ofert jest dużo'), q)
+  assert.ok(!q.includes('skrzynia'), q)
 })
 
-test('при нуле первым предлагаем снять только что добавленный фильтр', () => {
+test('przy zerze najpierw proponujemy usunąć dopiero co dodany filtr', () => {
   const hints = [
     { filter: 'brand', countWithout: 50 },
     { filter: 'year', countWithout: 10 },
@@ -112,27 +120,67 @@ test('при нуле первым предлагаем снять только 
   assert.equal(sorted[0].filter, 'year')
 })
 
-test('чипы: объём двигателя и пробег «от – до»', () => {
+test('chipy: pojemność silnika i przebieg „od – do”', () => {
   assert.equal(formatEngine(2998), '3.0 l')
-  const chips = filterChips({ engineMin: 2950, engineMax: 3049, mileageMin: 50000, mileageMax: 90000 }, 'ru')
+  const chips = filterChips({ engineMin: 2950, engineMax: 3049, mileageMin: 50000, mileageMax: 90000 }, 'pl')
   assert.ok(chips.includes('3.0 l'), chips.join(' | '))
   assert.ok(chips.some((c) => c.includes('50') && c.includes('90')), chips.join(' | '))
 })
 
-test('«а какие города есть?» — список городов, а не «не понял»', () => {
-  for (const [text, locale] of [['а какие города есть?', 'ru'], ['w jakich miastach?', 'pl'], ['which cities do you have?', 'en']] as const) {
-    const answer = advisorAnswer(text, chat, locale) ?? ''
-    assert.match(answer, /Warszawa/, text)
-    assert.match(answer, /Gdańsk/, text)
-  }
+test('«w jakich miastach?» — lista miast, a nie „nie rozumiem”', () => {
+  const answer = advisorAnswer('w jakich miastach?', chat) ?? ''
+  assert.match(answer, /Warszawa/)
+  assert.match(answer, /Gdańsk/)
 })
 
-test('«в Гданьске» — это фильтр, а не вопрос про список городов', () => {
-  assert.equal(advisorAnswer('в гданьске', chat, 'ru'), null)
+test('«w Gdańsku» — to filtr, a nie pytanie o listę miast', () => {
+  assert.equal(advisorAnswer('w gdańsku', chat), null)
 })
 
-test('чипы мощности: «от», «до» и диапазон', () => {
+test('chipy mocy: „od”, „do” i zakres', () => {
   assert.ok(filterChips({ horsepowerMin: 120 }, 'pl').includes('≥ 120 HP'))
   assert.ok(filterChips({ horsepowerMax: 200 }, 'pl').includes('≤ 200 HP'))
   assert.ok(filterChips({ horsepowerMin: 120, horsepowerMax: 200 }, 'pl').includes('120 – 200 HP'))
+})
+
+test('«porównaj pierwszą i drugą» — porównanie dwóch kart, a nie „nie na temat”', () => {
+  const answer = advisorAnswer('porównaj pierwszą i drugą', chat)!
+  assert.ok(answer.includes('Nr 1 — Toyota Yaris') && answer.includes('Nr 2 — Fiat Panda'), answer)
+  assert.ok(advisorAnswer('porównaj pierwszą i trzecią', chat)!.includes('Nr 3 — Kia Rio'))
+  assert.ok(advisorAnswer('porównaj je', chat)!.startsWith('Nr 1 — Toyota Yaris'))
+})
+
+test('«na długie trasy» — rada o paliwie i o przeznaczenie już nie pytamy', () => {
+  assert.ok(advisorAnswer('na długie trasy', [user('na długie trasy')])?.endsWith('Pokazać diesle i hybrydy?'))
+  const talk = [user('na długie trasy'), user('do 60 tys')]
+  assert.ok(!nextQuestion({ priceMax: 60000 }, 5000, 'pl', talk).startsWith('Do czego auto'))
+})
+
+test('«a jaki ma przebieg?» — w odpowiedzi jest sam przebieg', () => {
+  assert.ok(advisorAnswer('a jaki ona ma przebieg?', afterAdvice('m'))?.includes('przebieg 90 000 km'))
+})
+
+test('sortowanie widać w chipach', () => {
+  assert.deepEqual(filterChips({ sort: 'price_asc' }, 'pl'), ['najtańsze najpierw'])
+})
+
+test('«porównaj dwie najlepsze», potem «pokaż ich» i «pokaż nr 2»', () => {
+  const four = [...shown, car('Skoda Fabia', 25000, 32000, 2018, 80000)]
+  const talk = [user('auta do 40 tys'), searchResult(four, 'Znaleziono ofert: 4.')]
+  // dwie najlepsze według tej samej oceny co «która najlepsza» (Yaris i Fabia), a nie dwie pierwsze karty
+  const compared = advisorAnswer('a porównaj dwie najleprze', talk)!
+  assert.ok(compared.startsWith('Nr 1 — Toyota Yaris') && compared.includes('Nr 4 — Skoda Fabia'), compared)
+  const after = [...talk, user('a porównaj dwie najleprze'), { id: 'c', role: 'assistant', parts: [{ type: 'text', text: compared }] } as ChatMessage]
+  for (const q of ['pokaż ich', 'pokaż je', 'pokaż obie']) {
+    const links = advisorAnswer(q, after) ?? ''
+    assert.ok(links.includes('[Toyota Yaris') && links.includes('[Skoda Fabia') && !links.includes('Fiat Panda'), `${q}: ${links}`)
+  }
+  assert.ok(advisorAnswer('pokaż nr 2', after)?.includes('[Fiat Panda'))
+  assert.ok(advisorAnswer('pokaż nr 4', after)?.includes('[Skoda Fabia'))
+  assert.ok(advisorAnswer('a nr 3 warto?', after)?.includes('Kia Rio'))
+})
+
+test('numer karty nie myli się z liczbami z zapytania', () => {
+  assert.equal(advisorAnswer('pokaż auta do 50 tys', chat), null)
+  assert.equal(advisorAnswer('pokaż auta z 2015', chat), null)
 })

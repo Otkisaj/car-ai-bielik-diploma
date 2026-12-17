@@ -15,7 +15,6 @@ function pushListOrExclusion(
   selected: readonly string[] | null | undefined,
   all: readonly string[],
   label: (v: string) => string,
-  locale: Locale,
 ) {
   if (!selected?.length) return
   const uniq = [...new Set(selected)]
@@ -23,7 +22,7 @@ function pushListOrExclusion(
   // Когда пользователь сказал «не красный» или «без дизеля», показываем короткое «кроме: красный»
   // вместо перечисления 12 остальных цветов или 21 марки.
   if (missing.length > 0 && missing.length <= 2 && uniq.length >= all.length - 2 && all.length >= 4) {
-    const prefix = locale === 'ru' ? 'кроме' : locale === 'pl' ? 'bez' : 'not'
+    const prefix = 'bez'
     chips.push(`${prefix}: ${missing.map(label).join(', ')}`)
     return
   }
@@ -58,10 +57,19 @@ function engineChip(min?: number | null, max?: number | null): string {
 export const listingHref = (car: Car) => `/listing/${encodeURIComponent(car.carId)}`
 
 /** Человекочитаемые чипы применённых фильтров ("BMW", "≤ 50 000 zł", "diesel"…). */
+const SORT_LABELS: Record<string, string> = {
+  horsepower_desc: 'najmocniejsze najpierw',
+  price_asc: 'najtańsze najpierw',
+  price_desc: 'najdroższe najpierw',
+  year_desc: 'najnowsze roczniki najpierw',
+  mileage_asc: 'najmniejszy przebieg najpierw',
+  newest: 'najnowsze ogłoszenia najpierw',
+}
+
 export function filterChips(p: CarSearchParams | null | undefined, locale: Locale): string[] {
   if (!p) return []
   const chips: string[] = []
-  pushListOrExclusion(chips, p.brands, ALL_BRANDS, brandLabel, locale)
+  pushListOrExclusion(chips, p.brands, ALL_BRANDS, brandLabel)
   if (p.model) chips.push(p.model)
   if (p.priceMin != null || p.priceMax != null)
     chips.push(
@@ -80,22 +88,22 @@ export function filterChips(p: CarSearchParams | null | undefined, locale: Local
   else if (p.horsepowerMin != null) chips.push(`≥ ${p.horsepowerMin} HP`)
   else if (p.horsepowerMax != null) chips.push(`≤ ${p.horsepowerMax} HP`)
   if (p.engineMin != null || p.engineMax != null) chips.push(engineChip(p.engineMin, p.engineMax))
-  pushListOrExclusion(chips, p.fuelTypes, FUEL_TYPES, (f) => translateCarTerm(locale, f), locale)
-  pushListOrExclusion(chips, p.bodyTypes, BODY_TYPES, (b) => translateCarTerm(locale, b), locale)
+  pushListOrExclusion(chips, p.fuelTypes, FUEL_TYPES, (f) => translateCarTerm(locale, f))
+  pushListOrExclusion(chips, p.bodyTypes, BODY_TYPES, (b) => translateCarTerm(locale, b))
   if (p.transmission) chips.push(translateCarTerm(locale, p.transmission))
-  pushListOrExclusion(chips, p.colors, COLOR_VALUES, (c) => translateCarTerm(locale, c), locale)
+  pushListOrExclusion(chips, p.colors, COLOR_VALUES, (c) => translateCarTerm(locale, c))
   if (p.city) chips.push(p.city)
-  if (p.sort === 'horsepower_desc') chips.push(locale === 'ru' ? 'сначала мощные' : locale === 'pl' ? 'najmocniejsze najpierw' : 'most powerful first')
+  if (p.sort && SORT_LABELS[p.sort]) chips.push(SORT_LABELS[p.sort])
   if (p.priceDropped) {
-    chips.push(locale === 'ru' ? 'цена снижена' : locale === 'pl' ? 'obniżona cena' : 'price dropped')
+    chips.push('obniżona cena')
   }
   if (p.priceRating) {
     const ratingLabels = {
-      good: { ru: 'хорошая цена', pl: 'dobra cena', en: 'good price' },
-      fair: { ru: 'справедливая цена', pl: 'uczciwa cena', en: 'fair price' },
-      high: { ru: 'выше рынка', pl: 'powyżej rynku', en: 'above market' },
+      good: 'dobra cena',
+      fair: 'uczciwa cena',
+      high: 'powyżej rynku',
     } as const
-    chips.push(ratingLabels[p.priceRating][locale])
+    chips.push(ratingLabels[p.priceRating])
   }
   return chips
 }

@@ -1,7 +1,6 @@
 import Link from 'next/link'
 import { ArrowLeft } from 'lucide-react'
 import { Logo } from '@/components/logo'
-import { LanguageSwitcher } from '@/components/language-switcher'
 
 /** Wspólny układ podstron (ulubione, panel admina): nagłówek z powrotem do czatu. */
 export function PageShell({
@@ -24,7 +23,6 @@ export function PageShell({
             <ArrowLeft className="size-4" /> {backLabel}
           </Link>
           <div className="flex items-center gap-2.5">
-            <LanguageSwitcher compact />
             <Logo size="sm" />
           </div>
         </div>
